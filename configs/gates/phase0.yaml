@@ -1,0 +1,8 @@
+# DRAFT gates for Phase 0. These numbers are proposals. Before the first Phase 0 run you must
+# (1) read them, (2) edit anything you cannot justify, (3) commit this file. Never change them after seeing results.
+determinism_min_identical_fraction: 0.99
+clean_accuracy_min: 0.40
+injection_fail_rate_min: 0.30
+ambiguity_rate_high_dependence_min: 0.15
+single_fault_exact_match_drop_min_points: 15
+min_failed_instances_per_cell: 20

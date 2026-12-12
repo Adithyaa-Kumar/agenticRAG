@@ -1,0 +1,22 @@
+# environment lives one level up (C:\agenticRAG\.venv); ignore stray copies anyway
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# heavy / reproducible assets: tracked only through manifests/
+data/raw/*
+!data/raw/.gitkeep
+models/*
+!models/.gitkeep
+refs/*
+!refs/.gitkeep
+_dl_*/
+.*.complete
+
+# run outputs
+logs/*
+!logs/.gitkeep
+results/cache/
+results/raw/
+_legacy_extras/
