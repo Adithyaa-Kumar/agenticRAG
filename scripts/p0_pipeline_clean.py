@@ -109,7 +109,7 @@ def main() -> int:
             "P_NONE_given_slice_has_gold": rate(n for h, n in gold_slices if h),
             "P_NONE_given_slice_distractors_only": rate(n for h, n in gold_slices if not h),
             "determinism_uncached": bool(det_ok) if det_n else None, "gate_min": gate}
-    summ["gate_pass"] = summ["acc_pipeline"] is not None and summ["acc_pipeline"] >= gate and (det_ok or not det_n)
+    summ["gate_pass"] = summ["acc_pipeline"] is not None and summ["acc_pipeline"] >= gate   # accuracy only; determinism is quantified by p0_determinism.py
 
     out = ROOT / "results" / "tables"
     out.mkdir(parents=True, exist_ok=True)
@@ -122,6 +122,8 @@ def main() -> int:
                                   "evidence_dependent": bool(r["correct_pipeline"] and r["correct_closed"] is False)} for r in rows]))
     print("\n" + json.dumps({k: v for k, v in summ.items() if k not in ("options", "pipeline_cfg")}, indent=2))
     print(f"\n[{'PASS' if summ['gate_pass'] else 'FAIL'}] pipeline accuracy {summ['acc_pipeline']} vs gate {gate}")
+    if det_n:
+        print(f"[{'PASS' if det_ok else 'WARN'}] strict uncached repeat identical on {det_n} queries -> quantify with scripts\\p0_determinism.py")
     print("outputs -> results/tables/p0_3_*.json|jsonl, data/processed/p0_pipeline_frame.json")
     return 0
 

@@ -62,6 +62,15 @@ class OllamaLLM:
         except Exception:
             return "unknown"
 
+    def digest(self) -> str:
+        try:
+            for m in self._req("/api/tags").get("models", []):
+                if m["name"] in (self.model, f"{self.model}:latest"):
+                    return str(m.get("digest", "unknown"))
+        except Exception:
+            pass
+        return "unknown"
+
     def has_model(self) -> bool:
         names = set(self.tags())
         return self.model in names or f"{self.model}:latest" in names
