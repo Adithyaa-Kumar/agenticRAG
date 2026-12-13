@@ -29,7 +29,8 @@ class Fake(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         assert body["options"]["temperature"] == 0.0 and body["options"]["top_k"] == 1
         self._send({"message": {"content": "echo:" + body["messages"][-1]["content"]},
-                    "prompt_eval_count": 5, "eval_count": 4, "eval_duration": 2_000_000_000})
+                    "prompt_eval_count": 5, "eval_count": 4, "eval_duration": 2_000_000_000,
+                    "total_duration": 3_000_000_000, "prompt_eval_duration": 500_000_000})
 
     def log_message(self, *a):
         pass
@@ -51,6 +52,7 @@ def test_ollama_chat_and_introspection(server):
     llm = OllamaLLM("fake", host=server)
     g = llm.chat(MSG, max_tokens=8)
     assert g.text == "echo:hi" and g.completion_tokens == 4 and g.gen_tps == pytest.approx(2.0)
+    assert g.server_seconds == pytest.approx(3.0) and g.prompt_eval_seconds == pytest.approx(0.5)
     assert llm.has_model() and not OllamaLLM("missing", host=server).has_model()
     assert llm.ps()[0]["size_vram"] == 95
 
@@ -60,6 +62,7 @@ def test_cache_hits_persist_and_survive_corruption(server, tmp_path):
     c = CachedLLM(inner, tmp_path)
     a, b = c.chat(MSG), c.chat(MSG)
     assert not a.cached and b.cached and b.text == a.text and Fake.calls == 1
+    assert b.server_seconds == pytest.approx(3.0)                  # timing fields survive the cache
     c.chat(MSG, max_tokens=7)                       # different params -> different key
     assert Fake.calls == 2
     with c.path.open("a", encoding="utf-8") as f:   # simulate a crash mid-write

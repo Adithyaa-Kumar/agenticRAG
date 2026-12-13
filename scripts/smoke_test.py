@@ -38,7 +38,7 @@ def build_msgs(q: dict) -> list[dict]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="primary", help="alias from configs/models.yaml (primary/dev/...) or a literal Ollama tag")
-    ap.add_argument("--host", default="http://localhost:11434")
+    ap.add_argument("--host", default="http://127.0.0.1:11434")
     ap.add_argument("--raw-dir", default=str(ROOT / "data" / "raw" / "multihoprag"))
     ap.add_argument("--n", type=int, default=5, help="sample questions")
     ap.add_argument("--runs", type=int, default=3, help="determinism repeats")
@@ -74,18 +74,23 @@ def main() -> int:
         rows.append({"qid_type": q.get("question_type"), "pred": g.text.strip(), "gold": q.get("answer"),
                      "match": contains_match(g.text, str(q.get("answer", ""))), "seconds": g.seconds,
                      "prompt_tokens": g.prompt_tokens, "completion_tokens": g.completion_tokens,
-                     "gen_tps": g.gen_tps})
+                     "gen_tps": g.gen_tps, "server_seconds": g.server_seconds,
+                     "prompt_eval_seconds": g.prompt_eval_seconds})
 
     ps = [m for m in llm.ps() if m.get("name", "").startswith(a.model)]
     vram_frac = (ps[0]["size_vram"] / ps[0]["size"]) if ps and ps[0].get("size") else None
     tps = [r["gen_tps"] for r in rows if r["gen_tps"] > 0]
     avg_s = statistics.mean(r["seconds"] for r in rows)
+    ovh = [r["seconds"] - r["server_seconds"] for r in rows if r["server_seconds"] > 0]
+    overhead_s = statistics.median(ovh) if ovh else None
 
     res = {"model": a.model, "options": llm.options, "load_seconds": round(load_s, 1),
            "deterministic": len(set(outs)) == 1, "determinism_outputs": outs,
            "all_nonempty": all(r["pred"] for r in rows),
            "median_gen_tps": round(statistics.median(tps), 1) if tps else None,
            "avg_seconds_per_call": round(avg_s, 2),
+           "median_client_overhead_s": None if overhead_s is None else round(overhead_s, 3),
+           "median_server_seconds": round(statistics.median(r["server_seconds"] for r in rows), 3),
            "est_minutes_per_1000_calls": round(avg_s * 1000 / 60, 1),
            "gpu_resident_fraction": None if vram_frac is None else round(vram_frac, 3),
            "nvidia_used_mib_before_after_load": [used0, used1], "sanity_matches": sum(r["match"] for r in rows),
@@ -97,10 +102,13 @@ def main() -> int:
     print(f"model load+first call : {res['load_seconds']} s")
     print(f"decode speed (median) : {res['median_gen_tps']} tokens/s")
     print(f"avg per call          : {res['avg_seconds_per_call']} s  (~{res['est_minutes_per_1000_calls']} min per 1000 calls)")
+    print(f"server time (median)  : {res['median_server_seconds']} s   client/network overhead (median): {res['median_client_overhead_s']} s")
     print(f"GPU resident fraction : {res['gpu_resident_fraction']}   nvidia-smi used MiB before/after: {used0}/{used1}")
     print(f"sanity accuracy       : {res['sanity_matches']}/{len(rows)} (plumbing check only, not a result)")
     print(f"[{'PASS' if res['deterministic'] else 'FAIL'}] determinism over {a.runs} runs")
     print(f"[{'PASS' if res['all_nonempty'] else 'FAIL'}] non-empty answers")
+    if overhead_s is not None and overhead_s > 0.5:
+        print("[WARN] large client-side overhead -> connect via 127.0.0.1, not localhost (Windows IPv6 fallback delay)")
     if vram_frac is not None and vram_frac < 0.9:
         print("[WARN] model is not fully on GPU -> slower; lower --num-ctx or use the 3B dev model while building")
     print(f"details -> {out.relative_to(ROOT)}")

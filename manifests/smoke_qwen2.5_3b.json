@@ -1,0 +1,90 @@
+{
+  "model": "qwen2.5:3b",
+  "options": {
+    "temperature": 0.0,
+    "top_k": 1,
+    "seed": 0,
+    "num_ctx": 4096
+  },
+  "load_seconds": 13.3,
+  "deterministic": true,
+  "determinism_outputs": [
+    "Sam Bankman-Fried",
+    "Sam Bankman-Fried",
+    "Sam Bankman-Fried"
+  ],
+  "all_nonempty": true,
+  "median_gen_tps": 66.1,
+  "avg_seconds_per_call": 0.17,
+  "median_client_overhead_s": 0.013,
+  "median_server_seconds": 0.153,
+  "est_minutes_per_1000_calls": 2.8,
+  "gpu_resident_fraction": 1.0,
+  "nvidia_used_mib_before_after_load": [
+    4191,
+    2167
+  ],
+  "sanity_matches": 1,
+  "sample": [
+    {
+      "qid_type": "inference_query",
+      "pred": "Sam Bankman-Fried",
+      "gold": "Sam Bankman-Fried",
+      "match": true,
+      "seconds": 0.15570449992083013,
+      "prompt_tokens": 205,
+      "completion_tokens": 6,
+      "gen_tps": 66.09749380335995,
+      "server_seconds": 0.1533498,
+      "prompt_eval_seconds": 0.020268
+    },
+    {
+      "qid_type": "inference_query",
+      "pred": "No",
+      "gold": "Donald Trump",
+      "match": false,
+      "seconds": 0.1349930998403579,
+      "prompt_tokens": 145,
+      "completion_tokens": 2,
+      "gen_tps": 89.07892392659896,
+      "server_seconds": 0.133303,
+      "prompt_eval_seconds": 0.053852
+    },
+    {
+      "qid_type": "inference_query",
+      "pred": "Altman",
+      "gold": "Sam Altman",
+      "match": false,
+      "seconds": 0.17690550000406802,
+      "prompt_tokens": 149,
+      "completion_tokens": 3,
+      "gen_tps": 63.92771905898398,
+      "server_seconds": 0.1639748,
+      "prompt_eval_seconds": 0.066887
+    },
+    {
+      "qid_type": "comparison_query",
+      "pred": "No",
+      "gold": "Yes",
+      "match": false,
+      "seconds": 0.15580879990011454,
+      "prompt_tokens": 128,
+      "completion_tokens": 2,
+      "gen_tps": 74.50454477723142,
+      "server_seconds": 0.1333274,
+      "prompt_eval_seconds": 0.056803
+    },
+    {
+      "qid_type": "inference_query",
+      "pred": "Caesars",
+      "gold": "Caesars Sportsbook",
+      "match": false,
+      "seconds": 0.20917799999006093,
+      "prompt_tokens": 188,
+      "completion_tokens": 4,
+      "gen_tps": 61.73792251890724,
+      "server_seconds": 0.1878251,
+      "prompt_eval_seconds": 0.075561
+    }
+  ]
+}

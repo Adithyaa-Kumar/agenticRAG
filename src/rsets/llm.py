@@ -11,7 +11,7 @@ import json
 import re
 import time
 import urllib.request
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Optional
 
@@ -25,6 +25,8 @@ class Gen:
     completion_tokens: int = 0
     seconds: float = 0.0        # wall clock of the call
     gen_seconds: float = 0.0    # pure decoding time reported by the server
+    server_seconds: float = 0.0  # total time the server spent on the request (load + prompt + decode)
+    prompt_eval_seconds: float = 0.0
     cached: bool = False
 
     @property
@@ -33,7 +35,7 @@ class Gen:
 
 
 class OllamaLLM:
-    def __init__(self, model: str, host: str = "http://localhost:11434", options: Optional[dict] = None,
+    def __init__(self, model: str, host: str = "http://127.0.0.1:11434", options: Optional[dict] = None,
                  timeout: float = 600.0, keep_alive: str = "30m"):
         self.model = model
         self.host = host.rstrip("/")
@@ -65,7 +67,9 @@ class OllamaLLM:
         r = self._req("/api/chat", payload)
         return Gen(text=r["message"]["content"], prompt_tokens=int(r.get("prompt_eval_count", 0)),
                    completion_tokens=int(r.get("eval_count", 0)), seconds=time.perf_counter() - t0,
-                   gen_seconds=float(r.get("eval_duration", 0)) / 1e9)
+                   gen_seconds=float(r.get("eval_duration", 0)) / 1e9,
+                   server_seconds=float(r.get("total_duration", 0)) / 1e9,
+                   prompt_eval_seconds=float(r.get("prompt_eval_duration", 0)) / 1e9)
 
 
 class CachedLLM:
@@ -97,8 +101,7 @@ class CachedLLM:
             return replace(Gen(**self.mem[k]), cached=True)
         self.misses += 1
         g = self.inner.chat(messages, max_tokens=max_tokens, **opt)
-        rec = {"text": g.text, "prompt_tokens": g.prompt_tokens, "completion_tokens": g.completion_tokens,
-               "seconds": g.seconds, "gen_seconds": g.gen_seconds}
+        rec = {k: v for k, v in asdict(g).items() if k != "cached"}
         self.mem[k] = rec
         with self.path.open("a", encoding="utf-8") as f:
             f.write(json.dumps({"k": k, "v": rec}, ensure_ascii=False) + "\n")
