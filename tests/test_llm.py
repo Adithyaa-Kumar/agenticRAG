@@ -19,6 +19,8 @@ class Fake(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/api/tags":
             self._send({"models": [{"name": "fake:latest"}, {"name": "other:7b"}]})
+        elif self.path == "/api/version":
+            self._send({"version": "0.0.0-test"})
         elif self.path == "/api/ps":
             self._send({"models": [{"name": "fake:latest", "size": 100, "size_vram": 95}]})
         else:
@@ -55,6 +57,7 @@ def test_ollama_chat_and_introspection(server):
     assert g.server_seconds == pytest.approx(3.0) and g.prompt_eval_seconds == pytest.approx(0.5)
     assert llm.has_model() and not OllamaLLM("missing", host=server).has_model()
     assert llm.ps()[0]["size_vram"] == 95
+    assert llm.version() == "0.0.0-test"
 
 
 def test_cache_hits_persist_and_survive_corruption(server, tmp_path):

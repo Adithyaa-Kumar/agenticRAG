@@ -56,6 +56,12 @@ class OllamaLLM:
     def ps(self) -> list[dict]:
         return self._req("/api/ps").get("models", [])
 
+    def version(self) -> str:
+        try:
+            return str(self._req("/api/version").get("version", "unknown"))
+        except Exception:
+            return "unknown"
+
     def has_model(self) -> bool:
         names = set(self.tags())
         return self.model in names or f"{self.model}:latest" in names
