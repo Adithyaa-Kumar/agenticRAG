@@ -1,0 +1,19 @@
+{
+  "model": "qwen2.5:7b",
+  "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "ollama_version": "0.40.22",
+  "options": {
+    "temperature": 0.0,
+    "top_k": 1,
+    "seed": 0,
+    "num_ctx": 4096
+  },
+  "n": 20,
+  "reps": 3,
+  "answer_agreement": 1.0,
+  "finding_agreement": 0.9333,
+  "full_agreement": 0.8,
+  "diverged_queries": 4,
+  "diverged_with_different_answer": 0,
+  "gpu_resident_fraction": 0.842
+}
