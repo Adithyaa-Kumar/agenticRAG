@@ -1,6 +1,7 @@
 """Project paths and model-alias resolution (configs/models.yaml is the single source of model tags)."""
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Optional
 
@@ -18,3 +19,8 @@ def load_models(path: Optional[Path] = None) -> dict:
 def resolve_model(name: str, path: Optional[Path] = None) -> str:
     """'primary' / 'dev' / ... -> Ollama tag from models.yaml; anything else is treated as a literal tag."""
     return load_models(path).get("models", {}).get(name, name)
+
+
+def model_slug(tag: str) -> str:
+    """Filesystem-safe model id used to tag every output file, e.g. qwen2.5:7b -> qwen2.5_7b."""
+    return re.sub(r"[^A-Za-z0-9._-]", "_", tag)

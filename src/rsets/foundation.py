@@ -1,8 +1,7 @@
-"""Foundation gate: aggregate evidence about data, model, scorer and pipeline into PASS / FAIL / PENDING checks."""
+"""Foundation gate: aggregate evidence about data, model, scorer and pipeline into PASS / FAIL / PENDING checks (per model)."""
 from __future__ import annotations
 
 import json
-import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -26,6 +25,10 @@ def _pending(name: str, what: str) -> Check:
     return Check(name, "PENDING", f"missing: {what}")
 
 
+def T(root: Path, name: str) -> Path:
+    return root / "results" / "tables" / name
+
+
 def check_dataset_manifest(root: Path, c: dict) -> Check:
     m = _load(root / "manifests" / "resources_manifest.json")
     if m is None:
@@ -47,25 +50,24 @@ def check_dataset_manifest(root: Path, c: dict) -> Check:
 def check_dataset_matching(root: Path, c: dict) -> Check:
     a = _load(root / "reports" / "p0_data_audit.json")
     if a is None:
-        return _pending("evidence_matching", "reports/p0_data_audit.json")
+        return _pending("evidence_matching", "reports/p0_data_audit.json (scripts/p0_audit_data.py)")
     r = a.get("evidence_match_rate") or 0
     return Check("evidence_matching", "PASS" if r >= c["evidence_match_rate_min"] else "FAIL", f"match rate {r}")
 
 
-def check_capability(root: Path, c: dict) -> list[Check]:
-    p2 = _load(root / "results" / "tables" / "p0_2_clean_accuracy.json")
-    p3 = _load(root / "results" / "tables" / "p0_3_pipeline_clean.json")
+def check_capability(root: Path, c: dict, slug: str) -> list[Check]:
+    p2, p3 = _load(T(root, f"p0_2_clean_accuracy_{slug}.json")), _load(T(root, f"p0_3_pipeline_clean_{slug}.json"))
     out = []
     if p2 is None:
-        out.append(_pending("single_pass_capability", "p0_2_clean_accuracy.json"))
+        out.append(_pending("single_pass_capability", f"p0_2_clean_accuracy_{slug}.json"))
     else:
         ok = p2["acc_with_evidence"] >= c["accuracy_with_evidence_min"] and p2["acc_closed_book"] <= c["closed_book_accuracy_max"]
         out.append(Check("single_pass_capability", "PASS" if ok else "FAIL",
-                         f"with evidence {p2['acc_with_evidence']}, closed-book {p2['acc_closed_book']}"))
+                         f"with evidence {p2['acc_with_evidence']}, closed-book {p2['acc_closed_book']}, n={p2['n']}, scorer v{p2.get('scorer_version')}"))
         pool = p2["evidence_dependent_n"]
         out.append(Check("evidence_dependent_pool", "PASS" if pool >= c["evidence_dependent_pool_min"] else "FAIL", f"{pool} queries (single-pass)"))
     if p3 is None:
-        out.append(_pending("pipeline_capability", "p0_3_pipeline_clean.json"))
+        out.append(_pending("pipeline_capability", f"p0_3_pipeline_clean_{slug}.json"))
     else:
         ok = p3["acc_pipeline"] >= c["accuracy_with_evidence_min"] and p3["pipeline_evidence_dependent_frac"] >= c["pipeline_dependent_frac_min"]
         out.append(Check("pipeline_capability", "PASS" if ok else "FAIL",
@@ -76,24 +78,30 @@ def check_capability(root: Path, c: dict) -> list[Check]:
     return out
 
 
-def check_scorer(root: Path, c: dict) -> Check:
-    r = _load(root / "results" / "tables" / "p0_2_scorer_audit_report.json")
+def check_scorer(root: Path, c: dict, slug: str) -> Check:
+    r = _load(T(root, f"scorer_review_{slug}.json"))
     if r is None:
-        return _pending("scorer_validity", "blind audit (scripts/p0_scorer_audit.py make, label, score)")
+        return _pending("scorer_validity", f"scorer_review_{slug}.json (scripts/p0_scorer_review.py)")
+    if r["unlabeled_pairs"]:
+        return Check("scorer_validity", "FAIL", f"{len(r['unlabeled_pairs'])} unlabeled (gold, prediction) pairs; label them in scorer_review_ledger.csv")
     fp, fn = r["false_positive"], r["false_negative"]
-    ok = (fp["rate"] or 0) <= c["scorer_error_rate_max"] and (fn["rate"] or 0) <= c["scorer_error_rate_max"]
-    return Check("scorer_validity", "PASS" if ok else "FAIL", f"FP {fp['errors']}/{fp['n_auto_cell']} (wilson {fp['wilson95']}), FN {fn['errors']}/{fn['n_auto_cell']} (wilson {fn['wilson95']})")
+    amb = (r["ambiguous_rows_auto_correct"] + r["ambiguous_rows_auto_incorrect"]) / max(1, r["rows_total_judgements"])
+    ok = (fp["rate"] or 0) <= c["scorer_error_rate_max"] and (fn["rate"] or 0) <= c["scorer_error_rate_max"] and amb <= c["scorer_ambiguous_frac_max"]
+    return Check("scorer_validity", "PASS" if ok else "FAIL",
+                 f"v{r['scorer_version']}: FP {fp['errors']}/{fp['n_auto_cell']} (wilson {fp['wilson95']}), FN {fn['errors']}/{fn['n_auto_cell']} (wilson {fn['wilson95']}), "
+                 f"ambiguous {round(amb, 4)}; {r['pairs_reviewed']} pairs reviewed")
 
 
-def check_determinism(root: Path, c: dict, tag: str) -> Check:
-    name = re.sub(r"[^A-Za-z0-9._-]", "_", tag)
-    r = _load(root / "results" / "tables" / f"p0_3_determinism_{name}.json")
+def check_determinism(root: Path, c: dict, slug: str) -> Check:
+    r = _load(T(root, f"p0_3_determinism_{slug}.json"))
     if r is None:
-        return _pending("repeat_agreement", f"p0_3_determinism_{name}.json (scripts/p0_determinism.py)")
+        return _pending("repeat_agreement", f"p0_3_determinism_{slug}.json (scripts/p0_determinism.py)")
+    if r["n"] < c["repeat_min_queries"]:
+        return Check("repeat_agreement", "PENDING", f"only n={r['n']} queries, need >= {c['repeat_min_queries']} to power the gate (rerun p0_determinism.py)")
     ok = r["answer_agreement"] >= c["repeat_answer_agreement_min"]
     return Check("repeat_agreement", "PASS" if ok else "FAIL",
-                 f"answers {r['answer_agreement']}, findings {r['finding_agreement']}, whole pipeline {r['full_agreement']} "
-                 f"(n={r['n']}, reps={r['reps']}, gpu fraction {r['gpu_resident_fraction']}, digest {str(r['digest'])[:12]})")
+                 f"answers {r['answer_agreement']} (disagreement wilson {r.get('answer_disagreement_wilson95')}), findings {r['finding_agreement']}, "
+                 f"whole pipeline {r['full_agreement']} (n={r['n']}, reps={r['reps']}, gpu fraction {r['gpu_resident_fraction']}, digest {str(r['digest'])[:12]})")
 
 
 def overall(checks: list[Check]) -> str:
@@ -102,6 +110,6 @@ def overall(checks: list[Check]) -> str:
     return "PENDING" if any(c.status == "PENDING" for c in checks) else "PASS"
 
 
-def run_checks(root: Path, cfg: dict, primary_tag: str) -> list[Check]:
-    return [check_dataset_manifest(root, cfg), check_dataset_matching(root, cfg), *check_capability(root, cfg),
-            check_scorer(root, cfg), check_determinism(root, cfg, primary_tag)]
+def run_checks(root: Path, cfg: dict, slug: str) -> list[Check]:
+    return [check_dataset_manifest(root, cfg), check_dataset_matching(root, cfg), *check_capability(root, cfg, slug),
+            check_scorer(root, cfg, slug), check_determinism(root, cfg, slug)]

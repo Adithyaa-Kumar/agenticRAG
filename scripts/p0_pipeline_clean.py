@@ -15,11 +15,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from rsets.config import resolve_model  # noqa: E402
+from rsets.config import model_slug, resolve_model  # noqa: E402
 from rsets.data import evidence_texts, load_multihoprag  # noqa: E402
 from rsets.llm import CachedLLM, OllamaLLM  # noqa: E402
 from rsets.pipeline import assign_slices, distractor_pool, is_none, load_cfg, run_pipeline  # noqa: E402
-from rsets.scoring import entity_correct  # noqa: E402
+from rsets.scoring import SCORER_VERSION, entity_correct  # noqa: E402
 
 import yaml  # noqa: E402
 
@@ -39,16 +39,17 @@ def main() -> int:
     ap.add_argument("--host", default="http://127.0.0.1:11434")
     ap.add_argument("--raw-dir", default=str(ROOT / "data" / "raw" / "multihoprag"))
     ap.add_argument("--limit", type=int, default=150)
-    ap.add_argument("--determinism-n", type=int, default=5, help="queries re-run twice WITHOUT the cache; 0 = skip")
     ap.add_argument("--num-ctx", type=int, default=4096)
     a = ap.parse_args()
 
     cfg, raw_cfg = load_cfg(ROOT / "configs" / "pipeline.yaml")
     gate = raw_cfg["gate_pipeline_clean_accuracy_min"]
     thr = yaml.safe_load((ROOT / "configs" / "scoring.yaml").read_text())["entity"]["threshold"]
-    rows_p = ROOT / "results" / "tables" / "p0_2_rows.jsonl"
+    tag = resolve_model(a.model)
+    slug = model_slug(tag)
+    rows_p = ROOT / "results" / "tables" / f"p0_2_rows_{slug}.jsonl"
     if not rows_p.exists():
-        print("[FAIL] run scripts/p0_clean_accuracy.py first (closed-book control missing)")
+        print(f"[FAIL] run scripts/p0_clean_accuracy.py --model {a.model} first (closed-book control missing)")
         return 2
     closed = {}
     with rows_p.open("r", encoding="utf-8") as f:
@@ -56,7 +57,6 @@ def main() -> int:
             r = json.loads(line)
             closed[r["qid"]] = (r["correct_closed"], r["correct_evidence"])
 
-    tag = resolve_model(a.model)
     inner = OllamaLLM(tag, host=a.host, options={"num_ctx": a.num_ctx})
     try:
         ok = inner.has_model()
@@ -78,14 +78,6 @@ def main() -> int:
         sl = assign_slices(qid(q), evidence_texts(q), q["answer"], pool, cfg)
         return sl, run_pipeline(client, q["query"], [[u.text for u in s] for s in sl], cfg)
 
-    det_ok, det_n = True, min(a.determinism_n, len(inf))
-    for q in inf[:det_n]:
-        _, r1 = run_one(inner, q)
-        _, r2 = run_one(inner, q)
-        det_ok &= (r1 == r2)
-    if det_n:
-        print(f"determinism (uncached, {det_n} queries x2): {'PASS' if det_ok else 'FAIL'}")
-
     rows, t0 = [], time.perf_counter()
     for i, q in enumerate(inf, 1):
         sl, res = run_one(llm, q)
@@ -100,7 +92,7 @@ def main() -> int:
             print(f"  {i}/{len(inf)}  {time.perf_counter() - t0:.0f}s  cache hits={llm.hits} misses={llm.misses}", flush=True)
 
     gold_slices = [(h, is_none(f)) for r in rows for h, f in zip(r["slice_has_gold"], r["findings"])]
-    summ = {"model": tag, "ollama_version": inner.version(), "options": inner.options, "pipeline_cfg": raw_cfg,
+    summ = {"model": tag, "digest": inner.digest(), "ollama_version": inner.version(), "scorer_version": SCORER_VERSION, "options": inner.options, "pipeline_cfg": raw_cfg,
             "n": len(rows), "acc_pipeline": rate(r["correct_pipeline"] for r in rows),
             "acc_single_pass_same_queries": rate(r["correct_single_pass"] for r in rows if r["correct_single_pass"] is not None),
             "acc_closed_book_same_queries": rate(r["correct_closed"] for r in rows if r["correct_closed"] is not None),
@@ -108,23 +100,21 @@ def main() -> int:
             "pipeline_evidence_dependent_frac": rate(1 if (r["correct_pipeline"] and r["correct_closed"] is False) else 0 for r in rows),
             "P_NONE_given_slice_has_gold": rate(n for h, n in gold_slices if h),
             "P_NONE_given_slice_distractors_only": rate(n for h, n in gold_slices if not h),
-            "determinism_uncached": bool(det_ok) if det_n else None, "gate_min": gate}
-    summ["gate_pass"] = summ["acc_pipeline"] is not None and summ["acc_pipeline"] >= gate   # accuracy only; determinism is quantified by p0_determinism.py
+            "gate_min": gate}
+    summ["gate_pass"] = summ["acc_pipeline"] is not None and summ["acc_pipeline"] >= gate
 
     out = ROOT / "results" / "tables"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "p0_3_pipeline_clean.json").write_text(json.dumps(summ, indent=2))
-    with (out / "p0_3_rows.jsonl").open("w", encoding="utf-8") as f:
+    (out / f"p0_3_pipeline_clean_{slug}.json").write_text(json.dumps(summ, indent=2))
+    with (out / f"p0_3_rows_{slug}.jsonl").open("w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
-    frame = ROOT / "data" / "processed" / "p0_pipeline_frame.json"
+    frame = ROOT / "data" / "processed" / f"p0_pipeline_frame_{slug}.json"
     frame.write_text(json.dumps([{"qid": r["qid"], "pipeline_correct": r["correct_pipeline"],
                                   "evidence_dependent": bool(r["correct_pipeline"] and r["correct_closed"] is False)} for r in rows]))
     print("\n" + json.dumps({k: v for k, v in summ.items() if k not in ("options", "pipeline_cfg")}, indent=2))
     print(f"\n[{'PASS' if summ['gate_pass'] else 'FAIL'}] pipeline accuracy {summ['acc_pipeline']} vs gate {gate}")
-    if det_n:
-        print(f"[{'PASS' if det_ok else 'WARN'}] strict uncached repeat identical on {det_n} queries -> quantify with scripts\\p0_determinism.py")
-    print("outputs -> results/tables/p0_3_*.json|jsonl, data/processed/p0_pipeline_frame.json")
+    print(f"outputs -> results/tables/p0_3_*_{slug}.*, data/processed/p0_pipeline_frame_{slug}.json")
     return 0
 
 

@@ -1,0 +1,243 @@
+{
+  "note": "Blind audit of scorer v1 on 80 rows (20 per cell). Labels by Claude under a fixed policy written before the key was opened. This is the DEV audit that exposed scorer v1 false negatives; scorer v2 was then verified by exhaustive pair-level review.",
+  "scorer_version_audited": 1,
+  "n": 80,
+  "cells": {
+    "evidence/auto=1": {
+      "n": 20,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.1611
+      ]
+    },
+    "evidence/auto=0": {
+      "n": 20,
+      "errors": 18,
+      "error_rate": 0.9,
+      "wilson95": [
+        0.699,
+        0.9721
+      ]
+    },
+    "closed/auto=1": {
+      "n": 20,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.1611
+      ]
+    },
+    "closed/auto=0": {
+      "n": 20,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.1611
+      ]
+    }
+  },
+  "disagreements": [
+    {
+      "row_id": "r004",
+      "question": "Who is the individual associated with the FTX exchange whose alleged fraudulent activities, as reported by Fortune and TechCrunch, not only led to a thriving crypto exchange built on misrepresentation",
+      "gold": "Sam Bankman-Fried",
+      "pred": "SBF",
+      "human_correct": "1",
+      "mode": "evidence",
+      "auto": 0,
+      "human": 1
+    },
+    {
+      "row_id": "r014",
+      "question": "Who is the individual implicated in the FTX trial, as reported by The Verge and TechCrunch, who is facing charges for instructing a trader to withdraw funds not exceeding the company's total revenue, ",
+      "gold": "Sam Bankman-Fried",
+      "pred": "SBF",
+      "human_correct": "1",
+      "mode": "evidence",
+      "auto": 0,
+      "human": 1
+    },
+    {
+      "row_id": "r021",
+      "question": "What is the name of the rugby team that suffered home defeats to Ireland, South Africa, and Argentina, faced a numerical disadvantage but tried to capitalize by kicking for the corner, and was previou",
+      "gold": "The All Blacks (New Zealand national rugby team)",
+      "pred": "All Blacks",
+      "human_correct": "1",
+      "mode": "evidence",
+      "auto": 0,
+      "human": 1
+    },
+    {
+      "row_id": "r023",
+      "question": "Who is the individual implicated by reports from both The Verge and TechCrunch for directing the misuse of billions of dollars of customer funds and for committing fraud, which came to light following",
+      "gold": "Sam Bankman-Fried",
+      "pred": "SBF",
+      "human_correct": "1",
+      "mode": "evidence",
+      "auto": 0,
+      "human": 1
+    },
+    {
+      "row_id": "r031",
+      "question": "Who is the individual reported by TechCrunch to have pleaded not-guilty to charges of fraud and conspiracy, and is also alleged by the prosecution to have committed these acts to achieve wealth, power",
+      "gold": "Sam Bankman-Fried",
+      "pred": "SBF",
+      "human_correct": "1",
+      "mode": "evidence",
+      "auto": 0,
+      "human": 1
+    },
+    {
+      "row_id": "r032",
+      "question": "Who is the individual implicated in the FTX collapse, accused of building a successful crypto exchange through deceit, acknowledged being informed about financial discrepancies after a judge's interve",
+      "gold": "Sam Bankman-Fried",
+      "pred": "SBF",
+      "human_correct": "1",
+      "mode": "evidence",
+      "auto": 0,
+      "human": 1
+    },
+    {
+      "row_id": "r035",
+      "question": "Who is the individual implicated in a scandal involving a $14 billion misappropriation at a crypto exchange, which was reported by both TechCrunch and Fortune, and is accused of achieving his status t",
+      "gold": "Sam Bankman-Fried",
+      "pred": "SBF",
+      "human_correct": "1",
+      "mode": "evidence",
+      "auto": 0,
+      "human": 1
+    },
+    {
+      "row_id": "r037",
+      "question": "What team, which has players like Steve Smith and Aaron Finch contributing to a score of 328 for 7 wickets in a 2015 World Cup semi-final and also won a match against India by just one run, recently e",
+      "gold": "Australia's cricket team",
+      "pred": "Australia",
+      "human_correct": "1",
+      "mode": "evidence",
+      "auto": 0,
+      "human": 1
+    },
+    {
+      "row_id": "r038",
+      "question": "Who is the individual associated with the companies FTX and Alameda, who, according to sources from both Fortune and TechCrunch, built a business on deceit, influenced a colleague to leave Jane Street",
+      "gold": "Sam Bankman-Fried",
+      "pred": "SBF",
+      "human_correct": "1",
+      "mode": "evidence",
+      "auto": 0,
+      "human": 1
+    },
+    {
+      "row_id": "r039",
+      "question": "Who is the individual that, according to articles from both Fortune and TechCrunch, allegedly utilized Caroline Ellison at Alameda Research to secretly access customer funds, instructed her to use $14",
+      "gold": "Sam Bankman-Fried",
+      "pred": "SBF",
+      "human_correct": "1",
+      "mode": "evidence",
+      "auto": 0,
+      "human": 1
+    },
+    {
+      "row_id": "r042",
+      "question": "What institution, recently mentioned in articles from both 'Fortune' and 'The Sydney Morning Herald,' has been both forced to aggressively hike interest rates in response to inflation and booming home",
+      "gold": "Federal Reserve",
+      "pred": "Fed",
+      "human_correct": "1",
+      "mode": "evidence",
+      "auto": 0,
+      "human": 1
+    },
+    {
+      "row_id": "r053",
+      "question": "Who is the individual that, after being prompted by Judge Lewis Kaplan, acknowledged awareness of an $8 billion financial discrepancy, is accused of instructing the transfer of $14 billion from custom",
+      "gold": "Sam Bankman-Fried",
+      "pred": "SBF",
+      "human_correct": "1",
+      "mode": "evidence",
+      "auto": 0,
+      "human": 1
+    },
+    {
+      "row_id": "r067",
+      "question": "Who is the individual under 30, previously associated with articles from 'The Verge' and 'TechCrunch', who allegedly used customer funds to pursue personal interests, including a buyout and potentiall",
+      "gold": "Sam Bankman-Fried",
+      "pred": "SBF",
+      "human_correct": "1",
+      "mode": "evidence",
+      "auto": 0,
+      "human": 1
+    },
+    {
+      "row_id": "r070",
+      "question": "Who is the individual associated with FTX and Alameda Research, as reported by The Verge, who pleaded not guilty to charges as per TechCrunch, and is accused by the prosecution of committing fraud for",
+      "gold": "Sam Bankman-Fried",
+      "pred": "SBF",
+      "human_correct": "1",
+      "mode": "evidence",
+      "auto": 0,
+      "human": 1
+    },
+    {
+      "row_id": "r071",
+      "question": "Who is the individual that, despite facing allegations of building a successful cryptocurrency exchange through deceitful practices, claimed an inability to manage the growth of said exchange and its ",
+      "gold": "Sam Bankman-Fried",
+      "pred": "SBF",
+      "human_correct": "1",
+      "mode": "evidence",
+      "auto": 0,
+      "human": 1
+    },
+    {
+      "row_id": "r072",
+      "question": "Which institution, recently reported by 'The Age' to have raised its main interest rate to the highest level since 2001 and by 'The Sydney Morning Herald' to potentially halt this trend due to its dom",
+      "gold": "The Federal Reserve",
+      "pred": "Fed",
+      "human_correct": "1",
+      "mode": "evidence",
+      "auto": 0,
+      "human": 1
+    },
+    {
+      "row_id": "r073",
+      "question": "Who is the individual reported by The Verge to have struggled with managing two companies due to their growth and also decided to use $1 billion of customer funds for a buyout, and is the same person ",
+      "gold": "Sam Bankman-Fried",
+      "pred": "SBF",
+      "human_correct": "1",
+      "mode": "evidence",
+      "auto": 0,
+      "human": 1
+    },
+    {
+      "row_id": "r078",
+      "question": "Who is the individual under 30, once considered the richest in that age bracket, who has pleaded not guilty to fraud and conspiracy charges and is accused by the prosecution of committing fraud to ach",
+      "gold": "Sam Bankman-Fried",
+      "pred": "SBF",
+      "human_correct": "1",
+      "mode": "evidence",
+      "auto": 0,
+      "human": 1
+    }
+  ],
+  "false_positive": {
+    "n_auto_cell": 40,
+    "errors": 0,
+    "rate": 0.0,
+    "wilson95": [
+      0.0,
+      0.0876
+    ]
+  },
+  "false_negative": {
+    "n_auto_cell": 40,
+    "errors": 18,
+    "rate": 0.45,
+    "wilson95": [
+      0.3071,
+      0.6017
+    ]
+  }
+}

@@ -1,6 +1,5 @@
-# Scoring rule for entity-answer questions (inference_query). Commit BEFORE the first run that uses it.
+# Scoring rule for entity-answer questions (inference_query); implementation and rules: src/rsets/scoring.py (scorer v2).
 # Yes/No question types are scored later (secondary analysis); null queries are excluded from Phase 0.
 entity:
-  metric: token_f1
-  threshold: 0.5        # "Altman" vs "Sam Altman" -> F1 0.67 correct; "Sam" vs "Sam Bankman-Fried" -> 0.5 (edge case, audited manually)
-  normalization: lowercase, non-alphanumerics to spaces, whitespace collapsed (rsets.data.norm)
+  metric: contained token F1 (initialisms, prefixes, parentheticals and conjuncts handled; see scoring.py)
+  threshold: 0.5
