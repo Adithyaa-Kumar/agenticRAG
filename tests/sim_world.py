@@ -26,7 +26,7 @@ def make_world(n: int = 40) -> list[dict]:
 
 def sim_reply(messages: list[dict]) -> str:
     system, user = messages[0]["content"], messages[1]["content"]
-    if system.startswith("You are a research specialist"):
+    if system.startswith(("You are a research specialist", "You read evidence snippets")):
         adj = re.search(r"the (\w+) merger", user.split("Evidence:")[0]).group(1)
         for line in user.split("Evidence:")[1].splitlines():
             if line.startswith("- ") and f"announced the {adj} merger" in line:

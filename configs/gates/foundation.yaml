@@ -7,7 +7,7 @@ evidence_dependent_pool_min: 300          # single-pass pool
 pipeline_dependent_frac_min: 0.30         # pipeline pool fraction
 accuracy_with_evidence_min: 0.85          # single-pass and pipeline
 closed_book_accuracy_max: 0.60            # control must not be saturated
-distractor_only_none_min: 0.80            # specialists without gold evidence should say NONE
+gold_none_max: 0.20                      # specialists holding gold should engage (pipeline v4 specialists are told never to refuse)
 scorer_error_rate_max: 0.05               # false positives and false negatives, over all judgements of that kind
 scorer_ambiguous_frac_max: 0.01           # ambiguous reviewed rows / all judgements
 repeat_answer_agreement_min: 0.98         # uncached repeats, final answers identical

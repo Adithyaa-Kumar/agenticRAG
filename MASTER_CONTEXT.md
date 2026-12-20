@@ -23,3 +23,15 @@
 ## Limitations
 Pipeline accuracy 0.90 vs 0.99 single-pass (arbiter sees one-line findings). Greedy decoding not bit-exact (finding agreement 0.94). Gold concentration (top-2 answers ~60%) handled by per-gold cap 0.20. Labels for scorer review were made by an LLM (disclosed in DECISIONS.md).
 **Next milestone:** Phase 0 decision from the pilot run (see NEXT_ACTION.md).
+
+
+## Authoritative problem definition (scope update 2026-12-21; supersedes wording above, nothing else discarded)
+**Problem:** in parallel multi-agent RAG (3 specialists + 1 arbiter) blame for a wrong answer is not a single-answer problem. Leave-one-out (LOO) removes one unit; if the same false claim sits in several snippets, removing one changes nothing -> attribution ambiguity. Repairs may need several dependent units together, and alternative minimal repair sets can exist.
+**C1 Set-valued ground truth:** all inclusion-minimal repair sets, by exhaustive 2^|F| testing (|F| <= 6). Distinguish inclusion-minimal from minimum-cardinality; keep alternatives; verify no proper subset repairs; intervention semantics = restore the original (correct) fact in a faulty unit, used consistently.
+**C2 Controlled dependence benchmark (MultiHop-RAG):** D0/D1/D2 = false claim in 1/2/3 snippets (paraphrased copies, two-way NLI). Same-type entity substitution. Record: original/injected evidence, transformation, gold and replacement entity, provenance, tier, repair sets. NLI agreement does NOT prove source dependence: this is controlled CONTENT REDUNDANCY / semantic dependence, not independently established source dependence; do not claim otherwise.
+**C3 Cluster-level search (ddmin-inspired):** group dependent units, intervene on groups, recover minimal sets incl. alternatives, fewer ACTUAL pipeline calls than brute force (measure calls, not theoretical operations).
+**Hypothesis (not a result):** LOO and single-unit baselines degrade as dependence grows; cluster-level search recovers the minimal sets with fewer pipeline calls. Phase 0 tests whether the effect exists.
+**Core literature (PDFs in research.zip, to sit in the existing literature directory):** AgenticRAG-FP 2608.20627; EDGE 2609.01360; ContextCite 2409.00729; AttriBoT 2411.15102; Who&When 2505.00212; MAST 2503.13657; MultiHop-RAG 2401.15391; Data Shapley 1904.02868; Zeller & Hildebrandt TSE 2002; Doctor-RAG 2604.00865. Verify bibliographic data from the full text; extra papers only for a specific missing comparison.
+
+## Pipeline history (2026-12)
+v1 acc 0.90 (leak-inflated) -> v2 (leaks closed) 0.763 -> v3 (looser NONE prompt) 0.63 -> raw probe: genuine "NONE" (2 tokens), not a bug -> v4 `always_ent` prompt (no NONE option, arbiter filters): dev[0,60) 0.900, hold-out[300,400) 0.890 under a pre-declared rule (round-2 relaxation disclosed, DECISIONS D12). Foundation rerun under v4 pending.

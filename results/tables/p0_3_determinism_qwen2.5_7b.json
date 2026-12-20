@@ -2,7 +2,7 @@
   "model": "qwen2.5:7b",
   "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
   "ollama_version": "0.40.25",
-  "pipeline_version": 2,
+  "pipeline_version": 3,
   "options": {
     "temperature": 0.0,
     "top_k": 1,
@@ -11,82 +11,131 @@
   },
   "n": 100,
   "reps": 3,
-  "answer_agreement": 0.99,
-  "finding_agreement": 0.98,
-  "full_agreement": 0.94,
-  "diverged_queries": 6,
-  "diverged_with_different_answer": 1,
-  "seconds_per_pipeline_run": 2.88,
+  "answer_agreement": 0.96,
+  "finding_agreement": 0.9667,
+  "full_agreement": 0.91,
+  "diverged_queries": 9,
+  "diverged_with_different_answer": 4,
+  "seconds_per_pipeline_run": 1.86,
   "answer_disagreement_wilson95": [
-    0.0018,
-    0.0545
+    0.0157,
+    0.0984
   ],
   "examples": [
     {
-      "query_index": 11,
+      "query_index": 9,
       "specialist": 1,
       "variants": [
-        "Altman.",
-        "Altman\u2019s exit from OpenAI has been recognized in Fortune and TechCrunch, and he is associated with both the vision of AI agents and his generosity."
+        "Valve is set to release an updated gaming hardware with over 300 improvements on November 16, emphasizing a singular performance target for developers.",
+        "Valve is set to release an updated gaming hardware with over 300 improvements on November 16."
       ],
       "answers": [
-        "Altman"
+        "Valve"
       ]
     },
     {
-      "query_index": 18,
+      "query_index": 15,
+      "specialist": 0,
+      "variants": [
+        "The entity involved is Tyreek Hill.",
+        "The player according to Sporting News is Tyreek Hill."
+      ],
+      "answers": [
+        "Tyreek Hill"
+      ]
+    },
+    {
+      "query_index": 17,
+      "specialist": 0,
+      "variants": [
+        "The evidence indicates that Sam Bankman-Fried is the individual associated with both the beginning of his criminal trial reported by TechCrunch and the persuasion of a former Jane Street colleague as detailed by Fortune.",
+        "The evidence mentions Sam Bankman-Fried in the context of a criminal trial for fraud and conspiracy.",
+        "The individual in question is Sam Bankman-Fried."
+      ],
+      "answers": [
+        "SBF",
+        "Sam Bankman-Fried"
+      ]
+    },
+    {
+      "query_index": 17,
       "specialist": 2,
       "variants": [
-        "Meta faces allegations of bias in suppressing Palestinian voices.",
-        "NONE"
+        "SBF is the individual who has pleaded not-guilty to charges and is alleged by the prosecution to have sought wealth, power, and influence through fraud.",
+        "SBF is the individual who has pleaded not-guilty to charges as reported by TechCrunch and is alleged by the prosecution to have sought wealth, power, and influence through fraud."
       ],
       "answers": [
-        "Meta"
+        "SBF",
+        "Sam Bankman-Fried"
       ]
     },
     {
-      "query_index": 28,
-      "specialist": 1,
+      "query_index": 48,
+      "specialist": 0,
       "variants": [
-        "Wang testified that Bankman-Fried allegedly told another trader it was okay to continue withdrawing money from the account as long as the amount was less than FTX\u2019s total trading revenue, indicating his alleged fraudulent activities motivat",
-        "Wang testified that Bankman-Fried allegedly told another trader it was okay to continue withdrawing money from the account as long as the amount was less than FTX\u2019s total trading revenue."
+        "NONE",
+        "The Fed."
       ],
       "answers": [
-        "Bankman-Fried"
-      ]
-    },
-    {
-      "query_index": 45,
-      "specialist": 1,
-      "variants": [
-        "Altman has become a prominent voice in Silicon Valley regarding artificial intelligence and the departure from OpenAI was considered shocking.",
-        "Altman\u2019s exit from OpenAI was considered shocking as he has been the face of generative AI technology."
-      ],
-      "answers": [
-        "Altman",
+        "The Fed",
         "UNKNOWN"
       ]
     },
     {
-      "query_index": 62,
+      "query_index": 65,
       "specialist": 2,
       "variants": [
-        "Bankman-Fried was perceived as a reliable figure before his company FTX's downfall but later faced allegations of fraud.",
-        "Bankman-Fried, associated with FTX, was perceived as a reliable figure before his company's downfall but faced allegations of fraud."
+        "NONE",
+        "None"
       ],
       "answers": [
         "Bankman-Fried"
       ]
     },
     {
-      "query_index": 84,
-      "specialist": 2,
+      "query_index": 68,
+      "specialist": 0,
       "variants": [
-        "The subject of the criminal trial is alleged to be the founder of FTX, based on the claims made by Fortune, The Verge, and TechCrunch.",
-        "The subject of the criminal trial is alleged to be the founder of FTX, based on the claims of fraud, management struggles, and secret access to customer funds."
+        "The prosecution implicated Sam Bankman-Fried in the FTX collapse, accusing him of fraud and misusing billions in customer funds.",
+        "The prosecution painted Bankman-Fried as someone who knowingly committed fraud to achieve great wealth, power, and influence in the context of the FTX collapse."
       ],
       "answers": [
+        "Bankman-Fried",
         "Sam Bankman-Fried"
+      ]
+    },
+    {
+      "query_index": 71,
+      "specialist": 0,
+      "variants": [
+        "Paradigm communicated with Bankman-Fried about establishing a board with specialists for a cryptocurrency exchange, while he preferred not to have investors as directors.",
+        "Paradigm communicated with Bankman-Fried about establishing a board with specialists for a cryptocurrency exchange, while preferring no investors as directors."
+      ],
+      "answers": [
+        "UNKNOWN"
+      ]
+    },
+    {
+      "query_index": 76,
+      "specialist": 0,
+      "variants": [
+        "It was Bankman-Fried's decision as he was the CEO of FTX.",
+        "NONE"
+      ],
+      "answers": [
+        "Bankman-Fried",
+        "UNKNOWN"
+      ]
+    },
+    {
+      "query_index": 81,
+      "specialist": 1,
+      "variants": [
+        "Google is at the center of an antitrust lawsuit as reported by The Verge and TechCrunch.",
+        "Google is at the center of an antitrust lawsuit, as reported by The Verge and TechCrunch."
+      ],
+      "answers": [
+        "Google"
       ]
     }
   ],

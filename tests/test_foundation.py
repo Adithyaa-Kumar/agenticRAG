@@ -6,7 +6,7 @@ from rsets.scoring import SCORER_VERSION
 
 CFG = {"expected_queries": 2556, "expected_corpus_docs": 609, "evidence_match_rate_min": 0.999, "evidence_dependent_pool_min": 300,
        "pipeline_dependent_frac_min": 0.3, "accuracy_with_evidence_min": 0.85, "closed_book_accuracy_max": 0.6,
-       "distractor_only_none_min": 0.8, "scorer_error_rate_max": 0.05, "scorer_ambiguous_frac_max": 0.01,
+       "gold_none_max": 0.2, "scorer_error_rate_max": 0.05, "scorer_ambiguous_frac_max": 0.01,
        "repeat_answer_agreement_min": 0.98, "repeat_min_queries": 100}
 S = "qwen2.5_7b"
 
@@ -21,7 +21,7 @@ def good(root):
     put(root, "reports/p0_data_audit.json", {"evidence_match_rate": 1.0})
     put(root, f"results/tables/p0_2_clean_accuracy_{S}.json", {"acc_with_evidence": 0.99, "acc_closed_book": 0.41, "evidence_dependent_n": 479, "n": 816, "scorer_version": SCORER_VERSION})
     put(root, f"results/tables/p0_3_pipeline_clean_{S}.json", {"acc_pipeline": 0.97, "acc_single_pass_same_queries": 0.99, "pipeline_evidence_dependent_frac": 0.55,
-        "n": 300, "P_NONE_given_slice_distractors_only": 0.95, "P_NONE_given_slice_has_gold": 0.28,
+        "n": 300, "P_NONE_given_slice_distractors_only": 0.95, "P_NONE_given_slice_has_gold": 0.05,
         "scorer_version": SCORER_VERSION, "pipeline_version": PIPELINE_VERSION})
     put(root, f"results/tables/scorer_review_{S}.json", {"scorer_version": SCORER_VERSION, "unlabeled_pairs": [], "pairs_reviewed": 57, "rows_total_judgements": 1632,
         "ambiguous_rows_auto_correct": 0, "ambiguous_rows_auto_incorrect": 3,

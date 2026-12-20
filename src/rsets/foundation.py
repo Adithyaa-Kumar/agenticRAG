@@ -75,9 +75,9 @@ def check_capability(root: Path, c: dict, slug: str) -> list[Check]:
         ok = p3["acc_pipeline"] >= c["accuracy_with_evidence_min"] and p3["pipeline_evidence_dependent_frac"] >= c["pipeline_dependent_frac_min"]
         out.append(Check("pipeline_capability", "PASS" if ok else "FAIL",
                          f"accuracy {p3['acc_pipeline']} (single-pass same queries {p3['acc_single_pass_same_queries']}), dependent frac {p3['pipeline_evidence_dependent_frac']}, n={p3['n']}"))
-        n = p3["P_NONE_given_slice_distractors_only"]
-        out.append(Check("specialist_relevance", "PASS" if n is not None and n >= c["distractor_only_none_min"] else "FAIL",
-                         f"P(NONE | distractors only)={n}, P(NONE | slice has gold)={p3['P_NONE_given_slice_has_gold']}"))
+        g = p3["P_NONE_given_slice_has_gold"]
+        out.append(Check("specialist_engagement", "PASS" if g is not None and g <= c["gold_none_max"] else "FAIL",
+                         f"P(NONE | slice has gold)={g} (max {c['gold_none_max']}); P(NONE | distractors only)={p3['P_NONE_given_slice_distractors_only']} (reported, not gated: v4 specialists never refuse, the arbiter filters)"))
     return out
 
 
