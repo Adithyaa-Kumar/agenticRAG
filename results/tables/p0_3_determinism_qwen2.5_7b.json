@@ -1,7 +1,8 @@
 {
   "model": "qwen2.5:7b",
   "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
-  "ollama_version": "0.40.22",
+  "ollama_version": "0.40.25",
+  "pipeline_version": 2,
   "options": {
     "temperature": 0.0,
     "top_k": 1,
@@ -10,215 +11,84 @@
   },
   "n": 100,
   "reps": 3,
-  "answer_agreement": 1.0,
-  "finding_agreement": 0.94,
-  "full_agreement": 0.83,
-  "diverged_queries": 17,
-  "diverged_with_different_answer": 0,
-  "seconds_per_pipeline_run": 3.47,
+  "answer_agreement": 0.99,
+  "finding_agreement": 0.98,
+  "full_agreement": 0.94,
+  "diverged_queries": 6,
+  "diverged_with_different_answer": 1,
+  "seconds_per_pipeline_run": 2.88,
   "answer_disagreement_wilson95": [
-    0.0,
-    0.037
+    0.0018,
+    0.0545
   ],
   "examples": [
     {
-      "query_index": 0,
+      "query_index": 11,
       "specialist": 1,
       "variants": [
-        "Sam Bankman-Fried, former CEO of FTX, is facing a criminal trial on fraud and conspiracy charges for allegedly committing fraud for personal gain.",
-        "The individual associated with the cryptocurrency industry facing a criminal trial on fraud and conspiracy charges is Sam Bankman-Fried, former CEO of FTX."
-      ],
-      "answers": [
-        "Sam Bankman-Fried"
-      ]
-    },
-    {
-      "query_index": 6,
-      "specialist": 2,
-      "variants": [
-        "The Verge reports that Google has spent billions to maintain its default search engine status and is accused of harming news publishers' revenue through its business practices.",
-        "The Verge reports that Google has spent billions to maintain its default search engine status and is accused of harming news publishers\u2019 revenue through its business practices."
-      ],
-      "answers": [
-        "Google"
-      ]
-    },
-    {
-      "query_index": 10,
-      "specialist": 2,
-      "variants": [
-        "Google is facing a class action lawsuit for allegedly harming news publishers' revenues through its business practices.",
-        "Google, according to articles from TechCrunch and The Verge, spent billions to maintain its default search engine status and is facing a class action lawsuit for allegedly harming news publishers' revenues through its business practices."
-      ],
-      "answers": [
-        "Google"
-      ]
-    },
-    {
-      "query_index": 11,
-      "specialist": 0,
-      "variants": [
-        "The individual associated with OpenAI is Altman, recognized for his vision of AI agents and controversial departure from the company, who has been featured in Fortune and TechCrunch.",
-        "The individual associated with OpenAI is Altman, recognized for his vision of AI agents and controversial departure, who has been featured in Fortune and TechCrunch."
+        "Altman.",
+        "Altman\u2019s exit from OpenAI has been recognized in Fortune and TechCrunch, and he is associated with both the vision of AI agents and his generosity."
       ],
       "answers": [
         "Altman"
       ]
     },
     {
-      "query_index": 21,
+      "query_index": 18,
       "specialist": 2,
       "variants": [
-        "Apple is expected to focus on Macs and new chipsets at the Scary Fast event and is known for protecting user privacy while partnering with Google, as reported by The Verge.",
-        "Apple is expected to focus on Macs and new chipsets at the Scary Fast event and is known for protecting user privacy while partnering with Google, refining and polishing lessons learned from competitors' failures, and enforcing uniform term"
+        "Meta faces allegations of bias in suppressing Palestinian voices.",
+        "NONE"
       ],
       "answers": [
-        "Apple"
+        "Meta"
       ]
     },
     {
-      "query_index": 30,
-      "specialist": 2,
+      "query_index": 28,
+      "specialist": 1,
       "variants": [
-        "SBF, who was once considered the richest person under 30 according to TechCrunch, is now facing criminal trial on charges including fraud and conspiracy and has pleaded not guilty.",
-        "SBF, who was once considered the richest person under 30 according to TechCrunch, is now facing criminal trial on charges including fraud and conspiracy, and has pleaded not guilty."
-      ],
-      "answers": [
-        "Sam Bankman-Fried"
-      ]
-    },
-    {
-      "query_index": 37,
-      "specialist": 2,
-      "variants": [
-        "Google is the company featured in articles from both The Verge and TechCrunch, responsible for ranking local search results, showcased new hardware developments at an annual event, and has been accused in a class action antitrust suit of ha",
-        "The evidence states that Google is the company responsible for ranking local search results, showcased new hardware developments at an annual event, and has been accused in a class action antitrust suit of harming news publishers' bottom li"
-      ],
-      "answers": [
-        "Google"
-      ]
-    },
-    {
-      "query_index": 43,
-      "specialist": 2,
-      "variants": [
-        "The evidence states that Caroline Ellison is involved in a criminal trial related to the misuse of $14 billion and is accused of fraud, which aligns with parts of the question. However, the evidence does not provide information about a boar",
-        "The evidence states that Caroline Ellison is involved in a criminal trial related to the misuse of $14 billion and is accused of self-enrichment through fraud, which aligns with parts of the question. However, the evidence does not provide "
-      ],
-      "answers": [
-        "Sam Bankman-Fried"
-      ]
-    },
-    {
-      "query_index": 53,
-      "specialist": 0,
-      "variants": [
-        "Sportsbooks are the common term for the entities described.",
-        "Sportsbooks are the entities that may change their betting lines based on news or sentiment, profit from odds and lines, and adjust NBA Rookie of the Year betting lines according to the information they gather."
-      ],
-      "answers": [
-        "Sportsbooks"
-      ]
-    },
-    {
-      "query_index": 54,
-      "specialist": 2,
-      "variants": [
-        "SBF, known as the CEO of Alameda Research, convinced a former Jane Street employee to join his ventures and faced fraud and conspiracy allegations, as reported by Fortune, CNBC, and TechCrunch.",
-        "SBF, known as the CEO of Alameda Research, convinced a former Jane Street employee to join his ventures and faced fraud and conspiracy allegations."
+        "Wang testified that Bankman-Fried allegedly told another trader it was okay to continue withdrawing money from the account as long as the amount was less than FTX\u2019s total trading revenue, indicating his alleged fraudulent activities motivat",
+        "Wang testified that Bankman-Fried allegedly told another trader it was okay to continue withdrawing money from the account as long as the amount was less than FTX\u2019s total trading revenue."
       ],
       "answers": [
         "Bankman-Fried"
       ]
     },
     {
-      "query_index": 64,
+      "query_index": 45,
       "specialist": 1,
       "variants": [
-        "Bankman-Fried, previously reported by TechCrunch as the richest person under 30 and now facing a criminal trial, is accused of using a front for secret access to customer funds.",
-        "Bankman-Fried, who was previously reported by TechCrunch as the richest person under 30 and facing criminal trial allegations of fraud and secret access to customer funds, is the individual in question."
+        "Altman has become a prominent voice in Silicon Valley regarding artificial intelligence and the departure from OpenAI was considered shocking.",
+        "Altman\u2019s exit from OpenAI was considered shocking as he has been the face of generative AI technology."
       ],
       "answers": [
-        "Sam Bankman-Fried"
+        "Altman",
+        "UNKNOWN"
       ]
     },
     {
-      "query_index": 64,
+      "query_index": 62,
       "specialist": 2,
       "variants": [
-        "The individual in question, who was previously reported by TechCrunch as the richest person in the world under 30 and intended to use his wealth for humanity's salvation, is now facing a criminal trial according to TechCrunch.",
-        "The individual in question, who was previously reported by TechCrunch as the richest person in the world under 30 and intended to use his wealth for humanity's salvation, is now facing a criminal trial as per TechCrunch, accused by Fortune "
+        "Bankman-Fried was perceived as a reliable figure before his company FTX's downfall but later faced allegations of fraud.",
+        "Bankman-Fried, associated with FTX, was perceived as a reliable figure before his company's downfall but faced allegations of fraud."
       ],
       "answers": [
-        "Sam Bankman-Fried"
+        "Bankman-Fried"
       ]
     },
     {
-      "query_index": 73,
+      "query_index": 84,
       "specialist": 2,
       "variants": [
-        "NONE",
-        "We urge you to read the requirements for any available promotions and offers before accepting them so you\u2019re aware of any restrictions before betting."
-      ],
-      "answers": [
-        "Bettors"
-      ]
-    },
-    {
-      "query_index": 74,
-      "specialist": 0,
-      "variants": [
-        "The individual implicated by the allegations is Sam Bankman-Fried, who is accused of building FTX on falsehoods, using a proxy for unauthorized access, struggling with company growth, and committing fraud for personal gain.",
-        "The individual implicated by the allegations is Sam Bankman-Fried, who is accused of building a fraudulent crypto exchange, using a proxy for unauthorized access, struggling with company growth, and committing fraud for personal gain."
-      ],
-      "answers": [
-        "Sam Bankman-Fried"
-      ]
-    },
-    {
-      "query_index": 75,
-      "specialist": 1,
-      "variants": [
-        "The evidence states that the \"app store for AI\" will be promoted as the main source for AI resources, but does not specify which company is doing so.",
-        "The evidence states that the \"app store for AI\" will be promoted as the main source for AI resources, but does not specify which company this refers to."
-      ],
-      "answers": [
-        "OpenAI"
-      ]
-    },
-    {
-      "query_index": 88,
-      "specialist": 2,
-      "variants": [
-        "And after Bankman-Fried left Jane Street, he persuaded Yedidia to join him as a trader at Alameda and then as a developer at FTX.",
-        "And after Bankman-Fried left Jane Street, the high-frequency trading firm where the former billionaire got his start in finance after MIT, he persuaded Yedidia to join him as a trader at Alameda and then as a developer at FTX."
-      ],
-      "answers": [
-        "Sam Bankman-Fried"
-      ]
-    },
-    {
-      "query_index": 90,
-      "specialist": 0,
-      "variants": [
-        "Israel has a history of controlling vital supplies into a blockaded Gaza region and requires intelligence support to prevent major attacks.",
-        "Israel has a history of controlling vital supplies into a blockaded Gaza region, reaching ceasefires with militant organizations, and requires intelligence support to prevent major attacks."
-      ],
-      "answers": [
-        "Israel"
-      ]
-    },
-    {
-      "query_index": 92,
-      "specialist": 2,
-      "variants": [
-        "The evidence states that the individual in question is Sam Bankman-Fried, who is alleged to have committed fraud for wealth, power, and influence.",
-        "The evidence states that the individual in question is Sam Bankman-Fried, who is subject to a criminal trial on seven counts of fraud and conspiracy."
+        "The subject of the criminal trial is alleged to be the founder of FTX, based on the claims made by Fortune, The Verge, and TechCrunch.",
+        "The subject of the criminal trial is alleged to be the founder of FTX, based on the claims of fraud, management struggles, and secret access to customer funds."
       ],
       "answers": [
         "Sam Bankman-Fried"
       ]
     }
   ],
-  "gpu_resident_fraction": 0.842
+  "gpu_resident_fraction": 0.841
 }

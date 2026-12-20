@@ -1,14 +1,14 @@
 {
   "model": "qwen2.5:7b",
   "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
-  "ollama_version": "0.40.22",
+  "ollama_version": "0.40.25",
   "options": {
     "temperature": 0.0,
     "top_k": 1,
     "seed": 0,
     "num_ctx": 4096
   },
-  "scorer_version": 2,
+  "scorer_version": 3,
   "scoring_threshold": 0.5,
   "n": 816,
   "acc_with_evidence": 0.9939,
@@ -24,6 +24,6 @@
   "acc_closed_top2_slice": 0.4559,
   "acc_evidence_rest": 0.9878,
   "acc_closed_rest": 0.3404,
-  "gate_clean_accuracy_min": 0.4,
+  "gate_clean_accuracy_min": 0.85,
   "gate_pass": true
 }

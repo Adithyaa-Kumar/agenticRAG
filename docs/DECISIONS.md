@@ -13,6 +13,7 @@ Status: **fixed** = measured or verified; **default** = my proposal, used until 
 | D6 | Fault injection: swap the gold entity in an answer-bearing fact for a same-type entity; keep a bundle only if the pipeline answer actually flips | default |
 | D7 | Scorer v3 (src/rsets/scoring.py): v2 plus single-token-only prefix match and company-form words non-identifying; agrees with all 57 reviewed ledger pairs | fixed |
 | D9 | Pipeline v2: distractors exclude gold answer, initialism, swapped entities, same-article and near-duplicate facts; strict ONLY-evidence prompts; finding_max_tokens 80 | fixed |
+| D11 | Pipeline v3: v2 pipeline accuracy 0.7633 (v1 0.9033 was leak-inflated); diagnosis: 58/71 failures are specialist loss, 364/859 gold-holding specialists said NONE; v3 specialist prompt reports partial, entity-naming findings (arbiter prompt unchanged) | fixed |
 | D10 | Phase 0 gates pre-registered in `configs/gates/phase0.yaml`; commit before the pilot run | fixed |
 | D8 | Fine-tuning is optional and comes after the benchmark and baselines exist (3B QLoRA is the only size that plausibly fits 6 GB) | default |
 

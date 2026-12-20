@@ -1,8 +1,9 @@
 {
   "model": "qwen2.5:7b",
   "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
-  "ollama_version": "0.40.22",
-  "scorer_version": 2,
+  "ollama_version": "0.40.25",
+  "scorer_version": 3,
+  "pipeline_version": 2,
   "options": {
     "temperature": 0.0,
     "top_k": 1,
@@ -12,20 +13,22 @@
   "pipeline_cfg": {
     "n_specialists": 3,
     "distractors_per_specialist": 2,
-    "finding_max_tokens": 60,
+    "finding_max_tokens": 80,
     "answer_max_tokens": 16,
     "seed": 0,
     "exclude_gold_mention": true,
+    "max_jaccard_with_gold": 0.6,
     "gate_pipeline_clean_accuracy_min": 0.7
   },
   "n": 300,
-  "acc_pipeline": 0.9033,
+  "acc_pipeline": 0.7633,
   "acc_single_pass_same_queries": 0.99,
   "acc_closed_book_same_queries": 0.42,
-  "pipeline_evidence_dependent_n": 148,
-  "pipeline_evidence_dependent_frac": 0.4933,
-  "P_NONE_given_slice_has_gold": 0.3062,
-  "P_NONE_given_slice_distractors_only": 0.9756,
+  "pipeline_evidence_dependent_n": 123,
+  "pipeline_evidence_dependent_frac": 0.41,
+  "P_NONE_given_slice_has_gold": 0.4237,
+  "P_NONE_given_slice_distractors_only": 1.0,
+  "leak_violations": 0,
   "gate_min": 0.7,
   "gate_pass": true
 }

@@ -53,7 +53,7 @@ def main() -> int:
     tag = resolve_model(a.model)
     slug = model_slug(tag)
     thr = yaml.safe_load((ROOT / "configs" / "scoring.yaml").read_text())["entity"]["threshold"]
-    gate = yaml.safe_load((ROOT / "configs" / "gates" / "phase0.yaml").read_text())["clean_accuracy_min"]
+    gate = yaml.safe_load((ROOT / "configs" / "gates" / "foundation.yaml").read_text())["accuracy_with_evidence_min"]
     inner = OllamaLLM(tag, host=a.host, options={"num_ctx": a.num_ctx})
     try:
         ok = inner.has_model()

@@ -20,11 +20,12 @@ import yaml
 from rsets.data import evidence_texts, norm
 from rsets.scoring import GENERIC, clean_prediction, stem
 
-PIPELINE_VERSION = 2
+PIPELINE_VERSION = 3
 
-SPEC_SYS = ("You are a research specialist. You get a question and a few evidence snippets. Using ONLY the evidence (no outside knowledge), "
-            "write ONE short sentence stating what the evidence says that helps answer the question. If nothing in the evidence is relevant, "
-            "write exactly: NONE")
+SPEC_SYS = ("You are a research specialist in a team. You get a multi-part question and a few evidence snippets; other specialists hold the other parts. "
+            "Using ONLY the evidence (no outside knowledge), write ONE short sentence that reports what the evidence says about the people, "
+            "organizations, places or events the question asks about, even if it covers only part of the question. Name the entity involved. "
+            "Write exactly NONE only if no snippet mentions anything related to the question.")
 ARB_SYS = ("You are the final decision maker. Specialists reported findings about the question. Answer using ONLY their findings. "
            "Reply with only the answer (a name or short phrase), no explanation. If the findings do not support an answer, reply exactly: UNKNOWN")
 STOP_TERMS = {"the", "and", "for", "inc", "corp", "ltd", "llc", "of"} | set(GENERIC)
