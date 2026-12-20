@@ -1,6 +1,8 @@
 import json
 
 from rsets.foundation import Check, overall, run_checks
+from rsets.pipeline import PIPELINE_VERSION
+from rsets.scoring import SCORER_VERSION
 
 CFG = {"expected_queries": 2556, "expected_corpus_docs": 609, "evidence_match_rate_min": 0.999, "evidence_dependent_pool_min": 300,
        "pipeline_dependent_frac_min": 0.3, "accuracy_with_evidence_min": 0.85, "closed_book_accuracy_max": 0.6,
@@ -17,21 +19,22 @@ def good(root):
     put(root, "manifests/resources_manifest.json", {"resources": {"multihoprag": {"verify": {"ok": True, "queries": 2556, "corpus_docs": 609},
         "files": [{"path": "a", "sha256": "x"}], "download_meta": {"revision": "r"}}}})
     put(root, "reports/p0_data_audit.json", {"evidence_match_rate": 1.0})
-    put(root, f"results/tables/p0_2_clean_accuracy_{S}.json", {"acc_with_evidence": 0.99, "acc_closed_book": 0.41, "evidence_dependent_n": 479, "n": 816, "scorer_version": 2})
+    put(root, f"results/tables/p0_2_clean_accuracy_{S}.json", {"acc_with_evidence": 0.99, "acc_closed_book": 0.41, "evidence_dependent_n": 479, "n": 816, "scorer_version": SCORER_VERSION})
     put(root, f"results/tables/p0_3_pipeline_clean_{S}.json", {"acc_pipeline": 0.97, "acc_single_pass_same_queries": 0.99, "pipeline_evidence_dependent_frac": 0.55,
-        "n": 300, "P_NONE_given_slice_distractors_only": 0.95, "P_NONE_given_slice_has_gold": 0.28})
-    put(root, f"results/tables/scorer_review_{S}.json", {"scorer_version": 2, "unlabeled_pairs": [], "pairs_reviewed": 57, "rows_total_judgements": 1632,
+        "n": 300, "P_NONE_given_slice_distractors_only": 0.95, "P_NONE_given_slice_has_gold": 0.28,
+        "scorer_version": SCORER_VERSION, "pipeline_version": PIPELINE_VERSION})
+    put(root, f"results/tables/scorer_review_{S}.json", {"scorer_version": SCORER_VERSION, "unlabeled_pairs": [], "pairs_reviewed": 57, "rows_total_judgements": 1632,
         "ambiguous_rows_auto_correct": 0, "ambiguous_rows_auto_incorrect": 3,
         "false_positive": {"errors": 0, "n_auto_cell": 1145, "rate": 0.0, "wilson95": [0, 0.003]},
         "false_negative": {"errors": 0, "n_auto_cell": 487, "rate": 0.0, "wilson95": [0, 0.008]}})
     put(root, f"results/tables/p0_3_determinism_{S}.json", {"answer_agreement": 1.0, "finding_agreement": 0.8, "full_agreement": 0.7, "n": 100,
-        "reps": 3, "gpu_resident_fraction": 0.842, "digest": "abcdef0123456789", "answer_disagreement_wilson95": [0, 0.04]})
+        "reps": 3, "gpu_resident_fraction": 0.842, "digest": "abcdef0123456789", "answer_disagreement_wilson95": [0, 0.04], "pipeline_version": PIPELINE_VERSION})
 
 
 def test_all_pass(tmp_path):
     good(tmp_path)
     cs = run_checks(tmp_path, CFG, S)
-    assert overall(cs) == "PASS" and len(cs) == 8
+    assert overall(cs) == "PASS" and len(cs) == 9
 
 
 def test_pending_when_artifacts_missing(tmp_path):
@@ -69,3 +72,11 @@ def test_unhashed_manifest_fails(tmp_path):
 def test_overall_logic():
     assert overall([Check("a", "PASS", ""), Check("b", "PENDING", "")]) == "PENDING"
     assert overall([Check("a", "FAIL", ""), Check("b", "PENDING", "")]) == "FAIL"
+
+
+def test_stale_artifacts_are_rejected(tmp_path):
+    good(tmp_path)
+    p = tmp_path / "results/tables" / f"p0_3_pipeline_clean_{S}.json"
+    d = json.loads(p.read_text()); d["pipeline_version"] = PIPELINE_VERSION - 1; p.write_text(json.dumps(d))
+    st = {c.name: c for c in run_checks(tmp_path, CFG, S)}
+    assert st["artifacts_fresh"].status == "FAIL" and "pipeline_version" in st["artifacts_fresh"].detail

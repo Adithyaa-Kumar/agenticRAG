@@ -46,3 +46,15 @@ python scripts\foundation_gate.py --model primary
 python -m pytest tests -q
 ```
 Ollama keeps its own copy of the LLMs (outside this folder). Decisions and findings: `docs\DECISIONS.md`. Phases: `docs\ROADMAP.md`.
+
+
+## Phase 0 run (PowerShell, from C:\agenticRAG\rag with .venv active)
+```
+python -m spacy download en_core_web_sm
+python -m pytest tests -q
+git add -A; git commit -m "Phase 0 v4: pre-registered gates, pipeline v2, scorer v3"
+python scripts\run_foundation.py --model primary     # re-verifies model + scorer under pipeline v2; stops if unlabeled scorer pairs appear
+python scripts\run_phase0.py --model primary         # pilot (80 queries x 3 tiers); writes reports\PHASE0_REPORT.md
+python scripts\run_phase0.py --model primary --scale full   # Phase 1 scale, only after GO
+```
+Decision: GO = proceed to Phase 1 baselines; NO-GO = problem formulation fails its gates; FIX = a pipeline/benchmark defect (read the report's failed checks); INCONCLUSIVE = too few failed bundles per cell, raise the scale. Project state lives in MASTER_CONTEXT.md.

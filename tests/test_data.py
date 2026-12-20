@@ -15,3 +15,10 @@ def test_matching():
     assert norm("  The  U.S.! ") == "the u s"
     assert contains_match("Answer: The Verge.", "the verge") and not contains_match("no", "yes")
     assert not contains_match("anything", "")
+
+
+def test_norm_folds_accents_and_query_id_is_stable():
+    from rsets.data import query_id
+    assert norm("Gisele B\u00fcndchen") == "gisele bundchen" and norm("Beyonc\u00e9") == "beyonce"
+    q = {"query": "Who?"}
+    assert query_id(q) == query_id({"query": "Who?"}) and len(query_id(q)) == 10 and query_id(q) != query_id({"query": "Whom?"})

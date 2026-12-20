@@ -1,9 +1,10 @@
-# Pipeline design for Phase 0. Commit BEFORE the first run. Every value is a documented design decision.
+# Pipeline design (pipeline v2). Commit BEFORE the first run. Every value is a documented design decision.
 n_specialists: 3                    # parallel specialists, each owns a slice of the evidence
-distractors_per_specialist: 2       # irrelevant facts from other queries pad every slice (seeded, answer-free)
-finding_max_tokens: 60              # specialist output cap: one short finding sentence
+distractors_per_specialist: 2       # irrelevant facts from other queries pad every slice (seeded)
+finding_max_tokens: 80              # specialist output cap (v1 used 60 and sometimes truncated)
 answer_max_tokens: 16               # arbiter output cap: a name or short phrase
 seed: 0
-exclude_gold_mention: true          # distractors never contain the gold answer string
-# Sanity gate for the multi-agent pipeline, not a hypothesis test: it must retain most of the single-pass accuracy (0.94 measured in P0.2).
+exclude_gold_mention: true          # distractors never mention the gold answer (phrase, distinctive word, or initialism)
+max_jaccard_with_gold: 0.6          # distractors never near-duplicate a gold fact (token Jaccard)
+# Sanity gate for the multi-agent pipeline, not a hypothesis test: it must retain most of the single-pass accuracy.
 gate_pipeline_clean_accuracy_min: 0.70

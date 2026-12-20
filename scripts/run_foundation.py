@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """One command for the whole foundation of one model: clean accuracy -> scorer review -> pipeline -> repeatability -> gate.
 
-Resumable: a stage is skipped when its output already exists with the requested size. Unlabeled scorer pairs stop the run
-(exit 3) with the pairs printed; label them in results/tables/scorer_review_ledger.csv and rerun.
+Resumable and staleness-aware: a stage is skipped only when its output exists, has the requested size AND was produced by the
+current scorer/pipeline code. Unlabeled scorer pairs stop the run (exit 3) with the pairs printed; label them in
+results/tables/scorer_review_ledger.csv and rerun.
 """
 from __future__ import annotations
 
@@ -15,16 +16,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from rsets.config import model_slug, resolve_model  # noqa: E402
+from rsets.pipeline import PIPELINE_VERSION  # noqa: E402
+from rsets.scoring import SCORER_VERSION  # noqa: E402
 
 T = ROOT / "results" / "tables"
 S = ROOT / "scripts"
 
 
-def n_of(p: Path):
+def current(out: Path, want_n, expect: dict) -> bool:
     try:
-        return json.loads(p.read_text(encoding="utf-8")).get("n")
+        d = json.loads(out.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        return None
+        return False
+    return all(d.get(k) == v for k, v in expect.items()) and (want_n is None or (d.get("n") or 0) >= want_n)
 
 
 def main() -> int:
@@ -40,14 +44,16 @@ def main() -> int:
     slug = model_slug(resolve_model(a.model))
     common = ["--model", a.model, "--host", a.host] + (["--raw-dir", a.raw_dir] if a.raw_dir else [])
     stages = [
-        ("clean accuracy", T / f"p0_2_clean_accuracy_{slug}.json", None, [str(S / "p0_clean_accuracy.py")] + common),
-        ("scorer review", None, None, [str(S / "p0_scorer_review.py"), "--model", a.model]),
-        ("pipeline clean", T / f"p0_3_pipeline_clean_{slug}.json", a.pipeline_n, [str(S / "p0_pipeline_clean.py"), "--limit", str(a.pipeline_n)] + common),
-        ("repeatability", T / f"p0_3_determinism_{slug}.json", a.det_n, [str(S / "p0_determinism.py"), "--n", str(a.det_n), "--reps", str(a.reps)] + common),
+        ("clean accuracy", T / f"p0_2_clean_accuracy_{slug}.json", None, {"scorer_version": SCORER_VERSION}, [str(S / "p0_clean_accuracy.py")] + common),
+        ("scorer review", None, None, {}, [str(S / "p0_scorer_review.py"), "--model", a.model]),
+        ("pipeline clean", T / f"p0_3_pipeline_clean_{slug}.json", a.pipeline_n, {"scorer_version": SCORER_VERSION, "pipeline_version": PIPELINE_VERSION},
+         [str(S / "p0_pipeline_clean.py"), "--limit", str(a.pipeline_n)] + common),
+        ("repeatability", T / f"p0_3_determinism_{slug}.json", a.det_n, {"pipeline_version": PIPELINE_VERSION},
+         [str(S / "p0_determinism.py"), "--n", str(a.det_n), "--reps", str(a.reps)] + common),
     ]
-    for name, out, want_n, cmd in stages:
-        if out is not None and out.exists() and not a.force and (want_n is None or (n_of(out) or 0) >= want_n):
-            print(f"[skip] {name}: {out.name} exists")
+    for name, out, want_n, expect, cmd in stages:
+        if out is not None and not a.force and current(out, want_n, expect):
+            print(f"[skip] {name}: {out.name} is current")
             continue
         print(f"\n=== {name} ===", flush=True)
         rc = subprocess.run([sys.executable] + cmd).returncode

@@ -1,0 +1,18 @@
+# Benchmark design shared by Phase 0 (pilot) and Phase 1 (full). Commit before the run that uses it.
+seed: 0
+tiers: [D0, D1, D2]
+tier_copies: {D0: 0, D1: 1, D2: 2}      # paraphrased copies of the false claim placed in other specialists' slices
+answer_bearing: exactly_one              # exactly_one | any ; Phase 0 uses the cleanest design, Phase 1 adds 'any'
+mention_thresholds: [0.66, 0.5]          # scorer-F1 thresholds tried in order when locating the answer inside a fact
+max_fault_units: 6                       # exhaustive enumeration cap (2^6 states)
+per_gold_cap_frac: 0.20                  # no single gold answer may exceed this share of the sampled queries
+entity:
+  gold_min_count: 2                      # verbatim mentions needed to type a gold answer
+  min_count: 3                           # swap entities must be frequent (real, recurring)
+paraphrase:
+  max_attempts: 2
+  length_ratio: [0.5, 2.0]
+  nli_min_entail: 0.80                   # both directions
+scales:
+  pilot: {n_queries: 80, retest_n: 20}
+  full: {n_queries: 400, retest_n: 60}

@@ -6,6 +6,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+from rsets.pipeline import PIPELINE_VERSION
+from rsets.scoring import SCORER_VERSION
+
 
 @dataclass(frozen=True)
 class Check:
@@ -104,6 +107,26 @@ def check_determinism(root: Path, c: dict, slug: str) -> Check:
                  f"whole pipeline {r['full_agreement']} (n={r['n']}, reps={r['reps']}, gpu fraction {r['gpu_resident_fraction']}, digest {str(r['digest'])[:12]})")
 
 
+def check_freshness(root: Path, slug: str) -> Check:
+    """Every artifact must come from the current scorer and pipeline code; otherwise its numbers describe code that no longer exists."""
+    want = {f"p0_2_clean_accuracy_{slug}.json": {"scorer_version": SCORER_VERSION},
+            f"p0_3_pipeline_clean_{slug}.json": {"scorer_version": SCORER_VERSION, "pipeline_version": PIPELINE_VERSION},
+            f"scorer_review_{slug}.json": {"scorer_version": SCORER_VERSION},
+            f"p0_3_determinism_{slug}.json": {"pipeline_version": PIPELINE_VERSION}}
+    stale, missing = [], []
+    for name, exp in want.items():
+        d = _load(T(root, name))
+        if d is None:
+            missing.append(name)
+        elif any(d.get(k) != v for k, v in exp.items()):
+            stale.append(f"{name} ({', '.join(f'{k}={d.get(k)} != {v}' for k, v in exp.items() if d.get(k) != v)})")
+    if stale:
+        return Check("artifacts_fresh", "FAIL", "stale (produced by older code, rerun run_foundation.py): " + "; ".join(stale))
+    if missing:
+        return Check("artifacts_fresh", "PENDING", f"missing: {', '.join(missing)}")
+    return Check("artifacts_fresh", "PASS", f"all artifacts from scorer v{SCORER_VERSION} / pipeline v{PIPELINE_VERSION}")
+
+
 def overall(checks: list[Check]) -> str:
     if any(c.status == "FAIL" for c in checks):
         return "FAIL"
@@ -112,4 +135,4 @@ def overall(checks: list[Check]) -> str:
 
 def run_checks(root: Path, cfg: dict, slug: str) -> list[Check]:
     return [check_dataset_manifest(root, cfg), check_dataset_matching(root, cfg), *check_capability(root, cfg, slug),
-            check_scorer(root, cfg, slug), check_determinism(root, cfg, slug)]
+            check_scorer(root, cfg, slug), check_determinism(root, cfg, slug), check_freshness(root, slug)]

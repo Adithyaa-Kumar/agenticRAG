@@ -73,3 +73,68 @@ def test_cache_hits_persist_and_survive_corruption(server, tmp_path):
         f.write('{"k": "broken')
     c2 = CachedLLM(inner, tmp_path)
     assert c2.chat(MSG).cached and Fake.calls == 2
+
+
+# ---- retries, empty outputs, provenance
+class Flaky(BaseHTTPRequestHandler):
+    fails = 0
+    calls = 0
+
+    def do_POST(self):
+        Flaky.calls += 1
+        self.rfile.read(int(self.headers["Content-Length"]))
+        if Flaky.calls <= Flaky.fails:
+            self.send_response(503); self.send_header("Content-Length", "0"); self.end_headers(); return
+        b = json.dumps({"message": {"content": "ok"}, "prompt_eval_count": 1, "eval_count": 1}).encode()
+        self.send_response(200); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+
+    def log_message(self, *a):
+        pass
+
+
+@pytest.fixture()
+def flaky_server():
+    s = ThreadingHTTPServer(("127.0.0.1", 0), Flaky)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{s.server_address[1]}"
+    s.shutdown()
+
+
+def test_retries_then_succeeds_and_gives_up(flaky_server, monkeypatch):
+    monkeypatch.setattr("rsets.llm.time.sleep", lambda *_: None)
+    Flaky.calls, Flaky.fails = 0, 2
+    assert OllamaLLM("m", host=flaky_server, retries=3).chat(MSG).text == "ok" and Flaky.calls == 3
+    Flaky.calls, Flaky.fails = 0, 99
+    with pytest.raises(RuntimeError, match="failed after 3 attempts"):
+        OllamaLLM("m", host=flaky_server, retries=2).chat(MSG)
+
+
+class Stub:
+    model = "stub"
+    options = {}
+
+    def __init__(self, text="x", toks=1, digest="d1"):
+        self.text, self.toks, self._d, self.calls = text, toks, digest, 0
+
+    def digest(self):
+        return self._d
+
+    def chat(self, messages, max_tokens=256, **opt):
+        self.calls += 1
+        from rsets.llm import Gen
+        return Gen(text=self.text, completion_tokens=self.toks)
+
+
+def test_empty_generation_is_not_cached(tmp_path):
+    inner = Stub(text="", toks=0)
+    c = CachedLLM(inner, tmp_path)
+    c.chat(MSG); c.chat(MSG)
+    assert inner.calls == 2 and not c.path.exists() or c.path.read_text() == ""
+
+
+def test_cache_refuses_a_different_model_build(tmp_path):
+    CachedLLM(Stub(digest="aaa"), tmp_path).chat(MSG)
+    CachedLLM(Stub(digest="aaa"), tmp_path)                       # same build: fine
+    with pytest.raises(RuntimeError, match="digest changed"):
+        CachedLLM(Stub(digest="bbb"), tmp_path)
+    CachedLLM(Stub(digest="unknown"), tmp_path)                   # unknown digest never blocks

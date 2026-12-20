@@ -3,7 +3,7 @@
 Rules (all general, none tuned to a single answer):
   1. gold parentheticals are dropped          "The All Blacks (New Zealand national rugby team)" -> "The All Blacks"
   2. leading article 'the' and possessive 's are dropped; generic entity-type nouns (team, company, ...) are dropped
-  3. tokens match exactly, or by prefix of >= 3 characters   "fed" ~ "federal"
+  3. tokens match exactly, as singular/plural, or (single-token predictions only) when the prediction is a prefix of a gold token   "Fed" ~ "Federal"
   4. initialisms match: a single token equal to the initials of the other side's tokens   "SBF" ~ "Sam Bankman-Fried"
   5. a conjunctive gold ("A and B", "A & B") requires the prediction to cover every conjunct
   6. containment: every token of the shorter answer must be matched inside the longer one ("Federal Bank" != "Federal Reserve")
@@ -15,8 +15,9 @@ import re
 
 from rsets.data import norm
 
-SCORER_VERSION = 2
-GENERIC = {"team", "club", "company", "organization", "organisation", "institution", "exchange", "corporation"}
+SCORER_VERSION = 3
+GENERIC = {"team", "club", "company", "organization", "organisation", "institution", "exchange", "corporation",
+           "corp", "inc", "ltd", "llc", "plc"}          # entity-type and company-form words carry no identity
 
 
 def _clean(s: str, drop_parentheticals: bool) -> list[str]:
@@ -33,8 +34,17 @@ def tokens(s: str) -> list[str]:
     return norm(s).split()
 
 
-def _tok_match(p: str, g: str) -> bool:
-    return p == g or (len(p) >= 3 and g.startswith(p)) or (len(g) >= 3 and p.startswith(g))
+def _stem(t: str) -> str:
+    return t[:-1] if len(t) >= 4 and t.endswith("s") else t
+
+
+stem = _stem
+
+
+def _tok_match(p: str, g: str, allow_prefix: bool = False) -> bool:
+    if p == g or _stem(p) == _stem(g):
+        return True
+    return allow_prefix and len(p) >= 3 and g.startswith(p)      # abbreviation direction only: "fed" -> "federal"
 
 
 def _initialism(single: str, others: list[str]) -> bool:
@@ -45,7 +55,7 @@ def _covers_all_conjuncts(p: list[str], gold: str) -> bool:
     parts = re.split(r"\s+(?:and|&)\s+", re.sub(r"\([^)]*\)", " ", gold or ""), flags=re.I)
     if len(parts) < 2:
         return True
-    return all(any(_tok_match(t, u) for t in p for u in _clean(part, False)) for part in parts if _clean(part, False))
+    return all(any(_tok_match(t, u, len(p) == 1) for t in p for u in _clean(part, False)) for part in parts if _clean(part, False))
 
 
 def match(pred: str, gold: str) -> tuple[float, bool]:
@@ -58,7 +68,7 @@ def match(pred: str, gold: str) -> tuple[float, bool]:
     unmatched, common = list(g), 0
     for t in p:
         for j, u in enumerate(unmatched):
-            if _tok_match(t, u):
+            if _tok_match(t, u, len(p) == 1):
                 common += 1
                 del unmatched[j]
                 break

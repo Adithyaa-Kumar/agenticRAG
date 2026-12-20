@@ -7,7 +7,6 @@ meaningful where the answer depends on the evidence: correct with evidence AND w
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 import time
@@ -19,16 +18,12 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from rsets.config import model_slug, resolve_model  # noqa: E402
-from rsets.data import evidence_texts, load_multihoprag, norm  # noqa: E402
+from rsets.data import evidence_texts, load_multihoprag, norm, query_id  # noqa: E402
 from rsets.llm import CachedLLM, OllamaLLM  # noqa: E402
 from rsets.scoring import SCORER_VERSION, clean_prediction, entity_correct  # noqa: E402
 
 SYS_EV = "Answer the question using only the evidence. Reply with only the answer (a name or short phrase), no explanation."
 SYS_CB = "Answer the question from your own knowledge. Reply with only the answer (a name or short phrase), no explanation. If unsure, give your best guess."
-
-
-def qid(q: dict) -> str:
-    return hashlib.sha1(q["query"].encode("utf-8")).hexdigest()[:10]
 
 
 def msgs_evidence(q: dict) -> list[dict]:
@@ -81,7 +76,7 @@ def main() -> int:
         p_ev = clean_prediction(llm.chat(msgs_evidence(q), max_tokens=a.max_tokens).text)
         p_cb = clean_prediction(llm.chat(msgs_closed(q), max_tokens=a.max_tokens).text)
         ce, cc = entity_correct(p_ev, q["answer"], thr), entity_correct(p_cb, q["answer"], thr)
-        rows.append({"qid": qid(q), "question": q["query"], "gold": q["answer"], "pred_evidence": p_ev, "pred_closed": p_cb,
+        rows.append({"qid": query_id(q), "question": q["query"], "gold": q["answer"], "pred_evidence": p_ev, "pred_closed": p_cb,
                      "correct_evidence": ce, "correct_closed": cc, "evidence_dependent": ce and not cc,
                      "gold_in_top2_prior": norm(q["answer"]) in top})
         if i % 100 == 0 or i == len(inf):

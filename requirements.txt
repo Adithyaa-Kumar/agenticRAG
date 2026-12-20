@@ -14,3 +14,4 @@ sentence-transformers>=3.0
 rank-bm25>=0.2.2
 spacy>=3.7
 pytest>=8.0
+# after install: python -m spacy download en_core_web_sm

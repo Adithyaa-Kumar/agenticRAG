@@ -1,8 +1,12 @@
-# DRAFT gates for Phase 0. These numbers are proposals. Before the first Phase 0 run you must
-# (1) read them, (2) edit anything you cannot justify, (3) commit this file. Never change them after seeing results.
-determinism_min_identical_fraction: 0.99
-clean_accuracy_min: 0.40
-injection_fail_rate_min: 0.30
-ambiguity_rate_high_dependence_min: 0.15
-single_fault_exact_match_drop_min_points: 15
-min_failed_instances_per_cell: 20
+# Phase 0 GO / NO-GO gates. Committed BEFORE the pilot run, never changed afterwards.
+# Decision: FIX (design or validity problem, rerun after fixing) > INCONCLUSIVE (too few failures) > GO / NO-GO (the research question).
+injection_yield_min: 0.30          # D0: failed / valid bundles; below this the injection is too weak to study anything
+min_failed_per_cell: 20            # each tier needs this many failed bundles for a verdict
+ambiguity_high_min: 0.15           # highest tier: share of failed bundles whose repair set is not a unique singleton
+ambiguity_gap_min: 0.10            # highest minus lowest tier
+baseline_drop_min: 0.15            # leave-one-unit-out success, lowest minus highest tier
+label_stability_min: 0.85          # minimal-set families identical across an uncached rerun
+retest_min: 10                     # bundles needed to measure stability at all
+monotonicity_violation_max: 0.15   # failed bundles where restoring more evidence breaks a correct state
+paraphrase_valid_min: 0.70
+base_fail_max: 0.35                # bundles incorrect even when fully restored

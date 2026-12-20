@@ -20,31 +20,40 @@
   "candidates": [
     {
       "slug": "qwen2.5_7b",
-      "foundation_gate": "PENDING",
+      "foundation_gate": "PASS",
+      "acc_with_evidence": 0.9939,
+      "acc_closed_book": 0.4093,
+      "evidence_dependent_n": 479,
+      "pipeline_accuracy": 0.9033,
+      "pipeline_dependent_frac": 0.4933,
+      "pipeline_dependent_n": 148,
       "repeat_answer_agreement": 1.0,
-      "finding_agreement": 0.9333,
-      "seconds_per_pipeline_run": null,
+      "finding_agreement": 0.94,
+      "seconds_per_pipeline_run": 3.47,
       "gpu_resident_fraction": 0.842,
       "tag": "qwen2.5:7b"
     },
     {
-      "slug": "llama3.1_8b",
-      "foundation_gate": "PENDING",
-      "tag": "llama3.1:8b"
+      "slug": "qwen2.5_3b",
+      "foundation_gate": "FAIL",
+      "acc_with_evidence": 0.9706,
+      "acc_closed_book": 0.4252,
+      "evidence_dependent_n": 450,
+      "repeat_answer_agreement": 0.95,
+      "finding_agreement": 0.9333,
+      "seconds_per_pipeline_run": null,
+      "gpu_resident_fraction": 1.0,
+      "tag": "qwen2.5:3b"
     }
   ],
   "not_eligible": {
-    "qwen2.5_7b": [
-      "foundation gate is PENDING",
-      "pipeline_accuracy missing",
-      "pipeline_dependent_frac missing"
-    ],
-    "llama3.1_8b": [
-      "foundation gate is PENDING",
+    "qwen2.5_7b": [],
+    "qwen2.5_3b": [
+      "foundation gate is FAIL",
       "pipeline_accuracy missing",
       "pipeline_dependent_frac missing",
-      "repeat_answer_agreement missing"
+      "repeat_answer_agreement 0.95 < 0.98"
     ]
   },
-  "selected": null
+  "selected": "qwen2.5:7b"
 }

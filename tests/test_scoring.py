@@ -16,7 +16,9 @@ from rsets.scoring import clean_prediction, entity_correct, token_f1
     ("Taylor Swift", "Taylor Swift and Travis Kelce", False), ("Travis Kelce", "Taylor Swift and Travis Kelce", False),
     # wrong answers
     ("Google", "Apple", False), ("James", "Donald Trump", False), ("QRU", "Rugby Australia", False), ("Jack Clark", "Sam Altman", False),
-    ("Bing", "Google", False), ("Federal Bank", "Federal Reserve", False), ("Sam Williams", "Sam Bankman-Fried", False),
+    ("Bing", "Google", False), ("Corp", "Alpha Corp", False), ("Inc", "Acme Inc", False), ("Alpha", "Alpha Corp", True), ("Beta Corp", "Alpha Corp", False), ("Friedman", "Sam Bankman-Fried", False), ("Sammam", "Sam Bankman-Fried", False), ("Sports Teams", "Sportsbooks", False),
+    ("Sportsbook", "Sportsbooks", True), ("Bettor", "Bettors", True), ("Sportsbooks", "Sportsbook", True), ("Fed", "Federal Reserve", True),
+    ("FTX CEO Sam Bankman-Fried", "Sam Bankman-Fried", True), ("Federal Reserve (Fed)", "The Federal Reserve", True), ("Federal Bank", "Federal Reserve", False), ("Sam Williams", "Sam Bankman-Fried", False),
     ("Warriors", "Golden State Warriors", True), ("Golden State", "Golden State Warriors", True), ("Caroline Ellison", "Sam Bankman-Fried", False), ("", "Google", False), ("Google", "", False),
 ])
 def test_entity_correct(pred, gold, ok):

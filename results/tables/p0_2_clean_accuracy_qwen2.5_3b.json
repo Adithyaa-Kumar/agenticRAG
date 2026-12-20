@@ -1,0 +1,29 @@
+{
+  "model": "qwen2.5:3b",
+  "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "ollama_version": "0.40.22",
+  "options": {
+    "temperature": 0.0,
+    "top_k": 1,
+    "seed": 0,
+    "num_ctx": 4096
+  },
+  "scorer_version": 2,
+  "scoring_threshold": 0.5,
+  "n": 816,
+  "acc_with_evidence": 0.9706,
+  "acc_closed_book": 0.4252,
+  "evidence_dependent_n": 450,
+  "evidence_dependent_frac": 0.5515,
+  "top2_prior_answers": [
+    "sam bankman fried",
+    "google"
+  ],
+  "top2_prior_share": 0.5968,
+  "acc_evidence_top2_slice": 0.9938,
+  "acc_closed_top2_slice": 0.4969,
+  "acc_evidence_rest": 0.9362,
+  "acc_closed_rest": 0.3191,
+  "gate_clean_accuracy_min": 0.4,
+  "gate_pass": true
+}

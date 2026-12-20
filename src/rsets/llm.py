@@ -7,9 +7,12 @@ CachedLLM   : wraps any LLM; identical (model, messages, options) never run twic
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import re
+import socket
 import time
+import urllib.error
 import urllib.request
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
@@ -36,19 +39,33 @@ class Gen:
 
 class OllamaLLM:
     def __init__(self, model: str, host: str = "http://127.0.0.1:11434", options: Optional[dict] = None,
-                 timeout: float = 600.0, keep_alive: str = "30m"):
+                 timeout: float = 600.0, keep_alive: str = "30m", retries: int = 3):
         self.model = model
         self.host = host.rstrip("/")
         self.options = {**DEFAULT_OPTIONS, **(options or {})}
         self.timeout = timeout
         self.keep_alive = keep_alive
+        self.retries = retries
 
     def _req(self, path: str, payload: Optional[dict] = None) -> dict:
+        """HTTP call with retries on connection problems, timeouts, 429 and 5xx (hours-long runs must survive blips)."""
         data = None if payload is None else json.dumps(payload).encode("utf-8")
-        req = urllib.request.Request(self.host + path, data=data, headers={"Content-Type": "application/json"},
-                                     method="GET" if payload is None else "POST")
-        with urllib.request.urlopen(req, timeout=self.timeout) as r:
-            return json.loads(r.read().decode("utf-8"))
+        last: Optional[BaseException] = None
+        for attempt in range(self.retries + 1):
+            req = urllib.request.Request(self.host + path, data=data, headers={"Content-Type": "application/json"},
+                                         method="GET" if payload is None else "POST")
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                    return json.loads(r.read().decode("utf-8"))
+            except urllib.error.HTTPError as e:
+                if e.code < 500 and e.code != 429:
+                    raise
+                last = e
+            except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException, socket.timeout, json.JSONDecodeError) as e:
+                last = e
+            if attempt < self.retries:
+                time.sleep(min(2 ** attempt, 8))
+        raise RuntimeError(f"Ollama request {path} failed after {self.retries + 1} attempts: {last!r}")
 
     def tags(self) -> list[str]:
         return [m["name"] for m in self._req("/api/tags").get("models", [])]
@@ -80,6 +97,8 @@ class OllamaLLM:
                    "options": {**self.options, **opt, "num_predict": max_tokens}}
         t0 = time.perf_counter()
         r = self._req("/api/chat", payload)
+        if "message" not in r:
+            raise RuntimeError(f"unexpected Ollama response: {str(r)[:200]}")
         return Gen(text=r["message"]["content"], prompt_tokens=int(r.get("prompt_eval_count", 0)),
                    completion_tokens=int(r.get("eval_count", 0)), seconds=time.perf_counter() - t0,
                    gen_seconds=float(r.get("eval_duration", 0)) / 1e9,
@@ -95,6 +114,7 @@ class CachedLLM:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.mem: dict[str, dict] = {}
         self.hits = self.misses = 0
+        self._check_provenance()
         if self.path.exists():
             with self.path.open("r", encoding="utf-8") as f:
                 for line in f:
@@ -103,6 +123,21 @@ class CachedLLM:
                         self.mem[rec["k"]] = rec["v"]
                     except (json.JSONDecodeError, KeyError):
                         continue  # truncated final line after a crash
+
+    def _check_provenance(self) -> None:
+        """The cache is only valid for the exact model build that produced it: refuse to mix digests."""
+        dig = getattr(self.inner, "digest", None)
+        digest = dig() if callable(dig) else "unknown"
+        if digest in ("", "unknown", None):
+            return
+        meta = self.path.with_suffix(".meta.json")
+        if meta.exists():
+            old = json.loads(meta.read_text(encoding="utf-8")).get("digest")
+            if old and old != digest:
+                raise RuntimeError(f"model digest changed for '{self.model}' (cache {str(old)[:12]} vs now {digest[:12]}); "
+                                   f"cached outputs are invalid for this build. Move {self.path.name} aside or use a new cache dir.")
+        else:
+            meta.write_text(json.dumps({"model": self.model, "digest": digest}, indent=2), encoding="utf-8")
 
     def _key(self, messages: list[dict], max_tokens: int, opt: dict) -> str:
         blob = json.dumps({"m": self.model, "x": messages, "n": max_tokens,
@@ -116,6 +151,8 @@ class CachedLLM:
             return replace(Gen(**self.mem[k]), cached=True)
         self.misses += 1
         g = self.inner.chat(messages, max_tokens=max_tokens, **opt)
+        if not g.text.strip() and g.completion_tokens == 0:
+            return g          # an empty generation is a failure, not a result: never cache it
         rec = {k: v for k, v in asdict(g).items() if k != "cached"}
         self.mem[k] = rec
         with self.path.open("a", encoding="utf-8") as f:
