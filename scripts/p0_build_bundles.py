@@ -25,6 +25,7 @@ from rsets.entities import build_entity_stats, spacy_tagger, stub_tagger  # noqa
 from rsets.llm import CachedLLM, OllamaLLM  # noqa: E402
 from rsets.nli import NLI, stub_entailer  # noqa: E402
 from rsets.pipeline import PIPELINE_VERSION, distractor_pool, load_cfg  # noqa: E402
+from rsets.repair_sets import evaluate_state  # noqa: E402
 from rsets.scoring import SCORER_VERSION, entity_correct  # noqa: E402
 
 
@@ -126,6 +127,12 @@ def main() -> int:
             built.append(b)
         if built is None:
             continue
+        if bench.get("prescreen_clean"):
+            # fault-free run (= D0 with every fault restored). A query the pipeline cannot answer when nothing is wrong has nothing to attribute.
+            b0 = built[0]
+            if not evaluate_state(llm, b0, frozenset(b0["fault_units"]), cfg, thr)["correct"]:
+                funnel["clean_pipeline_wrong"] += 1
+                continue
         per_gold[g] += 1
         kept.append(query_id(q))
         bundles += built

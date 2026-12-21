@@ -95,6 +95,15 @@ def plan_query(q: dict, ctx: BuildCtx) -> tuple[Optional[dict], Optional[str]]:
         return None, "no_answer_bearing_fact"
     if bench["answer_bearing"] == "exactly_one" and len(bearing) != 1:
         return None, "multiple_answer_bearing_facts"
+    n_bearing_orig, dropped = len(bearing), 0
+    if bench["answer_bearing"] == "single_support" and len(bearing) > 1:
+        # Single-support construction: keep ONE seeded answer-bearing fact plus every non-bearing (bridge) fact; the other answer-bearing
+        # facts are removed from this query's evidence so that the false claim has exactly one origin. Disclosed in DECISIONS (D13).
+        keep_t = random.Random(f"{bench['seed']}:{qid}:support").choice(bearing)
+        keep = [i for i in range(len(facts)) if i == keep_t or i not in bearing]
+        dropped = len(facts) - len(keep)
+        facts, arts, spans = [facts[i] for i in keep], [arts[i] for i in keep], [spans[i] for i in keep]
+        bearing = [keep.index(keep_t)]
     label = gold_label(gold, ctx.stats, bench["entity"]["gold_min_count"])
     if label is None:
         return None, "gold_type_unknown"
@@ -118,7 +127,7 @@ def plan_query(q: dict, ctx: BuildCtx) -> tuple[Optional[dict], Optional[str]]:
             u["corrupt"], u["claim"], target_slice = corrupt, "c0", u["slice"]
     return {"qid": qid, "question": q["query"], "gold": gold, "swap": {"entity": swap, "label": label}, "facts": facts, "articles": arts,
             "units": units, "target_uid": target_uid, "target_slice": target_slice, "gold_clean": facts[t], "gold_corrupt": corrupt,
-            "n_answer_bearing": len(bearing)}, None
+            "n_answer_bearing": n_bearing_orig, "dropped_answer_bearing": dropped}, None
 
 
 def bundle_from_plan(plan: dict, tier: str, ctx: BuildCtx) -> tuple[Optional[dict], Optional[str]]:
@@ -142,6 +151,6 @@ def bundle_from_plan(plan: dict, tier: str, ctx: BuildCtx) -> tuple[Optional[dic
     if len(fault_units) > ctx.bench["max_fault_units"]:
         return None, "too_many_fault_units"
     return {"bundle_id": f"{plan['qid']}:{tier}", "qid": plan["qid"], "tier": tier, "question": plan["question"], "gold": plan["gold"],
-            "swap": plan["swap"], "target_uid": plan["target_uid"], "n_answer_bearing": plan["n_answer_bearing"], "units": units,
+            "swap": plan["swap"], "target_uid": plan["target_uid"], "n_answer_bearing": plan["n_answer_bearing"], "dropped_answer_bearing": plan.get("dropped_answer_bearing", 0), "units": units,
             "fault_units": fault_units, "meta": {"bundle_version": BUNDLE_VERSION, "pipeline_version": PIPELINE_VERSION,
                                                  "scorer_version": SCORER_VERSION, "seed": ctx.bench["seed"]}}, None

@@ -2,7 +2,8 @@
 seed: 0
 tiers: [D0, D1, D2]
 tier_copies: {D0: 0, D1: 1, D2: 2}      # paraphrased copies of the false claim placed in other specialists' slices
-answer_bearing: exactly_one              # exactly_one | any ; Phase 0 uses the cleanest design, Phase 1 adds 'any'
+answer_bearing: single_support           # exactly_one | single_support. exactly_one left only 15 of 816 queries (pilot run 2026-12-21, funnel); single_support keeps one seeded answer-bearing fact + all bridge facts (D13)
+prescreen_clean: true                    # reject queries the pipeline gets wrong with no fault present (reported in the funnel as clean_pipeline_wrong)
 mention_thresholds: [0.66, 0.5]          # scorer-F1 thresholds tried in order when locating the answer inside a fact
 max_fault_units: 6                       # exhaustive enumeration cap (2^6 states)
 per_gold_cap_frac: 0.20                  # no single gold answer may exceed this share of the sampled queries

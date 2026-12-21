@@ -26,7 +26,12 @@ def test_plan_query_ok_and_rejections():
     bad = dict(WORLD[1], answer="Alpha Corp and Beta Corp"); assert plan_query(bad, c)[1] == "conjunctive_gold"
     nofact = dict(WORLD[1], evidence_list=[WORLD[1]["evidence_list"][1]]); assert plan_query(nofact, c)[1] == "no_answer_bearing_fact"
     two = dict(WORLD[1]); two["evidence_list"] = WORLD[1]["evidence_list"] + [{"fact": f"{WORLD[1]['answer']} also bought a firm.", "url": "u"}]
-    assert plan_query(two, c)[1] == "multiple_answer_bearing_facts"
+    assert plan_query(two, ctx(bench=dict(BENCH, answer_bearing="exactly_one")))[1] == "multiple_answer_bearing_facts"
+    plan2, why2 = plan_query(two, c)          # default bench = single_support: one answer-bearing fact kept, the extra one dropped
+    assert why2 is None and plan2["dropped_answer_bearing"] == 1 and plan2["n_answer_bearing"] == 2
+    assert len(plan2["facts"]) == len(two["evidence_list"]) - 1
+    assert sum(1 for f in plan2["facts"] if find_mentions(f, plan2["gold"], c.thr())) == 1
+    assert plan2["target_uid"] in {u["uid"] for u in plan2["units"]}
     assert plan_query(dict(WORLD[1], answer="Nobody Corp"), c)[1] == "gold_type_unknown" or plan_query(dict(WORLD[1], answer="Nobody Corp"), c)[1] == "no_answer_bearing_fact"
 
 

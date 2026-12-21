@@ -36,6 +36,10 @@ def git_commit() -> str:
         return "unknown"
 
 
+def bhash(b: dict) -> str:
+    return hashlib.sha256(json.dumps(b, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="primary")
@@ -95,6 +99,8 @@ def main() -> int:
                 r = json.loads(line)
                 if r.get("pipeline_version") == PIPELINE_VERSION and r.get("scorer_version") == SCORER_VERSION:
                     done[r["bundle_id"]] = r
+    byid = {b["bundle_id"]: bhash(b) for b in bundles}
+    done = {k: v for k, v in done.items() if byid.get(k) == v.get("bundle_hash")}   # a rebuilt bundle with the same id is never reused
     todo = [b for b in bundles if b["bundle_id"] not in done]
     print(f"{len(bundles)} bundles ({len(done)} already enumerated, {len(todo)} to run)", flush=True)
     t0 = time.perf_counter()
@@ -105,7 +111,7 @@ def main() -> int:
         for i, b in enumerate(todo, 1):
             out = enumerate_bundle(llm, b, cfg, thr, bench["max_fault_units"])
             row = {"bundle_id": b["bundle_id"], "qid": b["qid"], "tier": b["tier"], "gold": b["gold"], "fault_units": b["fault_units"],
-                   "pipeline_version": PIPELINE_VERSION, "scorer_version": SCORER_VERSION, **analyze(out, b["fault_units"]), "outcomes": out}
+                   "bundle_hash": bhash(b), "pipeline_version": PIPELINE_VERSION, "scorer_version": SCORER_VERSION, **analyze(out, b["fault_units"]), "outcomes": out}
             done[b["bundle_id"]] = row
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
             f.flush()
