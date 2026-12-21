@@ -1,0 +1,52 @@
+{
+  "model": "qwen2.5:7b",
+  "scale": "pilot",
+  "n_target": 80,
+  "n_kept": 66,
+  "n_bundles": 198,
+  "tiers": [
+    "D0",
+    "D1",
+    "D2"
+  ],
+  "funnel": {
+    "inference_queries": 816,
+    "closed_book_wrong": 482,
+    "clean_pipeline_wrong": 106,
+    "gold_type_unknown": 239,
+    "conjunctive_gold": 5,
+    "tier_build_failed:invalid_copy:nli": 12,
+    "tier_build_failed:invalid_copy:entity_check": 5,
+    "tier_build_failed:invalid_copy:duplicate_copies": 1,
+    "gold_cap_reached": 47,
+    "no_answer_bearing_fact": 1,
+    "queries_kept": 66
+  },
+  "pairs_attempted": 369,
+  "pairs_valid": 352,
+  "leak_violations": 0,
+  "pair_rejections": {
+    "pair_reject_nli": 12,
+    "pair_reject_entity_check": 5
+  },
+  "gold_distribution": {
+    "google": 16,
+    "taylor swift": 7,
+    "sam altman": 7,
+    "openai": 7,
+    "tyreek hill": 5,
+    "meta": 3,
+    "apple": 3,
+    "chatgpt": 3,
+    "european commission": 2,
+    "the federal reserve": 1,
+    "alameda research": 1,
+    "ftx": 1
+  },
+  "gold_cap": 16,
+  "pipeline_version": 4,
+  "scorer_version": 3,
+  "tagger": "3.8.21/en_core_web_sm",
+  "nli": "C:\\agenticRAG\\rag\\models\\hf\\nli-deberta-v3-base",
+  "bundles_file": "data\\processed\\bundles_qwen2.5_7b_pilot.jsonl"
+}
