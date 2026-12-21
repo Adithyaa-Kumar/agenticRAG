@@ -1,2 +1,5 @@
 # DECISION_LOG
 See docs/DECISIONS.md for D1-D10 with evidence. Newest: D9 pipeline v2 leak fixes, D10 pre-registered Phase 0 gates.
+
+- 2026-12-22 Novelty: PARTIALLY SUPPORTED (LITERATURE_DATABASE.md). Drop the fault taxonomy as a contribution; position against HP actual causality/overdetermination, MP-Bench, RISE, ContextCite C.4; method claim conditional on induced clusters.
+- 2026-12-22 Phase 0 pilot 2: GO (D13 construction). Proceed to Phase 1.

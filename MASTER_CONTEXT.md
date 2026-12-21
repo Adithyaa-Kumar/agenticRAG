@@ -18,7 +18,8 @@
 | Repair-set enumeration | PARTIALLY COMPLETE | algorithm tests pass; real-model run pending |
 | End-to-end test (`test_e2e_phase0.py`) | NOT STARTED (written, never executed; sandbox ran out of memory) | run on laptop |
 | Phase 0 GO/NO-GO | BLOCKED on pilot run | `python scripts\run_phase0.py --model primary` |
-| Novelty revalidation | PARTIALLY COMPLETE | see LITERATURE_DATABASE.md; two papers read in full, rest abstract-only |
+| Novelty revalidation | VERIFIED COMPLETE for the 10 core PDFs (keyword + section reading); PARTIAL for extras (snippets) | decision NOVELTY PARTIALLY SUPPORTED, see LITERATURE_DATABASE.md |
+| Phase 0 pilot 2 (66 queries, 198 bundles) | VERIFIED COMPLETE | GO, all gates pass; 111 tests pass on the user's machine; commit b7780c3 |
 
 ## Limitations
 Pipeline accuracy 0.90 vs 0.99 single-pass (arbiter sees one-line findings). Greedy decoding not bit-exact (finding agreement 0.94). Gold concentration (top-2 answers ~60%) handled by per-gold cap 0.20. Labels for scorer review were made by an LLM (disclosed in DECISIONS.md).
@@ -35,3 +36,8 @@ Pipeline accuracy 0.90 vs 0.99 single-pass (arbiter sees one-line findings). Gre
 
 ## Pipeline history (2026-12)
 v1 acc 0.90 (leak-inflated) -> v2 (leaks closed) 0.763 -> v3 (looser NONE prompt) 0.63 -> raw probe: genuine "NONE" (2 tokens), not a bug -> v4 `always_ent` prompt (no NONE option, arbiter filters): dev[0,60) 0.900, hold-out[300,400) 0.890 under a pre-declared rule (round-2 relaxation disclosed, DECISIONS D12). Foundation rerun under v4 pending.
+
+## Status 2026-12-22
+Phase 0: **CONDITIONAL GO -> proceed to Phase 1** (pilot GO; novelty PARTIALLY SUPPORTED; label stability 0.85 is at threshold; selection effects disclosed in DECISIONS D13).
+Pilot numbers (66 queries, qwen2.5:7b, pipeline v4, scorer v3): D0/D1/D2 failed bundles 63/55/64; LOO success 1.00/0.38/0.20; ambiguity 0/0.62/0.95; base-fail 0.035; paraphrase valid 0.954; monotone violations 0.0275; label stability 0.85 (n=20).
+Warning: D0 LOO=1.0 and D2 ambiguity are partly by construction; the scientific tests are Phase 1 baselines and Phase 2-3 induced clusters.
