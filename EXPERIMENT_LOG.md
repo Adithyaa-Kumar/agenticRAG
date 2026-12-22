@@ -12,3 +12,9 @@ Tier D0/D1/D2: valid 66/59/66; failed 63/55/64; absorbed 3/4/2; yield .955/.932/
 Gates: base_fail .0354, paraphrase .954, monotone .0275, label stability .85 (n=20), single-fault baseline drop .797. DECISION: GO. Pilot 1 (exactly_one, 15 queries) archived in results/archive_pilot1: FIX (base_fail .40).
 Pipeline history: v1 .9033 (leaky) -> v2 .7633 -> v3 .63 -> v4 .9033 (always_ent; dev .900, hold-out .890); foundation PASS, repeat answer agreement .99, whole-pipeline agreement .81.
 111 tests pass (user's machine).
+
+## 2026-12-22 Phase 1 baselines on the pilot (qwen2.5:7b, spec v1) - user's terminal
+Exact family match D0/D1/D2: LOO-restore 1.00/.87/.56; Shapley-B10 1.00/.51/.16; LLM judge .38/.09/.02; predict-all 1.00/.13/.05; random-single 1.00/.22/.05. valid: Shapley 1.00 everywhere, LOO 1.00/.87/.72, judge .56/.80/.83. min_card_hit: Shapley 1.00/1.00/.94, LOO 1.00/.87/.72. Calls: LOO 1/2/3, Shapley 2/4/7.91, brute force 2/4/8.
+By regime (D1+D2): LOO exact unique_singleton 1.00 (n=24), unique_joint 0.00 (n=14), multiple 0.74 (n=81); Shapley 1.00/1.00/0.00; judge 0/.43/0. H1 PASS (D0-D2 = .45 [.32,.58]); H2 PASS (Shapley structurally 0 on multi-alternative bundles; judge .02); H3 NOT YET (max 8 calls); label stability .85 on n=20 NOT MET.
+CORRECTION to Phase 0 reading: the Phase 0 `loo_success` (LOO blame set equals ONE minimal set; .38 D1, .20 D2) is stricter than the spec's family-exact metric. In OR-redundant bundles (any single restoration repairs) LOO blames every copy, which IS the exact family. Quote the Phase 1 numbers (.87/.56), not .38/.20. LOO fails mainly on joint-repair bundles and bundles whose smallest repair set has size >= 2.
+Judge caveat: same 7B model, single frozen prompt; weak even at D0 (.38), so it is evidence about this judge, not about LLM judges in general.

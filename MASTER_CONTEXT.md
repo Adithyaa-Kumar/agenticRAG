@@ -41,3 +41,6 @@ v1 acc 0.90 (leak-inflated) -> v2 (leaks closed) 0.763 -> v3 (looser NONE prompt
 Phase 0: **CONDITIONAL GO -> proceed to Phase 1** (pilot GO; novelty PARTIALLY SUPPORTED; label stability 0.85 is at threshold; selection effects disclosed in DECISIONS D13).
 Pilot numbers (66 queries, qwen2.5:7b, pipeline v4, scorer v3): D0/D1/D2 failed bundles 63/55/64; LOO success 1.00/0.38/0.20; ambiguity 0/0.62/0.95; base-fail 0.035; paraphrase valid 0.954; monotone violations 0.0275; label stability 0.85 (n=20).
 Warning: D0 LOO=1.0 and D2 ambiguity are partly by construction; the scientific tests are Phase 1 baselines and Phase 2-3 induced clusters.
+
+## Phase 1 pilot readout (2026-12-22)
+LOO-restore exact: 1.00 / .87 / .56 (D0/D1/D2); H1 PASS but weaker than the Phase 0 loo_success (.38/.20) suggested: LOO works when repairs are OR-redundant, fails on joint repairs (0/14) and size>=2 minimal sets. Shapley-greedy returns a valid, usually minimum-size repair (valid 1.00, min_card_hit .94 at D2) at ~brute-force cost (7.91 vs 8 calls) but cannot represent alternatives. 7B judge poor (D0 .38). Efficiency claim has no headroom yet (max brute force 8). The method must therefore win on (a) exact family recovery incl. alternatives and (b) calls, against Shapley/LOO.
