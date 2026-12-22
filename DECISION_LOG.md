@@ -18,3 +18,9 @@ Proposed method = ddmin with exclusion branching, initial chunks = dependence cl
 
 ## D16 (2026-12-22) Outcome of Phase 2 spec v1
 Pre-registered rule applied: H6 vs random clusters FAIL -> claim 'dependence-aware search' dropped; proposed method does not beat levelwise (H5b FAIL). Not tuned post hoc. Open question before any reframing: is non-monotone repair (59% of D3, 8% of D2) a real interaction (conflicting partial evidence confuses the arbiter) or run-to-run noise? scripts/p2_noise_audit.py decides. Any new variant (e.g. cluster-ordered levelwise) is exploratory and must be confirmed on the full scale with its own spec.
+
+## D17 (2026-12-22) After the noise audit: proposed reframing (awaiting user approval)
+Contribution 3 moves from 'dependence-aware search algorithm' (dropped, D16) to: set-valued ground truth + controlled dependence benchmark + empirical findings (single-unit methods fail; repair is non-monotone under partial restoration so ddmin-style search can miss sets; exact family recovery costs ~16 of 64 calls with non-monotone-safe levelwise). D3 reported as a stress tier with its measured noise ceiling.
+
+## D18 (2026-12-22) Direction reset requested by user; D17 reframing withdrawn
+Revalidation found the set-valued target and the call-saving search already published (MRFR/GCJR 2608.29228, AUDITA, CausalLoss-Fin). Candidate directions: (A) non-monotone partial-repair harm: characterisation + mechanism + cost of the monotone assumption; (B) replay-label noise and noise-aware (sequential-test) certification of minimal families; recommended: A+B as one paper positioned against MRFR. Gate before committing: mechanism analysis on stored data (no model calls) must show a non-trivial, explainable pattern; second novelty search round for (a)/(b).

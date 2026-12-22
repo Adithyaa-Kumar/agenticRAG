@@ -1,2 +1,2 @@
 # NEXT_ACTION (exactly one)
-Apply noise_audit_patch.zip, run tests, commit, then `python scripts\p2_noise_audit.py --model primary --scale stress --max-bundles 12 --repeats 2` (needs Ollama; ~30-60 min) and send the printed summary.
+Apply mechanism_patch.zip, run tests, commit, then `python scripts\p2_mechanism.py --model primary --scale stress` (no model calls, seconds) and send the output. It decides whether direction A has a real mechanism.

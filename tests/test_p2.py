@@ -88,3 +88,16 @@ def test_noise_audit_separates_reproducible_violations_from_noise():
     assert r["n_violations_first"] == 1 and r["violation_reproduced"] == [1.0, 0.0]
     assert r["still_nonmonotone"] == [True, False] and r["same_minimal_sets"] == [True, True]
     assert r["state_flip_rate"] == [0.0, 0.25]
+
+
+def test_mechanism_flags_breaking_additions_and_answer_kinds():
+    from rsets.mechanism import analyze_bundle, answer_kind
+    Fu = ["q:g0", "q:c1"]
+    outs = {"": ("Beta Corp", False), "q:g0": ("Alpha Corp", True), "q:c1": ("Beta Corp", False), "q:c1|q:g0": ("Gamma Inc", False)}
+    row = {"fault_units": Fu, "outcomes": {k: {"answer": a, "correct": c} for k, (a, c) in outs.items()}}
+    bundle = {"gold": "Alpha Corp", "swap": {"entity": "Beta Corp"}, "target_uid": "q:g0",
+              "units": [{"uid": "q:g0", "slice": 0}, {"uid": "q:c1", "slice": 1}]}
+    r = analyze_bundle(row, bundle)
+    assert answer_kind("Gamma Inc", "Alpha Corp", "Beta Corp") == "other"
+    assert r["fail_kind_violation"] == {"other": 1}                           # {c1,g0} fails although {g0} repairs
+    assert sum(r["step_break"].values()) == 1 and sum(r["step_total"].values()) == 1
