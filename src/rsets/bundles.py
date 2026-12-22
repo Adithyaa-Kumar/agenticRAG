@@ -22,6 +22,13 @@ PARA_SYS = [
     "Rewrite the sentence as a short news-style statement with a different structure. Keep every fact and every name exactly the same. Reply with the rewritten sentence only.",
     "Restate the sentence in a more formal tone using different vocabulary. Do not change any fact or name. Reply with the restated sentence only.",
     "Paraphrase the sentence, changing the word order and wording but not any fact or name. Reply with the paraphrase only.",
+    # indices 4-9 serve copies k>=2 (stress tier D3: 5 copies). Indices 0-3 are frozen: D1/D2 bundles and their cache entries depend on them.
+    "Rewrite the sentence in the passive voice where possible. Keep every fact and every name exactly the same. Reply with the rewritten sentence only.",
+    "Rewrite the sentence as a one-line headline-style statement. Keep every fact and every name exactly the same. Reply with the rewritten sentence only.",
+    "Rewrite the sentence as a line from a company report, starting with a different phrase than the original. Keep every fact and every name exactly the same. Reply with the rewritten sentence only.",
+    "Rewrite the sentence in a plain, simple style with shorter clauses. Keep every fact and every name exactly the same. Reply with the rewritten sentence only.",
+    "Say the same thing from the point of view of a reporter summarising the event, using different wording. Do not change any fact or name. Reply with the summary sentence only.",
+    "Rewrite the sentence so that it begins with the date or the place if the sentence has one, otherwise reorder its clauses. Keep every fact and every name exactly the same. Reply with the rewritten sentence only.",
 ]
 
 
@@ -65,7 +72,7 @@ def make_copy(ctx: BuildCtx, text: str, ok_fn: Callable[[str], bool], k: int) ->
 
 
 def copy_pair(ctx: BuildCtx, plan: dict, slice_idx: int, k: int) -> tuple[Optional[tuple[str, str]], str]:
-    key = (plan["qid"], slice_idx)
+    key = (plan["qid"], slice_idx, k)
     if key in ctx.copy_cache:
         return ctx.copy_cache[key]
     gold, swap, thr = plan["gold"], plan["swap"]["entity"], ctx.thr()
@@ -132,14 +139,19 @@ def plan_query(q: dict, ctx: BuildCtx) -> tuple[Optional[dict], Optional[str]]:
 
 def bundle_from_plan(plan: dict, tier: str, ctx: BuildCtx) -> tuple[Optional[dict], Optional[str]]:
     units = [dict(u) for u in plan["units"]]
-    targets = [s for s in range(ctx.cfg.n_specialists) if s != plan["target_slice"]][: ctx.bench["tier_copies"][tier]]
+    n_copies = ctx.bench["tier_copies"][tier]
+    others = [s for s in range(ctx.cfg.n_specialists) if s != plan["target_slice"]]
+    # placement order: other slices first (D1/D2 exactly as before), then the target slice, then the others again (stress tiers stack copies in a slice)
+    order = (others + [plan["target_slice"]] + others * 4)[:n_copies]
     copies = []
-    for k, s in enumerate(targets):
+    for k, s in enumerate(order):
         pair, reason = copy_pair(ctx, plan, s, k)
         if pair is None:
             return None, f"invalid_copy:{reason}"
-        idx = next(i for i, u in enumerate(units) if u["slice"] == s and u["role"] == "distractor")
-        units[idx] = {"uid": f"{plan['qid']}:c{s}", "slice": s, "role": "copy", "clean": pair[0], "corrupt": pair[1], "claim": "c0"}
+        idx = next((i for i, u in enumerate(units) if u["slice"] == s and u["role"] == "distractor"), None)
+        if idx is None:
+            return None, "invalid_copy:no_free_slot"
+        units[idx] = {"uid": f"{plan['qid']}:c{s}" + (f"_{k}" if k >= len(others) else ""), "slice": s, "role": "copy", "clean": pair[0], "corrupt": pair[1], "claim": "c0"}
         copies.append(pair)
     if len({norm(c[1]) for c in copies} | {norm(plan["gold_corrupt"])}) != len(copies) + 1:
         return None, "invalid_copy:duplicate_copies"

@@ -1,2 +1,2 @@
 # NEXT_ACTION (exactly one)
-Run `python scripts\\p1_breakdown.py --model primary` and send the output; then confirm the three open decisions (supply lever, D3 stress tier, judge model) so the cluster-search method (Phase 2) can be specified against the true failure modes (joint / size>=2 repairs).
+Apply stress_patch.zip, run tests, then `python scripts\run_phase0.py --model primary --scale stress` (reuses cached D0-D2; ~66 queries x ~60 new D3 states; expect 2-4 h on the 3050, resumable). Then `python scripts\p1_baselines.py --model primary --scale stress --judge` and send the report.

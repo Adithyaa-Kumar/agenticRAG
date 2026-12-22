@@ -5,3 +5,10 @@ See docs/DECISIONS.md for D1-D10 with evidence. Newest: D9 pipeline v2 leak fixe
 - 2026-12-22 Phase 0 pilot 2: GO (D13 construction). Proceed to Phase 1.
 - 2026-12-22 Phase 1 spec v1 written (docs/PHASE1_SPEC.md): oracle-correction semantics, frozen-hop collapses to LOO in this topology, H1-H3 pre-registered, supply cap (~110 queries) and |F|<=3 efficiency headroom flagged.
 - 2026-12-22 Phase 1 baselines implemented per spec v1 (src/rsets/baselines.py, p1_metrics.py, scripts/p1_baselines.py, configs/judge_prompt.txt). Judge prompt frozen before any judge run. Methods are lookups into the stored enumeration.
+
+## D14 (2026-12-22) Phase 1 open decisions resolved by default (user did not object; reversible, free)
+1. Supply: scale `full` types gold from ONE verbatim mention (gold_min_count 1). Pilot stays frozen at 2. Expect ~110 kept queries, not 400; claim sizes accordingly.
+2. Efficiency room: stress tier D3 = 5 paraphrased copies (6 fault units, 64 states; two copies may share a slice, one in the target slice). D3 is an optional tier: a query whose D3 cannot be built keeps D0-D2. Scale `stress` = the pilot queries + D3 (D0-D2 hit the cache). Paraphrase prompts 4-9 appended; 0-3 frozen.
+3. Judge: same qwen2.5:7b for the main result; stronger cloud judge only as a later robustness check.
+Pre-registered expectation for stress: brute force 64 calls (H3 satisfiable); LOO exact falls further; Shapley-B10 stays near brute-force cost (~10-30 states) and single-set. Any D3 result that contradicts this is reported, not tuned away.
+Finding that shapes Phase 2: LOO-restore fails exactly on bundles whose smallest repair set has size >= 2 (0/7 D1, 0/18 D2) and on 22% of D2 size-1 bundles; Shapley is valid/min-size but cannot hold alternatives (exact 0 on 81 'multiple' bundles by construction). A fair Phase 2 comparison therefore also needs a strong set-valued baseline (LOO + pair completion), added to the spec before Phase 2 runs.

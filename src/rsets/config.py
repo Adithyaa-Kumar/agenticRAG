@@ -24,3 +24,12 @@ def resolve_model(name: str, path: Optional[Path] = None) -> str:
 def model_slug(tag: str) -> str:
     """Filesystem-safe model id used to tag every output file, e.g. qwen2.5:7b -> qwen2.5_7b."""
     return re.sub(r"[^A-Za-z0-9._-]", "_", tag)
+
+
+def scale_bench(bench: dict, scale: str) -> dict:
+    """bench.yaml with the scale's overrides applied (keys: tiers, gold_min_count). Unspecified keys keep the global value, so the pilot is unchanged."""
+    sc = bench["scales"][scale]
+    out = dict(bench, tiers=sc.get("tiers", bench["tiers"]))
+    if "gold_min_count" in sc:
+        out["entity"] = dict(bench["entity"], gold_min_count=sc["gold_min_count"])
+    return out

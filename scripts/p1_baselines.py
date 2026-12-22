@@ -18,7 +18,7 @@ from rsets.config import model_slug, resolve_model  # noqa: E402
 from rsets.p1_metrics import boot_ci, paired_diff, score  # noqa: E402
 
 METHODS = ["loo_restore", "shapley_b10", "llm_judge", "predict_all", "random_single"]
-TIERS = ["D0", "D1", "D2"]
+TIERS = ["D0", "D1", "D2"]      # overwritten in main() from the enumeration so stress scales report D3
 METRICS = ["exact", "f1", "unit_f1", "valid", "min_card_hit"]
 
 
@@ -86,11 +86,11 @@ def report(scores, rows, retest, judge_on):
             cells.append(f"{sum(xs) / len(xs):.2f}" if xs else "n/a")
         L.append(f"| {m} | " + " | ".join(cells) + " |")
     L.append("")
-    L += ["## exact match by regime (D1+D2 pooled)", "", "| method | unique_singleton | unique_joint | multiple |", "|---|---|---|---|"]
+    L += ["## exact match by regime (dependent tiers pooled)", "", "| method | unique_singleton | unique_joint | multiple |", "|---|---|---|---|"]
     for m in methods:
         cells = []
         for reg in ["unique_singleton", "unique_joint", "multiple"]:
-            v = [s["exact"] for s in scores if s["method"] == m and s["regime"] == reg and s["tier"] in ("D1", "D2")]
+            v = [s["exact"] for s in scores if s["method"] == m and s["regime"] == reg and s["tier"] not in ("D0",)]
             cells.append(f"{sum(v) / len(v):.2f} (n={len(v)})" if v else "n/a")
         L.append(f"| {m} | " + " | ".join(cells) + " |")
     L.append("")
@@ -135,6 +135,7 @@ def main() -> int:
         print(f"[FAIL] missing {enum_p.name} or {bund_p.name}: run scripts\\run_phase0.py first")
         return 2
     rows = [json.loads(l) for l in enum_p.read_text(encoding="utf-8").splitlines() if l.strip()]
+    TIERS[:] = sorted({r["tier"] for r in rows})
     bundles = {b["bundle_id"]: b for b in (json.loads(l) for l in bund_p.read_text(encoding="utf-8").splitlines() if l.strip())}
     judge_fn = None
     if a.judge:

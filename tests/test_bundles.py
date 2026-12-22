@@ -82,3 +82,30 @@ def test_bundles_are_deterministic():
     a = bundle_from_plan(plan_query(WORLD[6], ctx())[0], "D2", ctx())[0]
     b = bundle_from_plan(plan_query(WORLD[6], ctx())[0], "D2", ctx())[0]
     assert a == b
+
+
+def test_d3_stress_tier_stacks_copies_and_keeps_slice_sizes():
+    c = ctx(bench=dict(BENCH, tier_copies=dict(BENCH["tier_copies"], D3=5)))
+    plan, _ = plan_query(WORLD[5], c)
+    base = bundle_from_plan(plan, "D0", c)[0]
+    b, why = bundle_from_plan(plan, "D3", c)
+    if b is None:                                   # the simulated paraphraser may not give 5 distinct wordings; the reason must be the duplicate guard
+        assert why == "invalid_copy:duplicate_copies"
+        return
+    assert len(b["fault_units"]) == 6 and len(set(b["fault_units"])) == 6
+    assert [sum(u["slice"] == k for u in b["units"]) for k in range(3)] == [sum(u["slice"] == k for u in base["units"]) for k in range(3)]
+    assert sum(u["slice"] == plan["target_slice"] and u["role"] == "copy" for u in b["units"]) >= 1
+
+
+def test_scale_bench_overrides_only_what_the_scale_names():
+    from rsets.config import scale_bench
+    p, s, f = (scale_bench(BENCH, k) for k in ("pilot", "stress", "full"))
+    assert p["tiers"] == ["D0", "D1", "D2"] and p["entity"]["gold_min_count"] == 2           # pilot is frozen
+    assert s["tiers"][-1] == "D3" and s["entity"]["gold_min_count"] == 2
+    assert f["tiers"][-1] == "D3" and f["entity"]["gold_min_count"] == 1 and BENCH["entity"]["gold_min_count"] == 2
+
+
+def test_paraphrase_variants_cover_stress_tier_and_keep_d1_d2_prompts_frozen():
+    from rsets.bundles import PARA_SYS
+    assert len(PARA_SYS) >= 10 and len(set(PARA_SYS)) == len(PARA_SYS)          # copy k uses prompts 2k and 2k+1: k<=4 needs 10 distinct prompts
+    assert PARA_SYS[0].startswith("Rewrite the sentence in different words") and PARA_SYS[3].startswith("Paraphrase the sentence")

@@ -14,7 +14,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from rsets.config import model_slug, resolve_model  # noqa: E402
+from rsets.config import scale_bench, model_slug, resolve_model  # noqa: E402
 from rsets.foundation import overall, run_checks  # noqa: E402
 from rsets.llm import CachedLLM, OllamaLLM  # noqa: E402
 from rsets.phase0 import compute_metrics, decide, render_report  # noqa: E402
@@ -50,7 +50,7 @@ def main() -> int:
     ap.add_argument("--skip-foundation-check", action="store_true", help="dev/test only; stamped into the report")
     a = ap.parse_args()
 
-    bench = yaml.safe_load((ROOT / "configs" / "bench.yaml").read_text())
+    bench = scale_bench(yaml.safe_load((ROOT / "configs" / "bench.yaml").read_text()), a.scale)
     gates = yaml.safe_load((ROOT / "configs" / "gates" / "phase0.yaml").read_text())
     found = yaml.safe_load((ROOT / "configs" / "gates" / "foundation.yaml").read_text())
     thr = yaml.safe_load((ROOT / "configs" / "scoring.yaml").read_text())["entity"]["threshold"]

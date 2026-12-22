@@ -19,7 +19,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from rsets.bundles import BuildCtx, bundle_from_plan, plan_query  # noqa: E402
-from rsets.config import model_slug, resolve_model  # noqa: E402
+from rsets.config import scale_bench, model_slug, resolve_model  # noqa: E402
 from rsets.data import evidence_texts, load_multihoprag, norm, query_id  # noqa: E402
 from rsets.entities import build_entity_stats, spacy_tagger, stub_tagger  # noqa: E402
 from rsets.llm import CachedLLM, OllamaLLM  # noqa: E402
@@ -41,7 +41,7 @@ def main() -> int:
     a = ap.parse_args()
     stub = os.environ.get("RSETS_STUB") == "1"
 
-    bench = yaml.safe_load((ROOT / "configs" / "bench.yaml").read_text())
+    bench = scale_bench(yaml.safe_load((ROOT / "configs" / "bench.yaml").read_text()), a.scale)
     cfg, _ = load_cfg(ROOT / "configs" / "pipeline.yaml")
     thr = yaml.safe_load((ROOT / "configs" / "scoring.yaml").read_text())["entity"]["threshold"]
     n_target = a.n_queries or bench["scales"][a.scale]["n_queries"]
@@ -122,6 +122,8 @@ def main() -> int:
             b, why = bundle_from_plan(plan, tier, ctx)
             if b is None:
                 funnel[f"tier_build_failed:{why}"] += 1
+                if tier in bench.get("optional_tiers", []):     # stress tier: the query stays, only this tier is missing
+                    continue
                 built = None
                 break
             built.append(b)
