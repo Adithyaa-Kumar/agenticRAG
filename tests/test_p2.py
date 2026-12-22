@@ -101,3 +101,15 @@ def test_mechanism_flags_breaking_additions_and_answer_kinds():
     assert answer_kind("Gamma Inc", "Alpha Corp", "Beta Corp") == "other"
     assert r["fail_kind_violation"] == {"other": 1}                           # {c1,g0} fails although {g0} repairs
     assert sum(r["step_break"].values()) == 1 and sum(r["step_total"].values()) == 1
+
+
+def test_aggregation_rules_predict_expected_families():
+    from rsets.aggregation import make_rules, minimal_family, predicted_table
+    F = ["a0", "a1", "b2", "c3"]
+    bundle = {"target_uid": "a0", "units": [{"uid": "a0", "slice": 0}, {"uid": "a1", "slice": 0}, {"uid": "b2", "slice": 1}, {"uid": "c3", "slice": 2}]}
+    R = make_rules(F, bundle)
+    fam = lambda n: minimal_family(predicted_table(R[n], F))
+    assert fam("any_restored") == frozenset(frozenset([u]) for u in F)
+    assert fam("all_restored") == frozenset([frozenset(F)])
+    assert fam("slice_any_majority") == frozenset(frozenset(p) for p in (("a0", "b2"), ("a0", "c3"), ("a1", "b2"), ("a1", "c3"), ("b2", "c3")))
+    assert fam("target_unit_restored") == frozenset([frozenset(["a0"])])
