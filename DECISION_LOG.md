@@ -15,3 +15,6 @@ Finding that shapes Phase 2: LOO-restore fails exactly on bundles whose smallest
 
 ## D15 (2026-12-22) Phase 2 design
 Proposed method = ddmin with exclusion branching, initial chunks = dependence clusters (slice-based proxy). Controls: ddmin_one, ddmin_enum (no clusters), random clusters, plus strong baselines loo_pairs and levelwise. Spec committed before the run (docs/PHASE2_SPEC.md). Algorithm class is not claimed as novel (minimal-subset enumeration is established); the claim is set-valued diagnosis in multi-agent RAG measured in real pipeline calls. H6 decides whether "dependence-aware" survives.
+
+## D16 (2026-12-22) Outcome of Phase 2 spec v1
+Pre-registered rule applied: H6 vs random clusters FAIL -> claim 'dependence-aware search' dropped; proposed method does not beat levelwise (H5b FAIL). Not tuned post hoc. Open question before any reframing: is non-monotone repair (59% of D3, 8% of D2) a real interaction (conflicting partial evidence confuses the arbiter) or run-to-run noise? scripts/p2_noise_audit.py decides. Any new variant (e.g. cluster-ordered levelwise) is exploratory and must be confirmed on the full scale with its own spec.

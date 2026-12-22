@@ -75,3 +75,16 @@ def test_p2_script_end_to_end_on_synthetic_data(tmp_path):
     r = subprocess.run([sys.executable, str(proj / "scripts" / "p2_search.py"), "--model", "primary", "--scale", "stress"], capture_output=True, text=True, cwd=proj)
     assert r.returncode == 0, r.stderr[-800:]
     assert "cluster_ddmin_enum" in r.stdout and "Pre-registered checks" in r.stdout
+
+
+def test_noise_audit_separates_reproducible_violations_from_noise():
+    from rsets.noise import audit
+    keys = {"": frozenset(), "a": frozenset("a"), "b": frozenset("b"), "a|b": frozenset("ab")}
+    def mkout(vals): return {k: {"correct": vals[k]} for k in keys}
+    first = mkout({"": False, "a": True, "b": False, "a|b": False})            # violation (a, ab)
+    same = mkout({"": False, "a": True, "b": False, "a|b": False})
+    healed = mkout({"": False, "a": True, "b": False, "a|b": True})
+    r = audit(first, [same, healed])
+    assert r["n_violations_first"] == 1 and r["violation_reproduced"] == [1.0, 0.0]
+    assert r["still_nonmonotone"] == [True, False] and r["same_minimal_sets"] == [True, True]
+    assert r["state_flip_rate"] == [0.0, 0.25]
