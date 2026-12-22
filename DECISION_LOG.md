@@ -12,3 +12,6 @@ See docs/DECISIONS.md for D1-D10 with evidence. Newest: D9 pipeline v2 leak fixe
 3. Judge: same qwen2.5:7b for the main result; stronger cloud judge only as a later robustness check.
 Pre-registered expectation for stress: brute force 64 calls (H3 satisfiable); LOO exact falls further; Shapley-B10 stays near brute-force cost (~10-30 states) and single-set. Any D3 result that contradicts this is reported, not tuned away.
 Finding that shapes Phase 2: LOO-restore fails exactly on bundles whose smallest repair set has size >= 2 (0/7 D1, 0/18 D2) and on 22% of D2 size-1 bundles; Shapley is valid/min-size but cannot hold alternatives (exact 0 on 81 'multiple' bundles by construction). A fair Phase 2 comparison therefore also needs a strong set-valued baseline (LOO + pair completion), added to the spec before Phase 2 runs.
+
+## D15 (2026-12-22) Phase 2 design
+Proposed method = ddmin with exclusion branching, initial chunks = dependence clusters (slice-based proxy). Controls: ddmin_one, ddmin_enum (no clusters), random clusters, plus strong baselines loo_pairs and levelwise. Spec committed before the run (docs/PHASE2_SPEC.md). Algorithm class is not claimed as novel (minimal-subset enumeration is established); the claim is set-valued diagnosis in multi-agent RAG measured in real pipeline calls. H6 decides whether "dependence-aware" survives.
