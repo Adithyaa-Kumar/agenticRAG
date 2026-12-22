@@ -1,2 +1,2 @@
 # NEXT_ACTION (exactly one)
-Apply aggregation_patch.zip, run tests, commit, then `python scripts\p2_aggregation.py --model primary --scale stress` (no model calls) and send the output.
+Apply c1_probe.zip, run `python scripts\c1_structure_probe.py` (no model calls, seconds), send the output. It decides whether C1 can run on MultiHop-RAG or needs MuSiQue.
