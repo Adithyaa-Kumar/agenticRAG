@@ -21,3 +21,8 @@ Judge caveat: same 7B model, single frozen prompt; weak even at D0 (.38), so it 
 
 ## 2026-12-22 breakdown (user terminal, pilot)
 Failed bundles: D1 55 (27 alternatives, 21 single family, 7 min-size>=2), D2 64 (43 alternatives + 3 single at min-size 1; 11 alternatives + 7 single at min-size>=2). LOO exact: D1 size1 1.00 / size2+ 0.00 (n=7); D2 size1 0.78 / size2+ 0.00 (n=18). Shapley exact: D1 size1 0.44 (= share of single-family bundles), size2+ 1.00; D2 size1 0.07, size2+ 0.39. Judge: size1 0.00 at D1/D2.
+
+## 2026-12-22 stress scale (D0-D3, qwen2.5:7b, user terminal; commit a043e1b code)
+Reproducibility: D0-D2 tier tables identical to the pilot (cache + frozen prompts 0-3). D3 built for 44 of 66 queries (22 lost to copy validity: nli/length/identical), 39 failed bundles, all regime 'multiple', ambiguity 1.0. Phase 0 gates GO (label stability 0.90, n=20; monotone violations 0.1267 vs 0.15 limit).
+Exact family D3: LOO .46 [.31,.62]; Shapley-B10 .00; judge .00; predict-all .00; random .00. valid: LOO .69, Shapley 1.00. min_card_hit: Shapley .85, LOO .69. Calls D3: LOO 6, Shapley 35.23, brute force 64. H1/H2/H3 PASS; label stability n=20 NOT MET (needs >=40).
+Prediction check (D14): LOO falls further - CONFIRMED (.56 -> .46). H3 satisfiable - CONFIRMED. Shapley 'near brute-force cost' - PARTLY WRONG: 35 of 64 (55%), it stops early.
