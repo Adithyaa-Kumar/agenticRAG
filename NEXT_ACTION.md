@@ -1,2 +1,2 @@
 # NEXT_ACTION (exactly one)
-User decides the three open items in docs/PHASE1_SPEC.md section 7 (supply lever, D3 stress tier, judge model). Then I implement `scripts/p1_baselines.py` + tests against the stored pilot enumeration and run it on the 66 pilot queries.
+Run `python scripts\\p1_baselines.py --model primary` (no model calls), then with `--judge` (one cached 7B call per failed bundle). Read reports\\PHASE1_BASELINES_qwen2.5_7b_pilot.md and check H1/H2. Open decisions still pending from the user: supply lever, D3 stress tier, judge model (docs/PHASE1_SPEC.md section 7).
