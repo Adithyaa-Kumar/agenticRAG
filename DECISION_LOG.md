@@ -42,3 +42,9 @@ Files: src/rsets/agent_rag.py, musique.py, c1.py; scripts/c1_gate.py; configs/c1
 
 ## D24 (2026-12-23) C1 gate result and an amendment disclosed after seeing it
 Declared rule gave NO-GO only because EXTEND was defined as <= 3x usable; the actual cost to reach 20 failed in the hardest cell is ~500 tried questions (~75 min, cached). The EXTEND rule is amended to 'every cell reachable within 700 tried questions' (config gate.max_tried); this concerns sample size only, not the hypothesis, and is disclosed here and in C1_SPEC. Expected scientific content, stated before the larger run: (i) early-hop injected faults are mostly inert, so 'earliest-hop' blame is wrong in most k>=2 failures; (ii) LOO will be exact on the unique_singleton majority, so the single-vs-set contrast is modest; (iii) the explanatory variable is natural redundancy of the corrupted span (post-hoc hypothesis, tested by scripts/c1_redundancy.py first on n=40, then on the larger run; a causal test would mask the neighbouring mention).
+
+## D25 (2026-12-23) Redundancy hypothesis not supported by first look
+Confounded by hop position; within-hop effect small and untested. Do not claim redundancy as the mechanism. Competing explanation to test: early-hop faults are absorbed because the agent bypasses the corrupted paragraph (disconnected reasoning from question-term retrieval) - check with c1_read.py before spending the 80-minute run.
+
+## D26 (2026-12-23) User-requested reset: inspect, clean, digest, reproduce baselines, then innovate
+docs/RESET_PLAN.md defines Stages 0-3 with gates. Stage 0 tooling: scripts/housekeeping.py (dry-run first, moves not deletes, archive outside git, protected paths) and scripts/digest.py. Stage 2 reproduces method FAMILIES, not paper numbers. Stage 3 seed (budgeted counterfactual probing for set-valued diagnosis) comes from AgenticRAG-FP's declared future work; chosen only after Stage 2 results.
