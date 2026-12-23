@@ -110,7 +110,8 @@ class CachedLLM:
     def __init__(self, inner, cache_dir: str | Path):
         self.inner = inner
         self.model = inner.model
-        self.path = Path(cache_dir) / (re.sub(r"[^A-Za-z0-9._-]", "_", inner.model) + ".jsonl")
+        mode = "__fresh" if getattr(inner, "keep_alive", "") == "0s" else ""        # fresh-mode outputs are certified history-independent (docs/STAGE_A2_SPEC.md); never mix them with legacy-mode outputs
+        self.path = Path(cache_dir) / (re.sub(r"[^A-Za-z0-9._-]", "_", inner.model) + mode + ".jsonl")
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.mem: dict[str, dict] = {}
         self.hits = self.misses = 0
@@ -158,3 +159,11 @@ class CachedLLM:
         with self.path.open("a", encoding="utf-8") as f:
             f.write(json.dumps({"k": k, "v": rec}, ensure_ascii=False) + "\n")
         return g
+
+
+def make_llm(tag: str, host: str = "http://127.0.0.1:11434", options: Optional[dict] = None, cache_dir: str | Path = "results/cache", mode: str = "fresh") -> "CachedLLM":
+    """Project entry point for all stages after A2. mode='fresh' unloads the model after every request (certified history-independent, ~9.5x slower);
+    mode='legacy' is the old warm server (outputs depend on request history; kept only to read old caches)."""
+    if mode not in ("fresh", "legacy"):
+        raise ValueError(mode)
+    return CachedLLM(OllamaLLM(tag, host=host, options=options, keep_alive="0s" if mode == "fresh" else "30m"), cache_dir)

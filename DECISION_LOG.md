@@ -60,3 +60,6 @@ Structural audit: v1 pooled (incl. trivial k=1 cells) last_hop 0.81, LOO 0.85; v
 
 ## D30 (2026-12-23) Stage A result: NOT-CERTIFIED; history dependence found
 Identical in all 5 passes 0.825 (threshold 0.99). r4 (post-restart, same order) == r1 exactly; warm repeat r2 0.925; shuffled r3 0.855, r5 0.870. Greedy outputs depend on server request history. Pre-registered consequence: replicate mode unless a history-independent mode passes; A2 (docs/STAGE_A2_SPEC.md) tests 'nonce' and 'fresh'. Earlier labels (Phase 0-2, C1) were produced in run-order-dependent conditions; the noise-audit ceiling (family identical 14/24) is consistent with this.
+
+## D31 (2026-12-23) Stage A2 result: fresh mode adopted
+nonce 0.88 NOT-CERTIFIED (prefix sharing refuted as cause); fresh 0.995 CERTIFIED-EXACT, ~9.5x slower (1236 s vs ~130 s per 200 prompts). Per the pre-registered rule the passing mode becomes the project mode: rsets.llm.make_llm(mode='fresh'), cache '<model>__fresh.jsonl'. Older labels are history-dependent single samples (pilot evidence only, disclose). FOUNDATION_PLAN Amendment 1: Stage C reduced (v1 has no downstream dependence), Stage D moved to redundant copies of the decisive hop. docs/STAGE_CD_SPEC.md pre-registered; no model run before the user says go.

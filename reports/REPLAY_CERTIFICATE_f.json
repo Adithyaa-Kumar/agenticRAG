@@ -1,0 +1,50 @@
+{
+  "n_prompts": 200,
+  "runs": [
+    "f1",
+    "f2"
+  ],
+  "reference": "f1",
+  "agreement_with_reference": {
+    "f1": 1.0,
+    "f2": 0.995
+  },
+  "identical_in_all_runs": 0.995,
+  "verdict": "CERTIFIED-EXACT",
+  "passes": {
+    "f1": {
+      "label": "f1",
+      "shuffle": false,
+      "threads": 1,
+      "nonce": false,
+      "fresh": true,
+      "model": "qwen2.5:7b",
+      "ollama_version": "0.40.25",
+      "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "options": {
+        "temperature": 0.0,
+        "top_k": 1,
+        "seed": 0,
+        "num_ctx": 4096
+      },
+      "seconds": 1235.6
+    },
+    "f2": {
+      "label": "f2",
+      "shuffle": true,
+      "threads": 1,
+      "nonce": false,
+      "fresh": true,
+      "model": "qwen2.5:7b",
+      "ollama_version": "0.40.25",
+      "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "options": {
+        "temperature": 0.0,
+        "top_k": 1,
+        "seed": 0,
+        "num_ctx": 4096
+      },
+      "seconds": 1240.1
+    }
+  }
+}

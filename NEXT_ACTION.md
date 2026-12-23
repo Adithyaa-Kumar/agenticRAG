@@ -1,2 +1,2 @@
 # NEXT_ACTION (exactly one)
-Stage A2: run python scripts\certificate_diff.py r1 (no model), then the nonce passes n1-n3 and compare --prefix n; then the fresh passes f1-f2 and compare --prefix f. Paste the outputs.
+User: read docs/STAGE_CD_SPEC.md (about 6.5 h of fresh-mode compute in total, overnight-able) and reply 'go' (I then write the Stage C script), or name what to change.
