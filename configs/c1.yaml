@@ -6,4 +6,5 @@ top_k: 2                 # paragraphs returned per search (BM25 over the questio
 gate:
   n_sampled: 150         # usable 3-hop questions are drawn in a seeded shuffle until this many were TRIED
   min_failed_per_cell: 20
+  max_tried: 700         # AMENDED 2026-12-23 (D24): EXTEND = every cell reachable within this many tried questions (eligible pool 759). Original rule was '<= 3x usable'.
   # cells = the 7 fault configurations over hops {1,2,3}: k1 (3 cells), k2 (3), k3 (1). EXTEND = more questions needed but <= 3x the usable count.

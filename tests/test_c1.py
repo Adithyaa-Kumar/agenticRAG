@@ -82,3 +82,4 @@ def test_enumeration_gives_set_valued_ground_truth_for_chain_faults():
     s = gate_summary(recs, 4, {}, min_failed=4)
     assert s["decision"] == "GO" and len(s["cells"]) == len(CONFIGS) == 7
     assert gate_summary(recs, 4, {}, min_failed=5)["decision"] == "EXTEND"
+    assert gate_summary(recs, 4, {}, min_failed=5, max_tried=3)["decision"] == "NO-GO"

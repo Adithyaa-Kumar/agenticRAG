@@ -24,10 +24,10 @@ from rsets.musique import hop_info, load_musique, sha256  # noqa: E402
 def render(summary: dict, meta: dict) -> str:
     L = ["# C1 GATE (agentic multi-hop RAG, MuSiQue-Ans dev, 3-hop)", "", f"model {meta['model']} | dataset sha256 {meta['sha'][:16]} | agent v{meta['agent_version']} | seed {meta['seed']}", "",
          f"sampled/tried {summary['n_sampled']} | usable (closed-book wrong, clean agent correct, swappable spans) {summary['n_usable']}", "", "funnel: " + json.dumps(summary["funnel"]), "",
-         "| config (faulty hops) | n | failed | absorbed | regimes (failed) | usable questions needed for >= %d failed |" % summary["min_failed"], "|---|---|---|---|---|---|"]
+         "| config (faulty hops) | n | failed | absorbed | regimes (failed) | usable needed for >= %d failed | questions to try |" % summary["min_failed"], "|---|---|---|---|---|---|---|"]
     for k, c in summary["cells"].items():
-        L.append(f"| hops {k} | {c['n']} | {c['failed']} | {c['absorbed']} | {c['regimes']} | {summary['usable_questions_needed'][k]} |")
-    L += ["", f"**GATE DECISION: {summary['decision']}** (GO = every cell has >= {summary['min_failed']} failed trajectories)"]
+        L.append(f"| hops {k} | {c['n']} | {c['failed']} | {c['absorbed']} | {c['regimes']} | {summary['usable_questions_needed'][k]} | {summary['questions_to_try'][k]} |")
+    L += ["", f"**GATE DECISION: {summary['decision']}** (GO = every cell has >= {summary['min_failed']} failed trajectories; EXTEND = reachable within {summary['max_tried']} tried questions)"]
     return "\n".join(L) + "\n"
 
 
@@ -72,7 +72,7 @@ def main() -> int:
         if i % 10 == 0 or i == min(n, len(elig)):
             print(f"  {i}/{min(n, len(elig))}  usable={len(records)}  {time.perf_counter() - t0:.0f}s  cache hits={llm.hits} misses={llm.misses}", flush=True)
     funnel["usable"] = len(records)
-    summary = gate_summary(records, min(n, len(elig)), dict(funnel), cfg["gate"]["min_failed_per_cell"])
+    summary = gate_summary(records, min(n, len(elig)), dict(funnel), cfg["gate"]["min_failed_per_cell"], cfg["gate"].get("max_tried", 700))
     meta = {"model": tag, "sha": sha256(raw), "agent_version": 1, "seed": cfg["seed"]}
     tb = ROOT / "results" / "tables" / f"c1_enum_{slug}.jsonl"
     tb.parent.mkdir(parents=True, exist_ok=True)

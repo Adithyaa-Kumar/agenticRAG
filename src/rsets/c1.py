@@ -74,7 +74,7 @@ def enumerate_question(llm, q: dict, seed: int, other_answers: list[str], max_se
     return {"qid": q["id"], "clean": clean, "swaps": {h: faults[h][1] for h in faults}, "rows": rows, "n_runs": len(runs)}, None
 
 
-def gate_summary(records: list[dict], n_sampled: int, funnel: dict, min_failed: int = 20) -> dict:
+def gate_summary(records: list[dict], n_sampled: int, funnel: dict, min_failed: int = 20, max_tried: int = 700) -> dict:
     cells = {}
     for H in CONFIGS:
         k = "+".join(map(str, sorted(H)))
@@ -83,10 +83,12 @@ def gate_summary(records: list[dict], n_sampled: int, funnel: dict, min_failed: 
         reg = {g: sum(1 for r in rs if r.get("regime") == g) for g in ("unique_singleton", "unique_joint", "multiple")}
         cells[k] = {"n": len(rs), **st, "regimes": reg}
     n_u = len(records)
-    need = {}
+    need, tried = {}, {}
     for k, c in cells.items():
         rate = c["failed"] / max(1, n_u)
-        need[k] = None if rate == 0 else int(-(-min_failed // rate))
+        need[k] = None if rate == 0 else int(-(-min_failed // rate))                    # usable questions needed
+        tried[k] = None if need[k] is None else int(-(-need[k] * n_sampled // max(1, n_u)))   # questions to TRY at the current usable rate
     ok = all(c["failed"] >= min_failed for c in cells.values())
-    return {"n_sampled": n_sampled, "n_usable": n_u, "funnel": funnel, "cells": cells, "usable_questions_needed": need, "min_failed": min_failed,
-            "decision": "GO" if ok else ("EXTEND" if all(v is not None and v <= 3 * max(1, n_u) for v in need.values()) else "NO-GO")}
+    reachable = all(v is not None and v <= max_tried for v in tried.values())
+    return {"n_sampled": n_sampled, "n_usable": n_u, "funnel": funnel, "cells": cells, "usable_questions_needed": need, "questions_to_try": tried, "min_failed": min_failed,
+            "max_tried": max_tried, "decision": "GO" if ok else ("EXTEND" if reachable else "NO-GO")}
