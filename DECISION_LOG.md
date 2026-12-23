@@ -57,3 +57,6 @@ C1 v2 probe (notes agent, 18 usable of 80 tried): structure 0.464 (26/56 failed 
 
 ## D29 (2026-12-23) Stage B result and Stage A spec
 Structural audit: v1 pooled (incl. trivial k=1 cells) last_hop 0.81, LOO 0.85; v2 last_hop 0.63, LOO 0.69. k=1 cells are solved by every predictor, so the audit script now also reports pooled k>=2 (reporting fix, thresholds unchanged). From the printed cells (rounded) k>=2 pooled is about 0.74 (v1, last_hop) vs LOO 0.79, and about 0.46 (v2) vs LOO 0.55: v1 is largely solvable by 'blame the last hop' and leave-one-out barely beats it; v2 is not. Stage A spec docs/STAGE_A_SPEC.md + scripts/replay_certificate.py.
+
+## D30 (2026-12-23) Stage A result: NOT-CERTIFIED; history dependence found
+Identical in all 5 passes 0.825 (threshold 0.99). r4 (post-restart, same order) == r1 exactly; warm repeat r2 0.925; shuffled r3 0.855, r5 0.870. Greedy outputs depend on server request history. Pre-registered consequence: replicate mode unless a history-independent mode passes; A2 (docs/STAGE_A2_SPEC.md) tests 'nonce' and 'fresh'. Earlier labels (Phase 0-2, C1) were produced in run-order-dependent conditions; the noise-audit ceiling (family identical 14/24) is consistent with this.

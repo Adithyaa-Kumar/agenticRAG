@@ -14,8 +14,9 @@ exact family match among FAILED bundles (structure-only predictors vs exhaustive
 | 1+2 | 12 | 0.25 | 0.17 | 0.25 | 0.33 | 0.42 |
 | 2 | 8 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
 | POOLED | 170 | 0.81 | 0.32 | 0.38 | 0.31 | 0.85 |
+| POOLED k>=2 | 121 | 0.74 | 0.04 | 0.12 | 0.03 | 0.79 |
 
-best structure-only predictor pooled: **last_hop = 0.81**
+best structure-only predictor pooled over k>=2 configs (n=121): **last_hop = 0.74**   (leave-one-out reference 0.79)
 
 ## c1v2_enum_qwen2.5_7b.jsonl
 
@@ -31,5 +32,6 @@ exact family match among FAILED bundles (structure-only predictors vs exhaustive
 | 1+2 | 10 | 0.70 | 0.20 | 0.10 | 0.00 | 0.90 |
 | 2 | 8 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
 | POOLED | 81 | 0.63 | 0.35 | 0.46 | 0.36 | 0.69 |
+| POOLED k>=2 | 56 | 0.46 | 0.05 | 0.21 | 0.07 | 0.55 |
 
-best structure-only predictor pooled: **last_hop = 0.63**
+best structure-only predictor pooled over k>=2 configs (n=56): **last_hop = 0.46**   (leave-one-out reference 0.55)

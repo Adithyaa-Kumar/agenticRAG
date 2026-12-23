@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import random
 import sys
@@ -33,6 +34,15 @@ def build_prompts(qs: list[dict], n_questions: int = 50) -> dict[str, list[dict]
         out[f"{q['id']}:t1"] = [{"role": "system", "content": AGENT_SYS}, {"role": "user", "content": U([])}]
         out[f"{q['id']}:t2"] = [{"role": "system", "content": AGENT_SYS}, {"role": "user", "content": U(e2)}]
         out[f"{q['id']}:final"] = [{"role": "system", "content": FINAL_SYS}, {"role": "user", "content": U(e4)}]
+    return out
+
+
+def add_nonce(prompts: dict) -> dict:
+    """Prefix the system message with a hash of the whole prompt: different prompts then share no token prefix, so no prefix reuse across requests."""
+    out = {}
+    for k, m in prompts.items():
+        h = hashlib.sha1(json.dumps(m, sort_keys=True).encode()).hexdigest()[:10]
+        out[k] = [{**m[0], "content": f"[ref {h}] " + m[0]["content"]}] + m[1:]
     return out
 
 
@@ -65,6 +75,9 @@ def main() -> int:
     ap.add_argument("--label", default="")
     ap.add_argument("--shuffle", action="store_true")
     ap.add_argument("--threads", type=int, default=1)
+    ap.add_argument("--nonce", action="store_true", help="history-independence candidate 1: unique leading hash per prompt")
+    ap.add_argument("--fresh", action="store_true", help="history-independence candidate 2: unload the model after every request (keep_alive 0s)")
+    ap.add_argument("--prefix", default="", help="compare: only passes whose label starts with this")
     ap.add_argument("--model", default="primary")
     ap.add_argument("--host", default="http://127.0.0.1:11434")
     ap.add_argument("--raw", default=str(ROOT / "data" / "raw" / "musique" / "musique_ans_v1.0_dev.jsonl"))
@@ -72,15 +85,15 @@ def main() -> int:
     d = ROOT / "results" / "certificate"
     d.mkdir(parents=True, exist_ok=True)
     if a.mode == "compare":
-        runs = {p.stem: json.loads(p.read_text(encoding="utf-8"))["outputs"] for p in sorted(d.glob("*.json"))}
+        runs = {p.stem: json.loads(p.read_text(encoding="utf-8"))["outputs"] for p in sorted(d.glob(a.prefix + "*.json"))}
         if len(runs) < 2:
             print("need >= 2 saved passes")
             return 2
         r = compare(runs)
-        meta = {p.stem: {k: v for k, v in json.loads(p.read_text(encoding="utf-8")).items() if k != "outputs"} for p in sorted(d.glob("*.json"))}
+        meta = {p.stem: {k: v for k, v in json.loads(p.read_text(encoding="utf-8")).items() if k != "outputs"} for p in sorted(d.glob(a.prefix + "*.json"))}
         txt = json.dumps({**r, "passes": meta}, indent=2)
         (ROOT / "reports").mkdir(exist_ok=True)
-        (ROOT / "reports" / "REPLAY_CERTIFICATE.json").write_text(txt, encoding="utf-8")
+        (ROOT / "reports" / f"REPLAY_CERTIFICATE{'_' + a.prefix if a.prefix else ''}.json").write_text(txt, encoding="utf-8")
         print(txt)
         print(f"\nVERDICT: {r['verdict']}  (identical in every pass: {r['identical_in_all_runs']:.3f}; threshold {THRESHOLD})")
         return 0
@@ -90,7 +103,7 @@ def main() -> int:
     from rsets.config import resolve_model
     from rsets.llm import OllamaLLM
     tag = resolve_model(a.model)
-    llm = OllamaLLM(tag, host=a.host)
+    llm = OllamaLLM(tag, host=a.host, keep_alive="0s" if a.fresh else "30m")
     try:
         if not llm.has_model():
             print(f"[FAIL] model missing -> ollama pull {tag}")
@@ -101,9 +114,11 @@ def main() -> int:
     qs = [q for q in load_musique(a.raw) if hop_info(q)[0] is not None]
     random.Random(0).shuffle(qs)
     prompts = build_prompts(qs)
+    if a.nonce:
+        prompts = add_nonce(prompts)
     t0 = time.perf_counter()
     outs, order = run_pass(llm, prompts, a.shuffle, a.threads)
-    rec = {"label": a.label, "shuffle": a.shuffle, "threads": a.threads, "model": tag, "ollama_version": llm.version(), "digest": llm.digest(), "options": llm.options,
+    rec = {"label": a.label, "shuffle": a.shuffle, "threads": a.threads, "nonce": a.nonce, "fresh": a.fresh, "model": tag, "ollama_version": llm.version(), "digest": llm.digest(), "options": llm.options,
            "seconds": round(time.perf_counter() - t0, 1), "outputs": outs}
     (d / f"{a.label}.json").write_text(json.dumps(rec, ensure_ascii=False), encoding="utf-8")
     print(f"pass {a.label}: {len(outs)} prompts in {rec['seconds']}s -> results/certificate/{a.label}.json")

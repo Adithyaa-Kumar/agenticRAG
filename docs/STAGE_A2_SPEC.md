@@ -1,0 +1,7 @@
+# STAGE A2 SPEC (pre-registered 2026-12-23, after the Stage A result)
+Stage A result (fea0e01 spec, 5 passes, qwen2.5:7b, Ollama 0.40.25, 200 prompts): identical in all passes 0.825 -> NOT-CERTIFIED. Agreement with r1: r2 (same order, same process, warm) 0.925; r3 (shuffled) 0.855; r4 (same order after Ollama restart) 1.000; r5 (shuffled, 4 threads) 0.870.
+Reading (a hypothesis, not yet shown): outputs depend on the REQUEST HISTORY of the server (what ran before, and in what order), not on random noise: an identical request sequence on a fresh process reproduced r1 exactly. Candidate mechanism: reuse of cached prompt state across requests. Consequence for the project: every cached label is a function of the order in which states were run.
+A2 tests two history-independence candidates on the same 200 prompts, same thresholds (>= 0.99 identical across passes of the SAME mode, passes differing in order):
+ nonce: unique leading hash per prompt (no shared prefixes across prompts): passes n1 (sequential), n2 (sequential again, warm), n3 (shuffled).
+ fresh: model unloaded after every request (keep_alive 0s): passes f1 (sequential), f2 (shuffled). Slow (model reload per call).
+Decision: a mode with identical_in_all >= 0.99 becomes the project's inference mode (cheapest passing one; all later caches are rebuilt in it). If neither passes: replicate mode (K=5, split-half ceiling), no exact-family claims; one engine change (llama-server with cache_prompt=false) may be tried as a NEW spec, not a retuned threshold.
