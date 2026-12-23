@@ -8,6 +8,7 @@ import re
 from collections import Counter
 
 AGENT_VERSION = 1
+NOTES_AGENT_VERSION = 2   # v2: the agent keeps only short notes (never re-reads raw passages), so an early wrong note propagates
 
 AGENT_SYS = ("You answer a multi-hop question by searching a small document collection. Each turn reply with exactly one line: either "
              "`SEARCH: <search query>` to look for more evidence, or `ANSWER: <short answer>` once the evidence read so far is enough. "
@@ -112,3 +113,61 @@ def make_fault(text: str, answer: str, other_answers: list[str], avoid: str, rng
         return None
     swap = rng.choice(cands)
     return pat.sub(swap, text), swap
+
+
+# ---- v2: notes agent (propagation by construction) ----
+NOTES_AGENT_SYS = ("You answer a multi-hop question by searching a small document collection. Each turn reply with exactly one line: either "
+                   "`SEARCH: <search query>` to look for more evidence, or `ANSWER: <short answer>` once your notes are enough. "
+                   "Use ONLY your notes (no outside knowledge). The answer must be a short entity or phrase.")
+NOTES_FINAL_SYS = "Give the final answer now using ONLY your notes. Reply with exactly one line: `ANSWER: <short answer>`."
+READER_SYS = ("You read new passages to help answer a multi-hop question. Reply with exactly one line: `NOTE: <one sentence stating the fact from the "
+              "new passages that is useful for the question, naming the key entities>`. Use ONLY the new passages.")
+_NOTE = re.compile(r"^\s*NOTE\s*:\s*(.+?)\s*$", re.I)
+
+
+def _notes_block(notes: list[str]) -> str:
+    return "\n".join(f"- {n}" for n in notes) or "(no notes yet)"
+
+
+def apply_note_faults(note: str, overrides: dict) -> tuple[str, set]:
+    """overrides {hop: (answer, swap)}: replace every whole-word occurrence of the hop answer in the note. Returns (note, hops that applied)."""
+    hit = set()
+    for h, (ans, swap) in overrides.items():
+        pat = re.compile(r"(?<!\w)" + re.escape(ans) + r"(?!\w)", re.I)
+        if pat.search(note):
+            note = pat.sub(swap, note)
+            hit.add(h)
+    return note, hit
+
+
+def run_notes_agent(llm, question: str, paragraphs: list[dict], overrides: dict | None = None, max_search: int = 4, top_k: int = 2) -> dict:
+    """Search -> read -> one-sentence NOTE (fault overrides applied to the note) -> next turn sees only question + notes. Returns answer, steps, read, notes, applied."""
+    overrides = overrides or {}
+    index = BM25([p["title"] + " " + p["text"] for p in paragraphs])
+    read: list[dict] = []
+    notes: list[str] = []
+    steps, applied = [], set()
+    for _ in range(max_search):
+        msgs = [{"role": "system", "content": NOTES_AGENT_SYS}, {"role": "user", "content": f"Question: {question}\n\nNotes so far:\n{_notes_block(notes)}"}]
+        kind, arg = _parse(llm.chat(msgs, max_tokens=60).text)
+        if kind == "ANSWER":
+            steps.append({"act": "answer", "arg": arg})
+            return {"answer": arg, "steps": steps, "read": [p["idx"] for p in read], "notes": notes, "applied": sorted(applied)}
+        sc = index.scores(arg)
+        seen = {p["idx"] for p in read}
+        order = [i for i in sorted(range(len(paragraphs)), key=lambda i: (-sc[i], i)) if paragraphs[i]["idx"] not in seen and sc[i] > 0][:top_k]
+        new = [paragraphs[i] for i in order]
+        read.extend(new)
+        steps.append({"act": "search", "arg": arg, "got": [p["idx"] for p in new]})
+        if not new:
+            continue
+        passages = "\n".join(f"[{i + 1}] {p['title']}: {p['text']}" for i, p in enumerate(new))
+        raw = llm.chat([{"role": "system", "content": READER_SYS}, {"role": "user", "content": f"Question: {question}\n\nNotes so far:\n{_notes_block(notes)}\n\nNew passages:\n{passages}"}], max_tokens=80).text
+        m = next((_NOTE.match(l) for l in raw.splitlines() if _NOTE.match(l)), None)
+        note = m.group(1) if m else next((l.strip() for l in raw.splitlines() if l.strip()), "")
+        note, hit = apply_note_faults(note, overrides)
+        applied |= hit
+        notes.append(note)
+    _, arg = _parse(llm.chat([{"role": "system", "content": NOTES_FINAL_SYS}, {"role": "user", "content": f"Question: {question}\n\nNotes so far:\n{_notes_block(notes)}"}], max_tokens=40).text)
+    steps.append({"act": "final", "arg": arg})
+    return {"answer": arg, "steps": steps, "read": [p["idx"] for p in read], "notes": notes, "applied": sorted(applied)}

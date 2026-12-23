@@ -48,3 +48,6 @@ Confounded by hop position; within-hop effect small and untested. Do not claim r
 
 ## D26 (2026-12-23) User-requested reset: inspect, clean, digest, reproduce baselines, then innovate
 docs/RESET_PLAN.md defines Stages 0-3 with gates. Stage 0 tooling: scripts/housekeeping.py (dry-run first, moves not deletes, archive outside git, protected paths) and scripts/digest.py. Stage 2 reproduces method FAMILIES, not paper numbers. Stage 3 seed (budgeted counterfactual probing for set-valued diagnosis) comes from AgenticRAG-FP's declared future work; chosen only after Stage 2 results.
+
+## D27 (2026-12-23) c1_read result and user-chosen redesign (propagation faults)
+c1_read.py: corrupted paragraph was read in 34/40 (hop 1), 27/40 (hop 2), 40/40 (hop 3) usable questions; absorbed 0.85/0.83 (hop 1 read/never read), 0.74/0.92 (hop 2), 0.12 (hop 3). Reading barely matters at hops 1-2 (never-read n = 6 and 13: not interpretable); only hop 3 is decisive, so C1 v1 has almost no multi-minimal-set structure. Healing vs shortcutting is NOT distinguished by this data. The 80-minute v1 --n 600 run is cancelled. User chose redesign: notes agent (v2), spec docs/C1V2_SPEC.md with a pre-registered 3-part gate; probe n=80.

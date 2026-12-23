@@ -1,0 +1,10 @@
+# C1 v2: notes agent (faults live in the agent's own notes, so they propagate). Commit before the run that uses it.
+seed: 0
+hops: 3
+max_search: 4
+top_k: 2
+probe:
+  n_sampled: 80          # questions TRIED (seeded shuffle of the 759 eligible); resumable via the LLM cache
+  min_structure: 0.30    # pooled share of FAILED k>=2 bundles whose regime is not unique_singleton
+  min_failed_k2: 20      # pooled failed k>=2 bundles needed to read the rate at all
+  min_applied: 0.80      # each single fault must actually apply (hop answer present in a note) in >= 80% of usable questions

@@ -1,2 +1,2 @@
 # NEXT_ACTION (exactly one)
-Run Stage 0 (docs/RESET_PLAN.md): inventory, plan, apply, digest, commit; send the inventory and plan output BEFORE apply if anything looks wrong.
+Apply c1v2_kit, run tests, COMMIT the spec, then run `python scripts\c1v2_probe.py --model primary` (Ollama up). Read the gate decision before anything else.
