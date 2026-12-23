@@ -63,3 +63,6 @@ Identical in all 5 passes 0.825 (threshold 0.99). r4 (post-restart, same order) 
 
 ## D31 (2026-12-23) Stage A2 result: fresh mode adopted
 nonce 0.88 NOT-CERTIFIED (prefix sharing refuted as cause); fresh 0.995 CERTIFIED-EXACT, ~9.5x slower (1236 s vs ~130 s per 200 prompts). Per the pre-registered rule the passing mode becomes the project mode: rsets.llm.make_llm(mode='fresh'), cache '<model>__fresh.jsonl'. Older labels are history-dependent single samples (pilot evidence only, disclose). FOUNDATION_PLAN Amendment 1: Stage C reduced (v1 has no downstream dependence), Stage D moved to redundant copies of the decisive hop. docs/STAGE_CD_SPEC.md pre-registered; no model run before the user says go.
+
+## D32 (2026-12-23) Stage C code (spec docs/STAGE_CD_SPEC.md committed a2e6531)
+src/rsets/diagnosers.py (coverage, judge AAO/SbS/Bin, frozen-hop and regen probes, budgets 3 and 2) and scripts/stage_c.py (fresh mode via make_llm, resumable through the cache, n=150 tried). Judges and probes are oracle-assisted (gold answer + hop sub-questions) as in the published instruments; SbS/Bin are adapted to hop level. Pass criteria C1-C3 are fixed in the spec; misses are reported, not tuned.
