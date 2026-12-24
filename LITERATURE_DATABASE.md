@@ -49,3 +49,15 @@ Still unverified: MP-Bench and RISE full text; HP-causality papers; DOI of Zelle
 - Evidence interaction in RAG: CUE-R 2604.05467 (non-additive removal; DUPLICATE operator), RepoShapley 2601.03378 (interaction-dependent chunk utility, conflicting evidence harms), 2607.20827 (coalition diagnostic under partial evidence).
 - VERDICTS: Contribution 1 (set-valued minimal repair family) NOT SUPPORTED as novel. Contribution 3 (search for the family with fewer calls) NOT SUPPORTED as novel (GCJR; ddmin/MARCO are classical). Contribution 2 (controlled content-redundancy benchmark in RAG with exhaustive LLM-pipeline ground truth) PARTIALLY SUPPORTED (no RAG setting in MRFR, but incremental).
 - OPEN GAPS (not found in these papers, needs a second search round before claiming): (a) repair that is NON-monotone in the restored set (partial repair harms) as a studied phenomenon; (b) effect of replay-label noise on exact family recovery and noise-aware/sequential certification of minimal sets. Our data: 59% of D3 bundles non-monotone, 88% of violations reproducible on rerun, only 58% of reruns reproduce the identical family.
+
+## Added 2026-12-24 (search rounds for the Stage E decision; SNIPPET unless stated)
+| Paper | Why it matters | Status |
+|---|---|---|
+| RAGForensics 2504.21668 (WWW 2025), TracLLM 2506.04202 (USENIX Security 2025), RAGOrigin 2509.13772 (IEEE S&P 2026) | trace sets of poisoned texts in one-shot RAG; PoisonedRAG-style multi-poison | SNIPPET |
+| 2609.09243 In RAG We Trust? post-retrieval tampering | dose-response on corrupted passage count, one-shot RAG | SNIPPET |
+| 2610.06192 Copies or Sources? | multi-agent aggregators and restated evidence | SNIPPET |
+| 2510.22689 rule framework over RAG source presence | explanation rules from source-subset probing | SNIPPET |
+| 2612.01085; 2609.04748; 2605.19537 | greedy nondeterminism, prompt cache, agent episodes, backend variance | SNIPPET |
+| MRFR 2608.29228 | definitions, GCJR procedure, metrics (FEM, AJ, MV), limits | EXTRACT |
+| 2610.26401 One Fact, Many Places | set-level masking of duplicated facts, long visual documents | EXTRACT |
+| Insights from Negative Results in NLP workshop series; REALM workshop | venues for negative / agentic results; 2027 calls not seen | SNIPPET |

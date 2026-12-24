@@ -81,3 +81,6 @@ Stage D gates all PASS (D3 0.849, best floor 0.38). Statement v2 adopted by defa
 
 ## D37 (2026-12-24) Stage E spec amendment before any analysis; E1 code
 While writing E1 code the E1d wording was found unusable at k=2 (2 unknown states, b=2/3 cannot differ). Replaced, before the spec was committed and before any Stage D table was analysed, by the AUC-of-budget-curve statistic (paired, per k, cluster = question). Primary comparison fixed: levelwise-read-first vs levelwise-index. scripts/stage_e_offline.py + src/rsets/stage_e.py + tests/test_stage_e.py (157 tests). Synthetic-data dry run only; no real number seen.
+
+## D38 (2026-12-24) Stage E1 METHOD-FAIL; publication plan and evidence dossier
+E1 result (k=3, n=37): LOO 0.92, levelwise 1.00 at 3.43 probes vs monotone bound 3.22, read-slice covers truth 0.97, unread copy in truth 0.00. Errors owned: E1a measured headroom against exhaustive not against levelwise; Stage D's floor list lacked a probe-based baseline. Two ideas checked and dropped as standalone: local-serving nondeterminism (scooped), majority-vs-copies (partly covered). Plan: docs/PUBLICATION_PLAN.md (claim reframed as aggregation rule; hypotheses H1-H4; P0-P3 steps), docs/EVIDENCE_DOSSIER.md (findings ledger, literature map, ledger). P0 = scripts/stage_e_tau.py (descriptive, no gate). Direction awaits user confirmation.
