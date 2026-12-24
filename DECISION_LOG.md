@@ -66,3 +66,6 @@ nonce 0.88 NOT-CERTIFIED (prefix sharing refuted as cause); fresh 0.995 CERTIFIE
 
 ## D32 (2026-12-23) Stage C code (spec docs/STAGE_CD_SPEC.md committed a2e6531)
 src/rsets/diagnosers.py (coverage, judge AAO/SbS/Bin, frozen-hop and regen probes, budgets 3 and 2) and scripts/stage_c.py (fresh mode via make_llm, resumable through the cache, n=150 tried). Judges and probes are oracle-assisted (gold answer + hop sub-questions) as in the published instruments; SbS/Bin are adapted to hop level. Pass criteria C1-C3 are fixed in the spec; misses are reported, not tuned.
+
+## D33 (2026-12-24) Stage C result and Stage D code
+Stage C: C1 PASS, C2 PASS, C3 MISS (reported, not tuned). The spec's expectation 'no downstream dependence in v1' was wrong: frozen-hop repair misses early-hop faults (0.12 / 0.22 vs regeneration 1.00) because the later retrieval path depends on the corrupted evidence. Stage D code (src/rsets/redundancy.py, scripts/stage_d.py): 8 distinct runs per question over corrupted subsets of {c0 original, c1, c2 mirrors}; configs k=1,2,3 share those runs; gates D1-D4 exactly as docs/STAGE_CD_SPEC.md.

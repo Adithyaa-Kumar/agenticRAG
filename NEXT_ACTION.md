@@ -1,2 +1,2 @@
 # NEXT_ACTION (exactly one)
-Run Stage C in fresh mode (3-4 h, Ollama up, resumable): python scripts\stage_c.py --model primary --n 150. Paste the final report.
+Run Stage D (about 3 h, Ollama up, resumable): python scripts\stage_d.py --model primary --n 250 --target 40. Paste the report. In parallel the write-up skeleton starts from the Stage A-C findings regardless of the Stage D outcome.
