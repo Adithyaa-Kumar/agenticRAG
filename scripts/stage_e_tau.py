@@ -53,7 +53,9 @@ def render(cells: dict, src: str, n_q: int) -> str:
             for j in range(k):
                 per[j][1] += 1
                 per[j][0] += int(j in c["singletons"])
-        L += ["", "share of bundles in which copy j repairs alone (j=0 original paragraph, j>=1 mirrors): " + ", ".join(f"c{j} {per[j][0] / per[j][1]:.2f}" for j in sorted(per))]
+        L += ["", "share of bundles in which copy j repairs alone (j=0 original paragraph, j>=1 mirrors): " + ", ".join(f"c{j} {per[j][0] / per[j][1]:.2f}" for j in sorted(per)),
+              f"H2 paired difference (c0 repairs alone) - (c{k - 1} repairs alone): {fmt_ci(boot_ci([int(0 in c['singletons']) - int(k - 1 in c['singletons']) for c in cs], seed=6))}",
+              f"H1 share of failed bundles with tau >= 2: {fmt_ci(boot_ci([int(c['tau'] >= 2) for c in cs], seed=7))}"]
         rd = [(j in c["singletons"], j in c["read"]) for c in cs for j in range(k)]
         r1 = [s for s, r in rd if r]
         r0 = [s for s, r in rd if not r]
@@ -71,7 +73,7 @@ def main() -> int:
     cells = defaultdict(list)
     for r in recs:
         for k, row in r["rows"].items():
-            if row["status"] == "failed" and k in ("2", "3"):
+            if row["status"] == "failed" and int(k) >= 2:
                 cells[int(k)].append(classify(row, r["copy_idx"]))
     if not cells:
         print("[FAIL] no failed k>=2 bundles")

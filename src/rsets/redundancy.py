@@ -14,7 +14,7 @@ from rsets.musique import hop_info, pool
 from rsets.pipeline import one_line
 from rsets.repair_sets import analyze, key_of
 
-MIRROR_IDX = (100, 101)
+MIRROR_IDX = (100, 101, 102, 103)
 PARA = {"max_attempts": 3, "length_ratio": (0.5, 2.0), "nli_min_entail": 0.80}
 
 
@@ -27,8 +27,9 @@ def support_sentence(text: str, answer: str) -> str | None:
     return next((s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if pat.search(s)), None)
 
 
-def make_mirror(llm, sentence: str, answer: str, ordinal: int, entail) -> tuple[str | None, str]:
-    """Paraphrase one supporting sentence; keep it only if the answer survives verbatim and two-way NLI >= 0.80. Variant depends on the mirror ordinal."""
+def make_mirror(llm, sentence: str, answer: str, ordinal: int, entail, avoid=()) -> tuple[str | None, str]:
+    """Paraphrase one supporting sentence; keep it only if the answer survives verbatim and two-way NLI >= 0.80. Variant depends on the mirror ordinal.
+    `avoid` = lower-cased texts of mirrors already accepted for this question (used for ordinals >= 3 so extra copies are never duplicates)."""
     lo, hi = PARA["length_ratio"]
     reason = "no_attempt"
     for a in range(PARA["max_attempts"]):
@@ -37,6 +38,8 @@ def make_mirror(llm, sentence: str, answer: str, ordinal: int, entail) -> tuple[
             reason = "empty"
         elif out.lower() == sentence.lower():
             reason = "identical"
+        elif out.lower() in avoid:
+            reason = "duplicate"
         elif not lo <= len(out) / max(1, len(sentence)) <= hi:
             reason = "length"
         elif not _word(answer).search(out):
@@ -52,8 +55,11 @@ def copy_names(qid: str, k: int) -> list[str]:
     return [f"{qid}:c{j}" for j in range(k)]
 
 
-def enumerate_redundant(llm, q: dict, seed: int, others: list[str], entail, max_search: int = 4, top_k: int = 2):
-    """-> (record, reason). rows['1'|'2'|'3'] are analyze() outputs over exhaustive restore states of copies 0..k-1."""
+def enumerate_redundant(llm, q: dict, seed: int, others: list[str], entail, max_search: int = 4, top_k: int = 2, hop: int = 3, copies: int = 3):
+    """-> (record, reason). rows['1'..str(copies)] are analyze() outputs over exhaustive restore states of copies 0..k-1 (copies >= k stay clean).
+    hop = which hop's supporting paragraph is duplicated (default 3, the Stage D setting); copies = original + (copies - 1) validated mirrors (default 3)."""
+    if not 1 <= hop <= 3 or not 2 <= copies <= 1 + len(MIRROR_IDX):
+        raise ValueError(f"hop {hop} / copies {copies} out of range")
     info, why = hop_info(q)
     if info is None:
         return None, why
@@ -65,20 +71,20 @@ def enumerate_redundant(llm, q: dict, seed: int, others: list[str], entail, max_
     faults, why = build_faults(q, info, others, seed)
     if faults is None:
         return None, why
-    h3 = info[2]
-    swap = faults[3][1]
-    orig = next(p for p in base if p["idx"] == h3["idx"])
-    sent = support_sentence(orig["text"], h3["answer"])
+    hh = info[hop - 1]
+    swap = faults[hop][1]
+    orig = next(p for p in base if p["idx"] == hh["idx"])
+    sent = support_sentence(orig["text"], hh["answer"])
     if sent is None:
         return None, "no_support_sentence"
-    clean_t, corrupt_t = {0: orig["text"]}, {0: faults[3][0]}
-    for j, idx in enumerate(MIRROR_IDX, 1):
-        m, r = make_mirror(llm, sent, h3["answer"], j, entail)
+    clean_t, corrupt_t = {0: orig["text"]}, {0: faults[hop][0]}
+    for j in range(1, copies):
+        m, r = make_mirror(llm, sent, hh["answer"], j, entail, avoid=[clean_t[i].lower() for i in range(1, j)] if j >= 3 else ())
         if m is None:
             return None, f"mirror_{r}"
-        clean_t[j], corrupt_t[j] = m, _word(h3["answer"]).sub(swap, m)
-    mirrors = [{"idx": MIRROR_IDX[j - 1], "title": f"{orig['title']} (mirror {j})", "text": clean_t[j]} for j in (1, 2)]
-    copy_idx = {0: h3["idx"], 1: MIRROR_IDX[0], 2: MIRROR_IDX[1]}
+        clean_t[j], corrupt_t[j] = m, _word(hh["answer"]).sub(swap, m)
+    mirrors = [{"idx": MIRROR_IDX[j - 1], "title": f"{orig['title']} (mirror {j})", "text": clean_t[j]} for j in range(1, copies)]
+    copy_idx = {0: hh["idx"], **{j: MIRROR_IDX[j - 1] for j in range(1, copies)}}
     runs: dict[frozenset, dict] = {}
 
     def run(corrupted: frozenset) -> dict:
@@ -94,7 +100,7 @@ def enumerate_redundant(llm, q: dict, seed: int, others: list[str], entail, max_
     if not run(frozenset())["correct"]:
         return None, "clean_with_mirrors_wrong"
     rows = {}
-    for k in (1, 2, 3):
+    for k in range(1, copies + 1):
         units = copy_names(q["id"], k)
         outcomes = {}
         for r in range(k + 1):
@@ -102,7 +108,7 @@ def enumerate_redundant(llm, q: dict, seed: int, others: list[str], entail, max_
                 o = run(frozenset(range(k)) - frozenset(S))
                 outcomes[key_of(units[j] for j in S)] = {"answer": o["answer"], "correct": o["correct"], "findings": [], "read": o["read"]}
         rows[str(k)] = {"bundle_id": f"{q['id']}:R{k}", "qid": q["id"], "tier": f"k{k}", "fault_units": units, "gold": q["answer"], "outcomes": outcomes, **analyze(outcomes, units)}
-    return {"qid": q["id"], "swap": swap, "copy_idx": copy_idx, "rows": rows, "n_runs": len(runs)}, None
+    return {"qid": q["id"], "swap": swap, "hop": hop, "copies": copies, "copy_idx": copy_idx, "clean_t": clean_t, "corrupt_t": corrupt_t, "rows": rows, "n_runs": len(runs)}, None
 
 
 def _copies(units: list[str]) -> list[int]:
@@ -118,11 +124,11 @@ def baselines(row: dict, copy_idx: dict) -> dict[str, list]:
 
 
 def summarize(records: list[dict], min_q: int = 30, min_failed: int = 20, min_nontrivial: float = 0.30, max_floor: float = 0.60) -> dict:
-    per_k = {k: {"n": 0, "failed": 0, "absorbed": 0, "base_fail": 0, "regimes": {}} for k in ("1", "2", "3")}
+    per_k: dict = {}
     k2 = []
     for r in records:
         for k, row in r["rows"].items():
-            c = per_k[k]
+            c = per_k.setdefault(k, {"n": 0, "failed": 0, "absorbed": 0, "base_fail": 0, "regimes": {}})
             c["n"] += 1
             c[row["status"]] += 1
             if row["status"] == "failed":

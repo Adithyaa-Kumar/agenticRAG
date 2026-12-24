@@ -90,12 +90,10 @@ def render(cells: dict, gates: dict, decision: str, meta: dict) -> str:
     L = ["# STAGE E1 REPORT (offline, Stage D tables; spec docs/STAGE_E_SPEC.md)", "",
          f"source {meta['src']} | questions {meta['n_q']} | single model, single dataset, agent v1, LLM-made mirrors (disclosed) | replay residual 0.5%", ""]
     methods = FLOORS + ["loo_restore", "shapley_b10", "lv_index", "lv_reverse", "lv_read", "gcjr_all", "gcjr_slice", "ddmin_enum", "mono_index", "mono_read"]
-    for k in ("3", "2"):
-        c = cells.get(k)
-        if not c:
-            continue
+    for k in sorted(cells, key=int, reverse=True):
+        c = cells[k]
         cs = c["stats"]
-        L += [f"## k={k} copies corruptible ({'PRIMARY' if k == '3' else 'secondary'}): failed bundles n={c['n']}, unknown states X={c['X']}, regimes {c['regimes']}", "",
+        L += [f"## k={k} copies corruptible ({'PRIMARY' if k == meta['primary'] else 'other'}): failed bundles n={c['n']}, unknown states X={c['X']}, regimes {c['regimes']}", "",
               "| method | exact family [95% CI] | mean probes |", "|---|---|---|"]
         L += [f"| {m} | {fmt_ci(cs[m]['exact'])} | {cs[m]['probes']:.2f} |" for m in methods]
         L += [f"| border lower bound (monotone) | - | {c['border_mean']:.2f} |", "",
@@ -110,13 +108,14 @@ def render(cells: dict, gates: dict, decision: str, meta: dict) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default=str(ROOT / "results" / "tables" / "stage_d_enum_qwen2.5_7b__fresh.jsonl"))
+    ap.add_argument("--primary", default="3", help="the k whose failed bundles carry gates E1a-E1c (default 3 = the pre-registered cell)")
     a = ap.parse_args()
     src = Path(a.src)
     recs = load(src)
     by_k = defaultdict(list)
     for r in recs:
         for k, row in r["rows"].items():
-            if row["status"] == "failed" and k in ("2", "3"):
+            if row["status"] == "failed" and int(k) >= 2:
                 by_k[k].append(run_bundle(row, r["copy_idx"]))
     cells = {}
     all_methods = FLOORS + ["loo_restore", "shapley_b10", "lv_index", "lv_reverse", "lv_read", "gcjr_all", "gcjr_slice", "ddmin_enum", "mono_index", "mono_read"]
@@ -131,9 +130,9 @@ def main() -> int:
             "slice": boot_ci([c["slice_covers"] for c in cs], seed=3), "unread": sum(c["unread_in_truth"] for c in cs) / n,
             "auc_index": sum(auc(c["lv_index"]["curve"]) for c in cs) / n, "auc_reverse": sum(auc(c["lv_reverse"]["curve"]) for c in cs) / n, "auc_read": sum(auc(c["lv_read"]["curve"]) for c in cs) / n,
             "d_read_index": paired_auc(cs, "lv_read", "lv_index"), "d_mono": paired_auc(cs, "mono_read", "mono_index"), "cases": cs}
-    p = cells.get("3")
+    p = cells.get(a.primary)
     if not p:
-        print("[FAIL] no failed k=3 bundles")
+        print(f"[FAIL] no failed k={a.primary} bundles")
         return 1
     s = cells.get("2")
     d3, d2 = p["d_read_index"], (s["d_read_index"] if s else (0.0, 0.0, 0.0))
@@ -148,7 +147,7 @@ def main() -> int:
                 "E1-HEADROOM-FAIL: probe-frontier claim untestable at k=3 -> run E2 (k=4) before any RQ3 claim" if not a_ else
                 "E1-METHOD-FAIL: headroom exists but read-guided ordering does not help -> no method claim; measurement contribution (RQ1, RQ2, E1b, E1c)")
     slug = src.stem.replace("stage_d_enum_", "")
-    md = render(cells, gates, decision, {"src": str(src.relative_to(ROOT)) if src.is_relative_to(ROOT) else str(src), "n_q": len(recs)})
+    md = render(cells, gates, decision, {"src": str(src.relative_to(ROOT)) if src.is_relative_to(ROOT) else str(src), "n_q": len(recs), "primary": a.primary})
     rp = ROOT / "reports" / f"STAGE_E1_{slug}.md"
     rp.parent.mkdir(exist_ok=True)
     rp.write_text(md, encoding="utf-8")
