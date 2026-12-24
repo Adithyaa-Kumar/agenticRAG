@@ -64,3 +64,6 @@ Run problem: second `c1_gate.py --n 600` replayed the 150 cached questions in 2 
 
 ## 2026-12-24 Stage D run (stage_d.py --model primary --n 250 --target 40)
 Stopped at 175 tried when 40 valid reached; 14107 s. Funnel: eligible 759, clean_wrong 113, valid 40, closed_book_correct 15, clean_with_mirrors_wrong 3, mirror_length 6, mirror_nli 1. Decision STAGE-D-PASS. Output: results/tables/stage_d_enum_qwen2.5_7b__fresh.jsonl, reports/STAGE_D_qwen2.5_7b__fresh.md.
+
+## 2026-12-24 E-tau on Stage D table
+k=3 failed n=37: tau {1: 35, 2: 1, 3: 1}; classes any_clean 0.38 [0.22,0.54], some_singletons 0.57 [0.41,0.73], joint 0.05 [0.00,0.14]; symmetric count-threshold 0.41 [0.24,0.57]; copies read in the all-corrupt run {1: 2, 2: 4, 3: 31}. k=2 failed n=16: tau {1: 14, 2: 2}; joint 0.12 [0.00,0.31].

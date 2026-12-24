@@ -84,3 +84,6 @@ While writing E1 code the E1d wording was found unusable at k=2 (2 unknown state
 
 ## D38 (2026-12-24) Stage E1 METHOD-FAIL; publication plan and evidence dossier
 E1 result (k=3, n=37): LOO 0.92, levelwise 1.00 at 3.43 probes vs monotone bound 3.22, read-slice covers truth 0.97, unread copy in truth 0.00. Errors owned: E1a measured headroom against exhaustive not against levelwise; Stage D's floor list lacked a probe-based baseline. Two ideas checked and dropped as standalone: local-serving nondeterminism (scooped), majority-vs-copies (partly covered). Plan: docs/PUBLICATION_PLAN.md (claim reframed as aggregation rule; hypotheses H1-H4; P0-P3 steps), docs/EVIDENCE_DOSSIER.md (findings ledger, literature map, ledger). P0 = scripts/stage_e_tau.py (descriptive, no gate). Direction awaits user confirmation.
+
+## D39 (2026-12-24) E-tau result and Stage F pre-registered
+E-tau (hop 3, failed k=3 n=37): tau = 1 in 35, joint share 0.05 (k=2: 0.12), LOO exact 14/14 any_clean, 20/21 some_singletons, 0/2 joint; copy repairs alone 0.72 if read, 0/8 if unread; c0 0.76 / c1 0.68 / c2 0.57. H1 (threshold grows with k) looks unlikely; hop 1-2 (H3) is the open question. Code generalised to hop h and up to 5 copies (162 tests). Stage F spec: pilots at hops 2 and 1 with cost and yield rules, k=4 at hop 3, hypotheses H1-H4 with thresholds, stop rule. Spec precedes any run.

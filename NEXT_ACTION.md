@@ -1,2 +1,2 @@
 # NEXT_ACTION (exactly one)
-Commit this kit, run python scripts\stage_e_tau.py (seconds, no model) and paste the report. Its numbers decide how much weight the aggregation-rule contribution gets before any further model time is spent.
+Apply the kit, commit the spec first, then run the hop-2 pilot: python scripts\stage_d.py --model primary --hop 2 --copies 3 --n 40 --target 10  (about 1 h). Paste the report, then run the same with --hop 1.

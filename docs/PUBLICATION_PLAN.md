@@ -29,7 +29,7 @@ Hypotheses (fixed now): H1 tau > 1 share grows with k. H2 repair-alone probabili
 | P2d | hop 3 extended to 80-100 valid questions | about 5-10 h | tighter CIs |
 | P2e | k=5 on a 40-question subset | about 4-6 h (uncertain) | upper end of the dose-response |
 | P3 | second model (pull a 7-8B Q4 model that fits 6 GB), Stage D at hop 3, k=3 | about 4-5 h plus download | credibility: not one model |
-Total with everything about 25-35 h; every step resumes from the cache and is ordered by value (P0, P1, P2a, P2b, P2c, P3, P2d, P2e). Code needed before P1: generalise enumerate_redundant from hop 3 to hop h and from 2 to up to 4 mirrors (new validated mirrors); spec first, code after.
+Total with everything about 25-35 h; every step resumes from the cache. P0 is done (E-tau: tau = 1 in 35/37 failed k=3 bundles, joint share 0.12 -> 0.05 from k=2 to k=3, so H1 is unlikely and hops 1-2 carry the open question). Order now: P1 pilots at hops 2 and 1 (docs/STAGE_F_SPEC.md), then P2a, P2b/P2c full runs if the yield rule allows, P3, P2d, P2e. Code needed before P1: generalise enumerate_redundant from hop 3 to hop h and from 2 to up to 4 mirrors (new validated mirrors); spec first, code after.
 
 ## 4. Baselines to report
 Done in certified mode: earliest-hop coverage, judge AAO / SbS / Bin, frozen-hop, regeneration, LOO, levelwise, GCJR-style (slice and all), ddmin, Shapley b10, structural floors. Missing: AgenticRAG-FP's no-op control; probe-order variants; ContextCite-style linear surrogate (optional, one-shot method); a second model.
