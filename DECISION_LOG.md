@@ -69,3 +69,15 @@ src/rsets/diagnosers.py (coverage, judge AAO/SbS/Bin, frozen-hop and regen probe
 
 ## D33 (2026-12-24) Stage C result and Stage D code
 Stage C: C1 PASS, C2 PASS, C3 MISS (reported, not tuned). The spec's expectation 'no downstream dependence in v1' was wrong: frozen-hop repair misses early-hop faults (0.12 / 0.22 vs regeneration 1.00) because the later retrieval path depends on the corrupted evidence. Stage D code (src/rsets/redundancy.py, scripts/stage_d.py): 8 distinct runs per question over corrupted subsets of {c0 original, c1, c2 mirrors}; configs k=1,2,3 share those runs; gates D1-D4 exactly as docs/STAGE_CD_SPEC.md.
+
+## D34 (2026-12-24) Problem statement frozen; paper writing suspended
+User request: one stable problem statement, failure history, baseline status, combined with literature. docs/RESEARCH_STATE.md is the single source of truth. Statement frozen (redundant corruption -> single item or set; probes needed). RQ1-RQ3 bound to Stages D/E. Paper writing suspended until a novelty claim passes a gate. Baseline gap recorded: published set-valued baseline (MRFR/GCJR) not yet reimplemented.
+
+## D35 (2026-12-24) Novelty audit; statement v2 proposed
+User asked whether the frozen statement is publishable and similarity < 12%. Two search rounds: RAG poisoning traceback (RAGForensics, TracLLM, RAGOrigin) already traces sets of poisoned texts in one-shot RAG. Only the agentic + persistent redundant + replay-verified set + budget intersection is open (PARTIALLY SUPPORTED). Similarity not measurable without a draft. Statement v2 proposed in docs/NOVELTY_AUDIT.md, effective on user confirmation.
+
+## D36 (2026-12-24) Stage D PASS; Stage E pre-registered
+Stage D gates all PASS (D3 0.849, best floor 0.38). Statement v2 adopted by default (no objection). Stage E spec written before code (docs/STAGE_E_SPEC.md): offline E1 with cluster-bootstrap CIs, headroom gate E1a because k=3 gives only 6 unknown states, E2 (k=4) only if triggered. GCJR full text read: its graph screening prunes nothing among parallel copies; its read-set analogue is the failing-trace slice, tested in E1c.
+
+## D37 (2026-12-24) Stage E spec amendment before any analysis; E1 code
+While writing E1 code the E1d wording was found unusable at k=2 (2 unknown states, b=2/3 cannot differ). Replaced, before the spec was committed and before any Stage D table was analysed, by the AUC-of-budget-curve statistic (paired, per k, cluster = question). Primary comparison fixed: levelwise-read-first vs levelwise-index. scripts/stage_e_offline.py + src/rsets/stage_e.py + tests/test_stage_e.py (157 tests). Synthetic-data dry run only; no real number seen.
