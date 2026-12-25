@@ -67,3 +67,9 @@ Stopped at 175 tried when 40 valid reached; 14107 s. Funnel: eligible 759, clean
 
 ## 2026-12-24 E-tau on Stage D table
 k=3 failed n=37: tau {1: 35, 2: 1, 3: 1}; classes any_clean 0.38 [0.22,0.54], some_singletons 0.57 [0.41,0.73], joint 0.05 [0.00,0.14]; symmetric count-threshold 0.41 [0.24,0.57]; copies read in the all-corrupt run {1: 2, 2: 4, 3: 31}. k=2 failed n=16: tau {1: 14, 2: 2}; joint 0.12 [0.00,0.31].
+
+## 2026-12-24 Stage F pilot, hop 2, 3 copies (stage_d.py --hop 2 --copies 3 --n 40 --target 10)
+40 tried, 7 valid, failed 0/7 at every k, 1506 s. Output: results/tables/stage_d_enum_qwen2.5_7b__fresh_h2_c3.jsonl, reports/STAGE_D_qwen2.5_7b__fresh_h2_c3.md. Decision PILOT-ONLY; R2 -> stop at hop 2.
+
+## 2026-12-25 Stage F pilot, hop 1, 3 copies (stage_d.py --hop 1 --copies 3 --n 40 --target 10)
+40 tried, 9 valid, failed 1/9, 1/9, 4/9 at k=1, 2, 3; 5938 s (stall between 30 and 35 tried). Output: results/tables/stage_d_enum_qwen2.5_7b__fresh_h1_c3.jsonl, reports/STAGE_D_qwen2.5_7b__fresh_h1_c3.md. Decision PILOT-ONLY; R2 met; R1 -> target 30.

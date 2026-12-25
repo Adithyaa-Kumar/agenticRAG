@@ -1,2 +1,2 @@
 # NEXT_ACTION (exactly one)
-Apply the kit, commit the spec first, then run the hop-2 pilot: python scripts\stage_d.py --model primary --hop 2 --copies 3 --n 40 --target 10  (about 1 h). Paste the report, then run the same with --hop 1.
+Run the full hop-1 study (resumable, keep the PC awake and Ollama running): python scripts\stage_d.py --model primary --hop 1 --copies 3 --n 250 --target 30 . Paste the report.
