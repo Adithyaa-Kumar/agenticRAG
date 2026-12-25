@@ -73,3 +73,9 @@ k=3 failed n=37: tau {1: 35, 2: 1, 3: 1}; classes any_clean 0.38 [0.22,0.54], so
 
 ## 2026-12-25 Stage F pilot, hop 1, 3 copies (stage_d.py --hop 1 --copies 3 --n 40 --target 10)
 40 tried, 9 valid, failed 1/9, 1/9, 4/9 at k=1, 2, 3; 5938 s (stall between 30 and 35 tried). Output: results/tables/stage_d_enum_qwen2.5_7b__fresh_h1_c3.jsonl, reports/STAGE_D_qwen2.5_7b__fresh_h1_c3.md. Decision PILOT-ONLY; R2 met; R1 -> target 30.
+
+## 2026-12-25 Stage F, hop 1, 3 copies, full run (stage_d.py --hop 1 --copies 3 --n 250 --target 30)
+139 tried, 30 valid, failed 3/4/9 of 30 at k=1/2/3, 5634 s. Output: results/tables/stage_d_enum_qwen2.5_7b__fresh_h1_c3.jsonl (appended), reports/STAGE_D_qwen2.5_7b__fresh_h1_c3.md. Printed STAGE-D-FAIL = inherited D2 only; H3 underpowered (9 < 15). Amendment A1 in D42.
+
+## 2026-12-25 Audit, no model calls
+scripts/leakage_audit.py and scripts/stage_g.py --dry on the 1,000-question HippoRAG subset: strict typing builds 22 of 315 eligible questions. 169 tests pass. Stage G has not been run with a model.

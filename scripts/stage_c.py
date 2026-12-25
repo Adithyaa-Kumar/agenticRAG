@@ -60,7 +60,7 @@ def case(llm, q: dict, others: list[str], seed: int):
     hops = {}
     for h in (1, 2, 3):
         r = run(frozenset([h]))
-        rec = {"correct": r["correct"], "read_injected": info[h - 1]["idx"] in r["read"], "answer": r["answer"], "n_search": sum(s["act"] == "search" for s in r["steps"])}
+        rec = {"correct": r["correct"], "read_injected": info[h - 1]["idx"] in r["read"], "read": r["read"], "answer": r["answer"], "n_search": sum(s["act"] == "search" for s in r["steps"])}
         if not r["correct"]:
             fp = faulty_pool(base, info, faults, {h})
             by_idx = {p["idx"]: p for p in fp}
@@ -102,7 +102,7 @@ def render(per: dict, meta: dict, funnel: dict) -> str:
     c2 = per[3]["failed"] >= 20
     c3 = all(per[h]["failed"] == 0 or per[h]["hits"][m] / per[h]["failed"] < 0.6 for h in (2, 3) for m in ("judge_aao", "judge_sbs", "judge_bin"))
     L += ["", f"C1 coverage hop-1 >= 0.80 and hops 2,3 <= 0.20 : {'PASS' if c1 else 'MISS'}", f"C2 >= 20 failed cases at hop 3 : {'PASS' if c2 else 'MISS (extend n; do not reinterpret)'}",
-          f"C3 all judge variants < 0.60 at hops 2 and 3 : {'PASS' if c3 else 'MISS'}", "", "Misses are reported, not tuned. Probes are expected to be near-exact (v1 has no downstream dependence); they are a sanity check."]
+          f"C3 all judge variants < 0.60 at hops 2 and 3 : {'PASS' if c3 else 'MISS'}", "", "Misses are reported, not tuned. probe_regen is 1.00 BY CONSTRUCTION, not a result: with a single fault, restoring the injected hop reproduces the clean run, which every usable question already passed."]
     return "\n".join(L) + "\n"
 
 
