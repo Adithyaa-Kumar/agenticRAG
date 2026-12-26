@@ -21,4 +21,4 @@ C1 coverage hop-1 >= 0.80 and hops 2,3 <= 0.20 : PASS
 C2 >= 20 failed cases at hop 3 : PASS
 C3 all judge variants < 0.60 at hops 2 and 3 : MISS
 
-Misses are reported, not tuned. Probes are expected to be near-exact (v1 has no downstream dependence); they are a sanity check.
+Misses are reported, not tuned. probe_regen is 1.00 BY CONSTRUCTION, not a result: with a single fault, restoring the injected hop reproduces the clean run, which every usable question already passed.

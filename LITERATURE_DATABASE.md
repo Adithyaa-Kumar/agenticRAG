@@ -61,3 +61,27 @@ Still unverified: MP-Bench and RISE full text; HP-causality papers; DOI of Zelle
 | MRFR 2608.29228 | definitions, GCJR procedure, metrics (FEM, AJ, MV), limits | EXTRACT |
 | 2610.26401 One Fact, Many Places | set-level masking of duplicated facts, long visual documents | EXTRACT |
 | Insights from Negative Results in NLP workshop series; REALM workshop | venues for negative / agentic results; 2027 calls not seen | SNIPPET |
+
+## Added 2026-12-26
+| Paper | Why it matters | Status |
+|---|---|---|
+| REALHOP: Rethinking Multi-Hop Reasoning Evaluation via Behavioral Auditing (2609.36984) | Paragraph-removal necessity (BNR) with a matched control; panel-mean 16.6-27.4% on MuSiQue / HotpotQA / 2Wiki. Pre-empts Stage H's removal test as a method | SNIPPET, must read in full |
+| Dissecting Agentic RAG: A Component Ablation for Multi-Hop QA with a Local 7B Model (2606.21553), Shaikh 2026 | Reproduction target. HotpotQA, Qwen2.5-7B, Ollama; baseline EM 43.1, full 53.2, hybrid-only 55.0 | Code and traces inspected, paper via page summary; read the PDF in full |
+
+## Phase 2 (2026-12-26): how much of an agentic RAG gain is evidence, how much is the answer prompt
+"Read" says what was actually checked: CODE = repository and released outputs inspected here; PAGE = full page through a summariser; ABSTRACT = abstract only. No paper below was read line by line by a person yet.
+| # | Paper | Method and data | Metric | Relevant result | Answer prompt same across systems? | Outputs released | Limitation | Read |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Dissecting Agentic RAG, Shaikh, arXiv 2606.21553 (2026) | Plan-and-execute agent, 8 ablations; HotpotQA 5,000; Qwen2.5-7B, Ollama | EM, F1 | plain 43.1, agent 53.2, hybrid 55.0 | **No** (plain text vs JSON "1-10 words") | Yes, all answers and prompts (MIT) | One model, one dataset; paper says dev set, code samples train | CODE, PAGE |
+| 2 | Adaptive-RAG, Jeong et al., NAACL 2024, arXiv 2403.14403, doi 10.18653/v1/2024.naacl-long.389 | Routes between no, single and multi-step retrieval; 6 datasets, 3 models | EM, F1, Acc | multi-step beats single-step by 3-10 EM on multi-hop data | Yes, same final reader prompt file | Yes (Apache-2.0) | Older models | CODE, ABSTRACT |
+| 3 | Reproducibility Study of MetaRAG, Iturra-Bocaz and Galuscakova, SIGIR 2026, arXiv 2604.19899 | Re-implements MetaRAG and 8 baselines; HotpotQA, 2Wiki, 500 each | EM, F1 | MetaRAG minus standard RAG on HotpotQA: 13.2 originally, 3.4 reproduced | **No** (standard RAG: max 3 words; others: max 5 or JSON) | Yes | Two released answer files are duplicates of other methods; released HotpotQA standard-RAG answers score 26.2, paper reports 30.8 | CODE, PAGE |
+| 4 | When More Documents Hurt RAG, arXiv 2606.11350 (2026) | Scoped vs monolithic retrieval | LLM judge | Shared prompt cut its MultiHop correctness gap from 0.094 to 0.010 | Tested both | Judged logs | No 2x2 of prompt and evidence; no claim about other papers | PAGE |
+| 5 | A-RAG, arXiv 2602.03442 (2026) | Agent with 3 retrieval tools; GPT-4o-mini, GPT-5-mini | LLM accuracy, contains | HotpotQA, GPT-4o-mini: A-RAG (Naive) is +2.1 by LLM judge but -2.2 by contains | **No** | None found | Authors do not discuss the disagreement | PAGE |
+| 6 | Is Agentic RAG worth it?, Ferrazzi et al., arXiv 2601.07711 (2026) | Enhanced vs agentic RAG, 4 datasets | F1, NDCG, judge | Mixed; agentic costs about 3.3x input tokens | No | No | Not multi-hop QA | PAGE |
+| 7 | Evaluating Open-Domain QA in the Era of LLMs, Kamalloo et al., arXiv 2305.06984 (2023) | 12 models re-judged by humans | EM vs human | InstructGPT 12.6% by EM, 71.4% by humans | n/a | Yes | One-shot QA, no agents | PAGE |
+| 8 | Evaluating Open-QA Evaluation (EVOUNA), Wang et al., NeurIPS 2023 D&B, arXiv 2305.12421 | Human labels for 5 systems on NQ and TriviaQA | EM vs human | Exact match underestimates systems | n/a | Yes, used here to validate "contains" | Not multi-hop | CODE, search excerpt |
+Not peer reviewed, used as a control: V. Saravanan, MSc dissertation repository, University of Liverpool (github VishalSaravanan02/Agentic-RAG): byte-identical answer prompt, +5.4 EM for the agent, and it already traces a decomposition loss to never searching the original question. That idea is therefore NOT new.
+
+**Closest prior work is #4.** It shows the prompt confound inside its own system. Open: measuring it across published papers, a check that needs only released outputs, and the full evidence x prompt swap. Verdict: PARTIALLY SUPPORTED.
+| Verbosity != Veracity (2411.07858), Zhang, Das, Zhang | Long answers signal uncertainty; cascade (CaSel) escalates from a weak to a strong model when the answer is verbose. Closest prior work to plain-first escalation. Not RAG routing | PAGE |
+| TASR (2606.13814), AB-RAG (2606.29090), Decide Then Retrieve (2601.03908) | Training-free adaptive stopping or retrieval. Rule out agreement-based stopping as a new idea | Search excerpts |

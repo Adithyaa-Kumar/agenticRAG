@@ -1,0 +1,88 @@
+# STATE (read first in every session)
+Updated 2026-12-26
+
+**Goal.** One credible AI/ML paper: a reproduced baseline, honest benchmark numbers, and **at least one method that finds or improves something in the relevant existing papers** (user requirement, 2026-12-26). A negative result is acceptable; a false positive is not.
+
+**Phase.** 3 of 6 (Reproduce) approved 2026-12-26. Script ready and tested; **waiting for the overnight run on the laptop.**
+
+## Target (approved)
+**Question.** When an agentic RAG paper reports a gain over plain RAG, how much comes from better evidence and how much from asking for the answer differently?
+**Baseline.** arXiv 2606.21553, 5,000 HotpotQA questions, Qwen2.5-7B: plain RAG EM 43.1 / F1 54.0; best agent (hybrid) EM 55.0 / F1 63.5.
+**Ground truth.** HotpotQA gold answers and gold supporting titles (human-made). No injected faults, no LLM labels.
+**Analysis point.** The evidence-prompt swap: every evidence set with every answer prompt (2 x 2), same questions, same model. Two of the four cells do not exist in the paper.
+**Main number.** Evidence effect = EM(agent evidence, agent prompt) - EM(plain evidence, agent prompt), against the published-style gap EM(agent, agent prompt) - EM(plain, plain prompt).
+
+### Why this one (released answers, no model run)
+Explored on a random 2,500; hypotheses fixed; then checked once on the other 2,500:
+| Check on the held-out half | Plain RAG | Best agent (hybrid) | Difference, plain - agent [95%] |
+|---|---|---|---|
+| Exact match | 42.7 | 55.0 | -12.3 [-14.3, -10.4] |
+| Answer contains the gold answer | 66.2 | 61.2 | +5.0 [3.3, 6.8] |
+| All gold evidence retrieved | 74.7 | 68.5 | +6.2 [4.6, 7.9] |
+- In 66% of the agent's exact-match wins, plain RAG's answer already contained the gold answer.
+- Harsh version (bridge questions, plain answers over 12 words counted wrong): the agent still leads by 4.9 [2.8, 6.9], against 8.6 on exact match. So the gain may shrink, not vanish.
+- 40 agent wins of this type read by the LLM assistant: about 33 plain answers correct but wordy, about 7 hedged or wrong.
+- The two systems use different answer prompts (baseline/naive_rag.py against prompts/reason.yaml in the released code). The agent searches only its sub-questions, never the original question (agent/react_agent.py, _node_retrieve).
+
+### Decision rule (fixed before any run)
+Three disjoint samples of 500 questions, all four cells generated on the user's machine.
+- SUPPORTED: evidence effect is below half of the published-style gap, 95% interval of (evidence effect - half the gap) entirely below 0.
+- KILLED: evidence effect is at least 80% of the gap.
+- Otherwise: report the split, no strong claim.
+Reproduction gate first: the two original cells must land within 3 EM points of the paper on the same questions.
+
+### Phase 2 results (reports/FORMAT_GAP_AUDIT.md, scripts/format_gap_audit.py, no model calls)
+Format gap = exact-match gain minus contains-the-answer gain, paired by question.
+- Same answer prompt (14 comparisons, 3 projects): -6.2 to -0.2. None flagged.
+- 2606.21553, different prompts: +17.0 to +17.9.
+- Blind test on the SIGIR 2026 release (14 distinct comparisons, all with different prompts): 8 flagged, 6 missed. So it is a warning sign, not a detector to rely on; small prompt differences go unseen.
+- With the same prompt, multi-step retrieval still gains 3 to 10 EM. **Agentic gains are real in those studies.** The claim is about unfair comparisons, not about agents being useless.
+- "Contains" against published human judgments (about 24,800 answers): precision 0.96-1.00, recall 0.66-0.90; ranks 4 of 20 system pairs against the humans, exact match 17 of 20. Caveat: my own reading of 40 HotpotQA cases put precision nearer 0.83.
+
+### Novelty: PARTIALLY SUPPORTED
+arXiv 2606.11350 already shows an answer-prompt confound inside its own system. Not found: measuring it across published papers, the released-outputs check, or a full evidence x prompt swap. "Search the original question too" is already published by the Liverpool project.
+
+### Phase 3 run (approved): scripts/reproduce_ablation_paper.py
+Four cells, evidence {plain, agent} x prompt {plain, agent}; "agent" is the paper's best system (hybrid). Three disjoint samples of 500 questions, all from the held-out half. 6,500 calls.
+Three verdicts are printed, each with its rule fixed before the run:
+1. Reproduction: the paper's own two cells within 3 EM points on the same questions, agent minus plain interval above 0. If missed, verdicts 2 and 3 are not evaluated.
+2. Prompt or evidence: decision rule above.
+3. Plain-first method: kill rule below.
+Changes from the earlier plan, made before any run: the "full" agent is left out to make room for the two swapped cells; plain RAG's passages have no saved relevance scores, so the swapped agent prompt shows titles only, and a 500-question control removes the scores from the agent's own prompt to measure what that does.
+Token log-probabilities are saved so that Phase 5 can compare the method with a standard confidence signal without a second run.
+
+## Method candidate: plain-first escalation (reports/PLAIN_FIRST.md)
+Ask plain RAG first without forcing a format. Keep a short answer (<= 5 words); run the agent only when the answer is long. A long answer usually means hedging.
+- Held-out half: EM 58.0 against 55.0 for always running the agent, +2.9 [1.6, 4.2]; contains +3.1 [1.9, 4.3]; agent needed for 38% of questions; paper-hardware time 2.7 s against 5.7 s.
+- Same share of agent calls at random: EM about 47. Majority vote of three agent versions: 55.9.
+- **Threat 1:** on "contains", plain RAG alone (66.2) beats both. The gain may only repair the unfair prompt.
+- **Threat 2:** a related rule (trust a short plain answer over the agent) LOST 3 to 10 EM in Adaptive-RAG and the Liverpool project, where plain answers were forced to be short and plain evidence was weaker. One dataset, one model so far.
+- **Prior work:** CaSel (2411.07858) already escalates from a weak to a strong model when an answer is verbose. Not found: using it to decide between plain RAG and an agent with the same model. PARTIALLY SUPPORTED, narrow.
+- **Kill rule, fixed now:** on the user's own runs, plain-first must beat BOTH "agent always" and "plain evidence + agent prompt" on EM with 95% intervals above 0. If not, drop it.
+
+Ideas tested and dropped the same day: stop when answers with and without documents agree (little gain; TASR, AB-RAG and DTR already do training-free stopping); fixing Adaptive-RAG's exact-match training labels (2 to 9% of labels change, router no better); voting between agent versions (+0.5 to +0.9).
+
+## Rules
+Do not delete or edit old work until it is not needed. No v2/fix/final files: edit the one source file and use git. Never tune on the test set, hard-code results or change the metric. Stop and report after each phase.
+
+## Results that stand (details and limits in AUDIT.md section 4)
+- Fresh-mode Ollama is repeatable (0.995); warm mode is not (0.825).
+- Single-paragraph faults on MuSiQue leave the clean answer elsewhere in 94 / 91 / 6% of questions by hop.
+- Simple search beats our cluster method; no room for a new search method at hop 3.
+- arXiv 2606.21553: published scores re-computed for 10/10 systems from released answers. Not yet reproduced with our own model.
+
+## Do not use
+Hop-position "robustness" results, the size of the hop-3 dose-response, diagnoser accuracy at hops 1-2, Phase 0-2 tables (AUDIT.md section 5).
+
+## Decisions
+- 2026-12-26: six-phase plan adopted. Stages F2, A1 and H are on hold.
+- 2026-12-26: AUDIT.md supersedes docs/CODE_AUDIT.md (its statement that scoring is correct is wrong for MuSiQue).
+- NEXT_ACTION.md, MASTER_CONTEXT.md and README.md are kept as history; this file is the current state.
+
+## Open questions
+- Answer-quality ground truth for the final claim: "contains" is a stand-in; a small human-labelled HotpotQA set would be stronger.
+- "3 seeds" is proposed as three disjoint question samples, because decoding is greedy.
+
+## Next step
+User runs scripts/reproduce_ablation_paper.py overnight and pastes the report. Then report Phase 3 and stop.
+Method requirement for Phase 4: if plain-first is dropped, propose three ideas from the errors in the new run, not from guesses. If it survives, test it on at least one more paper's data before calling it a method.

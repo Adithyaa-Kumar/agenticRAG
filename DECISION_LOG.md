@@ -100,3 +100,17 @@ Amendment A1 (logged before any extra run): after F2, extend hop 1 to target 55 
 
 ## D43 (2026-12-25) Full audit: fault design flawed; F2 and amendment A1 on hold; Stage G pre-registered
 docs/CODE_AUDIT.md: one-paragraph faults leave the clean hop answer elsewhere in the pool (0.96 / 0.89 / 0.07 by hop), shape-only swaps mix types (adoption 19/22 same kind vs 2/15 different kind), questions share facts (40 questions, 28 final facts). F2 and A1 use the same faults, so they are held, not cancelled; results already obtained stay reported. Stage G (docs/STAGE_G_SPEC.md) replaces the fault design with paired dead-end vs branch-complete injection. Stage C probe_regen = 1.00 is by construction and is withdrawn as a result.
+
+## D44 (2026-12-26) Stage G pilot: PILOT-STOP; leakage audit confirmed on full data; Stage H pre-registered
+Stage G (train split, 15 valid of 84 tried, 10088 s): failed dead 2/2/11, branch 4/3/14 of 15 at hops 1/2/3; G1 +0.10 [-0.03, 0.27], G2 +0.03 [0.00, 0.10]. Below the GO rule (G1 >= +0.20), so stopped: branch-complete injection is not claimed as a method and gets no full run. The injected answer was adopted in 1/30 hop-1/2 branch runs.
+Leakage audit, all 759 eligible dev questions: clean answer named elsewhere 0.94 / 0.91 / 0.06 by hop. Stage C fresh mode: of 65 absorbed hop-1/2 faults, 17 unexposed, 42 with the clean answer in another read paragraph, 6 neither.
+Stage H (docs/STAGE_H_SPEC.md) is the missing control for the audit: removal-based hop necessity. No method claim attached.
+
+## D45 (2026-12-26) Stop new stages; reproduce one published paper first
+No paper had been reproduced: Stage C re-implemented method families on our own setup. Stage H is on hold, and no new stage starts before this is finished. Target: arXiv 2606.21553 (MIT code, Qwen2.5-7B on Ollama, released per-question traces).
+Level 1 DONE (no model): released traces pass their hashes; an independent scorer gives the published EM and F1 for all 10 systems (5,000 questions each), and the five paired EM differences and discordant counts match.
+Level 2 PENDING on the user's machine: replay the saved prompts for 500 questions (sample seed 0) on baseline, full, hybrid. Rule fixed before the run: REPRODUCED iff every EM is within 3 points of the paper on the same questions and both gains over the baseline have a 95% interval above 0. Retrieval is not rerun, so this reproduces answer generation only.
+Observations to check later, not claims: the released code samples HotpotQA TRAIN; the supporting-fact metrics in the released tables are all 0.0; the baseline and the agent use different answer prompts.
+
+## D46 (2026-12-26) Phase 3 approved: one run for reproduction, evidence x prompt swap, and the plain-first kill test
+Details and fixed rules in STATE.md. All 5,000 released prompt pairs rebuild byte for byte from their parts. Requirement from the user: the project must end with at least one method that finds or improves something in existing papers.

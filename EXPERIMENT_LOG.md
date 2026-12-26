@@ -79,3 +79,9 @@ k=3 failed n=37: tau {1: 35, 2: 1, 3: 1}; classes any_clean 0.38 [0.22,0.54], so
 
 ## 2026-12-25 Audit, no model calls
 scripts/leakage_audit.py and scripts/stage_g.py --dry on the 1,000-question HippoRAG subset: strict typing builds 22 of 315 eligible questions. 169 tests pass. Stage G has not been run with a model.
+
+## 2026-12-26 Stage G pilot + full leakage audit
+reports/STAGE_G_qwen2.5_7b__fresh.md (PILOT-STOP), reports/LEAKAGE_AUDIT.md (759 questions). Stage H not yet run.
+
+## 2026-12-26 Reproduction of arXiv 2606.21553, level 1
+scripts/reproduce_ablation_paper.py --check : 10/10 systems match the published EM and F1. Level 2 not yet run.
