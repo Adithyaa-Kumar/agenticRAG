@@ -94,3 +94,6 @@ python scripts/pair_repair.py --check. Held-out half, 2,500 questions, ten syste
 
 ## Phase 5 (2026-12-27): answers from repaired evidence
 python scripts/pair_repair.py, 5,183 calls, about 4.6 s each. EM: plain RAG 57.5 -> 62.1, best agent 56.8 -> 62.3. Verdict SURVIVES. Report: reports/PAIR_REPAIR.md. Raw answers: results/tables/pair_repair_qwen2.5_7b.jsonl.
+
+## Wider test, evidence only (2026-12-27)
+BM25 top 10 as the start. 2WikiMultiHopQA: 40.9 -> 64.3 (KNIT-like 44.7, best possible inside the top 30 48.1). MuSiQue: 16.5 -> 22.2 (19.5, 28.3). Answers and hybrid search: not run yet. Stand-in outputs were deleted.

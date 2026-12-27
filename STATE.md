@@ -3,7 +3,7 @@ Updated 2026-12-27
 
 **Goal.** One credible AI/ML paper: a reproduced baseline, honest benchmark numbers, and **at least one method that finds or improves something in the relevant existing papers** (user requirement, 2026-12-26). A negative result is acceptable; a false positive is not.
 
-**Phase.** 5 of 6 (Test) DONE: PairRepair SURVIVES its fixed test. **Waiting for the user to choose: generalization round first (recommended) or Phase 6 (Report) now.**
+**Phase.** 5 of 6 passed on HotpotQA. **Wider test before the report: script ready, waiting for the run on the laptop (scripts/pair_repair_wide.py).**
 
 ## Target (approved)
 **Question.** When an agentic RAG paper reports a gain over plain RAG, how much comes from better evidence and how much from asking for the answer differently?
@@ -111,6 +111,19 @@ All ten released systems improve, by +14.4 to +36.9 (nine distinct: "full" and "
 - **Do not claim** "first to score linked passages jointly" or "first plug-in repair".
 - Stronger combined story: with a shared prompt the agent's evidence gave no measurable gain over plain RAG (Phase 3), while a repair without LLM calls gave +4.6 (Phase 5).
 
+### Wider test (2026-12-27; rules in reports/WIDE_TEST_RULES.md, fixed before any answer)
+The user asked what comes next after being offered (1) a wider test or (2) the report; the recommended option 1 was prepared. The user starts the run.
+- Data: 2WikiMultiHopQA and MuSiQue, 1,000 questions each. Start: hybrid search. PairRepair frozen. Second model: llama3.1:8b, before and after only.
+- Bar per dataset: at least +2.0 EM, interval above 0. Baseline: a KNIT-like selection inside the search's top 30 (my simplification, tuned on HotpotQA).
+- Evidence only, BM25 start (real, no model):
+| Dataset | Before | KNIT-like, top 30 only | Best possible inside the top 30 | PairRepair |
+|---|---|---|---|---|
+| 2WikiMultiHopQA | 40.9 | 44.7 | 48.1 | 64.3 |
+| MuSiQue | 16.5 | 19.5 | 28.3 | 22.2 |
+- Possible point of difference: KNIT states that it returns only passages already in the pipeline's pool. PairRepair can fetch passages from outside it (55% of 2Wiki questions, 66% of MuSiQue questions, BM25 start).
+- Expectation written down: 2Wiki passes, MuSiQue probably fails. News text not tested (data not reachable).
+- Hybrid-search evidence and all answers: NOT known yet.
+
 ## DROPPED method candidate: plain-first escalation (reports/PLAIN_FIRST.md)
 Ask plain RAG first without forcing a format. Keep a short answer (<= 5 words); run the agent only when the answer is long. A long answer usually means hedging.
 - Held-out half: EM 58.0 against 55.0 for always running the agent, +2.9 [1.6, 4.2]; contains +3.1 [1.9, 4.3]; agent needed for 38% of questions; paper-hardware time 2.7 s against 5.7 s.
@@ -144,5 +157,6 @@ Hop-position "robustness" results, the size of the hop-3 dose-response, diagnose
 - "3 seeds" is proposed as three disjoint question samples, because decoding is greedy.
 
 ## Next step
-User chooses. Recommended: a generalization round before the report, with rules fixed first: 2WikiMultiHopQA and MuSiQue, one non-Wikipedia set (failure expected, links need titles), a graph-stage baseline in the style of KNIT, and a second model. Without it the paper rests on one dataset and one model.
-Do not change thresholds on the held-out questions. Do not rescue plain-first.
+1. User runs scripts/pair_repair_wide.py (6,600 calls, about 8 hours) and pastes the report.
+2. Then the second model: --short --model llama3.1:8b (about 3,700 calls, 4 to 5 hours).
+3. Report, then Phase 6. Do not change the method or the bar after seeing these answers. Do not rescue plain-first.

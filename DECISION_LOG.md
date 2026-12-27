@@ -126,3 +126,6 @@ Main version = pair rule with the gap check (always-change adds unrelated passag
 
 ## D50 (2026-12-27) Phase 5 closed: PairRepair SURVIVES
 Agent +5.5 [4.3, 6.8], plain RAG +4.6 [3.4, 5.9], bar fixed beforehand. The gap check, made the main version in D49, did not raise EM; it only cuts needless changes. Ranker not shown to be better. Three aborted calls were retried until they worked (worst case 0.2 EM); the script now scores them as wrong. Novelty narrowed because of KNIT 2612.30020.
+
+## D51 (2026-12-27) Wider test before the report
+2WikiMultiHopQA, MuSiQue, a KNIT-like baseline and a second model, rules in reports/WIDE_TEST_RULES.md. PairRepair frozen. The baseline was tuned on HotpotQA so that it is not handicapped. News data could not be fetched; the claim stays limited to titled corpora.
