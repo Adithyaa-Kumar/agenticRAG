@@ -215,6 +215,8 @@ def ask(host: str, model: str, prompt_kind: str, prompt: str) -> dict:
             if e.code == 400 and body.pop("logprobs", None):
                 continue
             err = f"HTTP {e.code}: {msg}"
+            if "repeat limit" in msg and k >= 1:                          # the model loops on this prompt: an empty answer, scored as wrong, not retried until it happens to work
+                return {"response": "", "sec": round(time.perf_counter() - t0, 2), "ptok": None, "finish": "repeat_limit", "lp": []}
         except (OSError, KeyError, ValueError) as e:
             err = repr(e)
         if k == 4:

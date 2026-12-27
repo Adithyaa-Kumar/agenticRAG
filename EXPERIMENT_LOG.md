@@ -91,3 +91,6 @@ qwen2.5:7b, 3 disjoint samples x 500, 6,500 calls, about 3.1 s each. EM: plain/p
 
 ## Phase 5 (2026-12-27): evidence repair without a model
 python scripts/pair_repair.py --check. Held-out half, 2,500 questions, ten systems. Plain RAG 74.7 -> 89.2, best agent 68.5 -> 85.8. Report: reports/PAIR_REPAIR_EVIDENCE.md. The answer run has not been done; stand-in server outputs were deleted.
+
+## Phase 5 (2026-12-27): answers from repaired evidence
+python scripts/pair_repair.py, 5,183 calls, about 4.6 s each. EM: plain RAG 57.5 -> 62.1, best agent 56.8 -> 62.3. Verdict SURVIVES. Report: reports/PAIR_REPAIR.md. Raw answers: results/tables/pair_repair_qwen2.5_7b.jsonl.

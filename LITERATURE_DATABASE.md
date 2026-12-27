@@ -97,3 +97,10 @@ Not peer reviewed, used as a control: V. Saravanan, MSc dissertation repository,
 | SEAL-RAG 2512.10787 | LLM gap repair with replacement at fixed size | LLM calls; own pipeline only |
 | Set compatibility 2607.05712 | Trained scoring of whole evidence sets (abstract only) | No link following mentioned |
 | AdaGATE 2605.05245, NeocorRAG 2604.27852, Return or Revise 2609.30087, RASER 2606.02488 | Search result only | Read before writing the paper |
+
+## Phase 5 recheck (2026-12-27)
+| Work | What it does | Difference from PairRepair |
+|---|---|---|
+| **KNIT 2612.30020** (closest; first part of the page read, limitations and code not seen) | Layer on five pipelines; greedy choice of linked passages by relevance + link weight + question-word coverage, then one LLM call keeps 5 | LLM-built graph, LLM call per question, inside the top 30, always 5 passages |
+| Title Anchors 2612.36692 | LLM-free entity walk with exact title links; Qwen2.5-7B macro EM 34.2 -> 40.6; no help on news | Ranks single passages; a retriever, not a repair |
+| Semantic Gain Graphs 2610.15285 | LLM scores passage pairs offline, then PageRank | Pair score ignores the question; many LLM calls offline |

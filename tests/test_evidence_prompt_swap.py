@@ -45,3 +45,18 @@ def test_verdicts():
     evidence_only = _report({P: .43, A: .55, ("plain", "agent"): .43, ("agent", "plain"): .55})
     assert "PROMPT? KILLED" in evidence_only and "evidence explains 100%" in evidence_only
     assert "TRIAL SIZE" in _report({c: .5 for c in r.CELLS}, 20)
+
+
+def test_repeat_limit_is_scored_as_wrong_not_retried_forever(monkeypatch):
+    import io
+    import urllib.error
+    calls = []
+
+    def fail(req, timeout):
+        calls.append(1)
+        raise urllib.error.HTTPError("u", 500, "x", {}, io.BytesIO(b"prediction aborted, token repeat limit reached"))
+
+    monkeypatch.setattr(r.urllib.request, "urlopen", fail)
+    monkeypatch.setattr(r.time, "sleep", lambda s: None)
+    a = r.ask("http://x", "m", "agent", "p")
+    assert a["finish"] == "repeat_limit" and r.parse_answer("agent", a["response"]) == "" and len(calls) == 2

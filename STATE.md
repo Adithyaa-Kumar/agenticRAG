@@ -3,7 +3,7 @@ Updated 2026-12-27
 
 **Goal.** One credible AI/ML paper: a reproduced baseline, honest benchmark numbers, and **at least one method that finds or improves something in the relevant existing papers** (user requirement, 2026-12-26). A negative result is acceptable; a false positive is not.
 
-**Phase.** 5 of 6 (Test) approved 2026-12-27. Method: PairRepair. Evidence test done; **waiting for the answer run on the laptop (scripts/pair_repair.py).**
+**Phase.** 5 of 6 (Test) DONE: PairRepair SURVIVES its fixed test. **Waiting for the user to choose: generalization round first (recommended) or Phase 6 (Report) now.**
 
 ## Target (approved)
 **Question.** When an agentic RAG paper reports a gain over plain RAG, how much comes from better evidence and how much from asking for the answer differently?
@@ -72,7 +72,7 @@ Limits: one model, one dataset, one paper. The agent prompt raises EM but lowers
 - Weak on MuSiQue (15.5 -> 21.3). Novelty PARTIALLY SUPPORTED, narrow (NeuroGraphDB, SHREK, PAGE-RAG are close).
 - Kill rule: agent gain on 1,500 held-out questions must be at least +2.0 EM with an interval above 0.
 
-### Phase 5 so far (2026-12-27)
+### Phase 5 (2026-12-27)
 **Checked.** The user's Phase 3 log (6,500 rows) reproduces every number in reports/REPRO_2606_21553.md.
 **Done, no model: evidence repair on the held-out half (reports/PAIR_REPAIR_EVIDENCE.md, command: python scripts/pair_repair.py --check).** Share of questions with all gold evidence:
 | System | Before | Next BM25 passage (same size) | PairRepair | Questions changed |
@@ -80,9 +80,36 @@ Limits: one model, one dataset, one paper. The agent prompt raises EM but lowers
 | Plain RAG | 74.7 | 76.3 | 89.2 | 42% |
 | Best agent (hybrid) | 68.5 | 74.0 | 85.8 | 43% |
 All ten released systems improve, by +14.4 to +36.9 (nine distinct: "full" and "steps_3" are the same setup). The smallest system gains most of that from any extra passage (23.2 -> 52.0 with BM25, 60.2 with PairRepair).
-**NOT done: whether answers improve.** No model has answered from repaired evidence yet.
 **Amendment before the run** (reports/PHASE4_PROPOSAL.md): main version now includes the gap check; always-change is an ablation; ranker is judged with a 97.5% interval; the pilot's truncation error is corrected.
 **Main threat to the evidence result:** the corpus holds only passages that HotpotQA attached to some question, so a linked passage is more likely to be gold than it would be in all of Wikipedia.
+
+### Phase 5 RESULT (user's laptop, qwen2.5:7b, 1,500 held-out questions, same agent prompt, reports/PAIR_REPAIR.md)
+| System | Evidence | All gold evidence | EM | F1 | EM change | Questions changed |
+|---|---|---|---|---|---|---|
+| Plain RAG | original | 75.1 | 57.5 | 65.4 | | |
+| Plain RAG | PairRepair (main) | 89.7 | 62.1 | 70.5 | +4.6 [3.4, 5.9] | 44% |
+| Plain RAG | trained ranker | 90.3 | 62.5 | 70.8 | +5.0 [3.9, 6.2] | 21% |
+| Best agent | original | 69.1 | 56.8 | 64.2 | | |
+| Best agent | PairRepair (main) | 86.0 | 62.3 | 70.4 | +5.5 [4.3, 6.8] | 44% |
+| Best agent | trained ranker | 87.0 | 63.1 | 70.9 | +6.3 [5.0, 7.5] | 23% |
+1. **MAIN VERSION: SURVIVES** (bar: agent at least +2.0, interval above 0; plain above 0).
+2. **TRAINED RANKER: SURVIVES** on the 97.5% interval (agent [4.9, 7.7], plain [3.7, 6.4]). Not shown to beat the main version: +0.6 [-0.1, 1.2].
+3. **Pair scoring gives better evidence: YES** (+6.4 and +9.4 points against link scored alone). In ANSWERS, against link scored alone, it is shown for plain RAG (+3.6 [1.4, 6.0]) but NOT for the agent (+1.6 [-0.6, 4.0]), 500 questions.
+- Where the gain comes from: questions whose evidence was completed, EM 24.8 -> 55.9 (plain, 222) and 29.6 -> 64.0 (agent, 253). Everywhere else about 0.
+- Ceiling (missing gold inserted, 500 questions): +9.2 and +10.4. PairRepair reaches about half (52%) and two fifths (40%) of it.
+- The next BM25 passage gives +0.0 [-1.6, 1.6] and +1.2 [-0.4, 3.0], so extra text alone does not explain the gain.
+- **The gap check does not raise EM** (without it: +4.4 and +6.3). It changes 44% of questions, not 100%, and breaks fewer right answers (0.8% and 0.5% against 1.9% and 1.5%).
+- Drift check: 98% same answers, EM +0.2 [0.0, 0.8].
+- **Deviation:** the server aborted 3 times ("token repeat limit") and those prompts were asked again until they worked. Worst case 0.2 EM. Fixed: from now on such an answer is empty and scored as wrong.
+- Corpus size (explored half, evidence only, workspace check, not yet a repo script): gain for plain RAG 14.8 / 14.7 / 14.2 / 13.7 and the agent 19.6 / 19.3 / 18.7 / 18.0 points at 22,521 / 34,420 / 46,319 / 72,015 passages. Fades slowly; all of Wikipedia is about 70 times larger and is NOT tested.
+
+### Novelty of PairRepair after the recheck: PARTIALLY SUPPORTED, NARROWER THAN BEFORE
+- **KNIT (2612.30020, 18 Dec 2026) is the closest work.** Also a layer on existing pipelines, also picks linked passages that jointly cover the question; HotpotQA EM +4.42 on average over five pipelines. Differences: LLM-built graph (one call per passage where no graph exists), one LLM call per question, chooses inside the pipeline's top 30.
+- Title Anchors (2612.36692, 22 Dec 2026): title links without an LLM, single-passage ranking; links gave nothing on news articles.
+- Semantic Gain Graphs (2610.15285): LLM-scored passage pairs, not tied to the question.
+- What is still ours: no LLM call anywhere in the repair, passages from outside the system's results, a decision to change nothing, tested on released agent systems with one shared prompt.
+- **Do not claim** "first to score linked passages jointly" or "first plug-in repair".
+- Stronger combined story: with a shared prompt the agent's evidence gave no measurable gain over plain RAG (Phase 3), while a repair without LLM calls gave +4.6 (Phase 5).
 
 ## DROPPED method candidate: plain-first escalation (reports/PLAIN_FIRST.md)
 Ask plain RAG first without forcing a format. Keep a short answer (<= 5 words); run the agent only when the answer is long. A long answer usually means hedging.
@@ -117,7 +144,5 @@ Hop-position "robustness" results, the size of the hop-3 dose-response, diagnose
 - "3 seeds" is proposed as three disjoint question samples, because decoding is greedy.
 
 ## Next step
-User runs scripts/pair_repair.py (5,183 calls, about 6 hours) and pastes the report. Then report Phase 5 and stop.
-If KILLED: read "does better evidence become a better answer" and the ceiling row to say why; at most 2 debugging rounds, no new thresholds on the held-out questions.
-If SURVIVES: 2WikiMultiHopQA and MuSiQue, NeuroGraphDB and one LLM-based repair as baselines, a second model, a larger corpus.
-Do not rescue plain-first by changing its cut-off or adding questions.
+User chooses. Recommended: a generalization round before the report, with rules fixed first: 2WikiMultiHopQA and MuSiQue, one non-Wikipedia set (failure expected, links need titles), a graph-stage baseline in the style of KNIT, and a second model. Without it the paper rests on one dataset and one model.
+Do not change thresholds on the held-out questions. Do not rescue plain-first.

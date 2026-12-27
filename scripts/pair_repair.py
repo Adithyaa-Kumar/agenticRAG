@@ -376,7 +376,7 @@ def report(C, gold, samples, data, base, B, done, model) -> str:
     same = np.mean([R.norm(ans("repeat", s, q)) == R.norm(ans("original", s, q)) for s, q in qs])
     new = {key(r["prompt"]): r["tok"] for k, r in B.items() if k[0] in ARMS and r["prompt"]}
     L += ["", f"drift check, {len(qs)} Phase 3 prompts asked again: same answer {100 * same:.0f}%, EM {fmt(d)}" + (" WARNING: the server changed; do not trust the comparison" if d[1] > 0 or d[2] < 0 else ""),
-          f"changes skipped because the prompt would not fit: {sum(k[0] == 'skipped' for k in B)}; prompts that look cut short: {sum(abs(done[k]['ptok'] - 4096) < 130 or done[k]['ptok'] < 0.6 * t for k, t in new.items() if done[k].get('ptok'))}; answers stopped by the length limit: {sum(done[k].get('finish') == 'length' for k in new)}",
+          f"changes skipped because the prompt would not fit: {sum(k[0] == 'skipped' for k in B)}; prompts that look cut short: {sum(abs(done[k]['ptok'] - 4096) < 130 or done[k]['ptok'] < 0.6 * t for k, t in new.items() if done[k].get('ptok'))}; answers stopped by the length limit: {sum(done[k].get('finish') == 'length' for k in new)}; answers aborted by the repeat limit, scored as wrong: {sum(done[k].get('finish') == 'repeat_limit' for k in new)}",
           "", "Scope: one model, one dataset, one paper's systems. The corpus is the paper's 46,319 passages, not all of Wikipedia. Gold labels are used only for scoring, for training the ranker on other questions, and in the ceiling row."]
     return "\n".join(L) + "\n"
 

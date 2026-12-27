@@ -123,3 +123,6 @@ Pilot used the explored half and the three HippoRAG-released sets; the 1,500 hel
 
 ## D49 (2026-12-27) Phase 5: PairRepair script, amendment before any model answer
 Main version = pair rule with the gap check (always-change adds unrelated passages when evidence is already complete; seen on explored-half cases). Ranker = logistic regression, gate 0.2, second chance judged at 97.5%. Pilot bug corrected: evidence above 10 passages is no longer cut. Bar unchanged (+2.0 EM on the agent, interval above 0).
+
+## D50 (2026-12-27) Phase 5 closed: PairRepair SURVIVES
+Agent +5.5 [4.3, 6.8], plain RAG +4.6 [3.4, 5.9], bar fixed beforehand. The gap check, made the main version in D49, did not raise EM; it only cuts needless changes. Ranker not shown to be better. Three aborted calls were retried until they worked (worst case 0.2 EM); the script now scores them as wrong. Novelty narrowed because of KNIT 2612.30020.
