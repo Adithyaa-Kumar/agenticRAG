@@ -177,12 +177,12 @@ def load(system: str) -> dict[str, dict]:
     return out
 
 
-def boot(d, n: int = 10000) -> tuple[float, float, float]:
-    """mean and 95% percentile interval over questions, in points"""
+def boot(d, n: int = 10000, tail: float = 2.5) -> tuple[float, float, float]:
+    """mean and percentile interval over questions, in points (tail 2.5 = 95% interval)"""
     d = np.asarray(d, float)
     rng = np.random.default_rng(0)
     m = np.concatenate([d[rng.integers(0, len(d), (500, len(d)))].mean(1) for _ in range(n // 500)])
-    return 100 * d.mean(), 100 * float(np.percentile(m, 2.5)), 100 * float(np.percentile(m, 97.5))
+    return 100 * d.mean(), 100 * float(np.percentile(m, tail)), 100 * float(np.percentile(m, 100 - tail))
 
 
 def check() -> str:

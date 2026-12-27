@@ -1,9 +1,9 @@
 # STATE (read first in every session)
-Updated 2026-12-26
+Updated 2026-12-27
 
 **Goal.** One credible AI/ML paper: a reproduced baseline, honest benchmark numbers, and **at least one method that finds or improves something in the relevant existing papers** (user requirement, 2026-12-26). A negative result is acceptable; a false positive is not.
 
-**Phase.** 3 of 6 (Reproduce) approved 2026-12-26. Script ready and tested; **waiting for the overnight run on the laptop.**
+**Phase.** 5 of 6 (Test) approved 2026-12-27. Method: PairRepair. Evidence test done; **waiting for the answer run on the laptop (scripts/pair_repair.py).**
 
 ## Target (approved)
 **Question.** When an agentic RAG paper reports a gain over plain RAG, how much comes from better evidence and how much from asking for the answer differently?
@@ -51,7 +51,40 @@ Three verdicts are printed, each with its rule fixed before the run:
 Changes from the earlier plan, made before any run: the "full" agent is left out to make room for the two swapped cells; plain RAG's passages have no saved relevance scores, so the swapped agent prompt shows titles only, and a 500-question control removes the scores from the agent's own prompt to measure what that does.
 Token log-probabilities are saved so that Phase 5 can compare the method with a standard confidence signal without a second run.
 
-## Method candidate: plain-first escalation (reports/PLAIN_FIRST.md)
+### Phase 3 RESULT (2026-12-27, user's laptop, qwen2.5:7b, 1,500 held-out questions, reports/REPRO_2606_21553.md)
+| Evidence | Prompt | EM | F1 | Contains | EM in the paper, same questions |
+|---|---|---|---|---|---|
+| plain | plain | 43.7 | 54.4 | 66.3 | 43.0 |
+| plain | agent | 57.5 | 65.4 | 62.3 | never tested |
+| agent | plain | 41.1 | 52.0 | 63.8 | never tested |
+| agent | agent | 56.8 | 64.2 | 60.8 | 55.5 |
+1. **REPRODUCTION: PASS.** Off by +0.7 and +1.3 EM (tolerance 3); gain +13.1 [10.6, 15.6]. Answer step only: the paper's retrieved passages are reused, its retrieval was not rerun.
+2. **GAIN IS MOSTLY THE PROMPT: SUPPORTED.** Evidence effect -0.7 [-2.7, 1.2]; prompt effect +13.8 [11.5, 16.1]. Evidence effect minus half the gap: -7.3 [-9.0, -5.5]. With the same prompt, no gain from the agent's evidence was detected; a gain above about 1.2 EM is unlikely in this setup.
+3. **PLAIN-FIRST: DROPPED** by the fixed rule. +2.6 [0.9, 4.3] against the agent, but +1.9 [-0.1, 3.9] against plain evidence with the agent prompt.
+Control: removing relevance scores changes EM by +0.0 [-2.0, 2.0] (500 questions).
+Limits: one model, one dataset, one paper. The agent prompt raises EM but lowers "contains" by 3.9, so the gain looks like answer format rather than more correct answers; "contains" can also reward long or hedged answers, so human labels are still needed. Does not say agents are useless: with matched prompts, other projects still gain 3 to 10 EM.
+
+### Phase 4 (2026-12-27, no model runs; details, numbers and fixed rules in reports/PHASE4_PROPOSAL.md)
+- User requirement: the method must be a pipeline of at least moderate complexity, not a prompt change.
+- Biggest loss: missing evidence. 81 to 85% of missing gold passages are one title link from evidence already held.
+- Chosen: **PairRepair**. LLM-free link index, pair scoring, one budgeted change, trained ranker with abstain gate, same reader prompt; applied to other systems' evidence.
+- Retrieval pilot on the explored half: full evidence 74.5 -> 88.4 (plain), 67.6 -> 86.4 (agent). Answers NOT tested yet; projected +2.7 and +3.6 EM.
+- Weak on MuSiQue (15.5 -> 21.3). Novelty PARTIALLY SUPPORTED, narrow (NeuroGraphDB, SHREK, PAGE-RAG are close).
+- Kill rule: agent gain on 1,500 held-out questions must be at least +2.0 EM with an interval above 0.
+
+### Phase 5 so far (2026-12-27)
+**Checked.** The user's Phase 3 log (6,500 rows) reproduces every number in reports/REPRO_2606_21553.md.
+**Done, no model: evidence repair on the held-out half (reports/PAIR_REPAIR_EVIDENCE.md, command: python scripts/pair_repair.py --check).** Share of questions with all gold evidence:
+| System | Before | Next BM25 passage (same size) | PairRepair | Questions changed |
+|---|---|---|---|---|
+| Plain RAG | 74.7 | 76.3 | 89.2 | 42% |
+| Best agent (hybrid) | 68.5 | 74.0 | 85.8 | 43% |
+All ten released systems improve, by +14.4 to +36.9 (nine distinct: "full" and "steps_3" are the same setup). The smallest system gains most of that from any extra passage (23.2 -> 52.0 with BM25, 60.2 with PairRepair).
+**NOT done: whether answers improve.** No model has answered from repaired evidence yet.
+**Amendment before the run** (reports/PHASE4_PROPOSAL.md): main version now includes the gap check; always-change is an ablation; ranker is judged with a 97.5% interval; the pilot's truncation error is corrected.
+**Main threat to the evidence result:** the corpus holds only passages that HotpotQA attached to some question, so a linked passage is more likely to be gold than it would be in all of Wikipedia.
+
+## DROPPED method candidate: plain-first escalation (reports/PLAIN_FIRST.md)
 Ask plain RAG first without forcing a format. Keep a short answer (<= 5 words); run the agent only when the answer is long. A long answer usually means hedging.
 - Held-out half: EM 58.0 against 55.0 for always running the agent, +2.9 [1.6, 4.2]; contains +3.1 [1.9, 4.3]; agent needed for 38% of questions; paper-hardware time 2.7 s against 5.7 s.
 - Same share of agent calls at random: EM about 47. Majority vote of three agent versions: 55.9.
@@ -69,7 +102,7 @@ Do not delete or edit old work until it is not needed. No v2/fix/final files: ed
 - Fresh-mode Ollama is repeatable (0.995); warm mode is not (0.825).
 - Single-paragraph faults on MuSiQue leave the clean answer elsewhere in 94 / 91 / 6% of questions by hop.
 - Simple search beats our cluster method; no room for a new search method at hop 3.
-- arXiv 2606.21553: published scores re-computed for 10/10 systems from released answers. Not yet reproduced with our own model.
+- arXiv 2606.21553: published scores re-computed for 10/10 systems; plain RAG and best agent reproduced with our own model within 1.3 EM (answer step only).
 
 ## Do not use
 Hop-position "robustness" results, the size of the hop-3 dose-response, diagnoser accuracy at hops 1-2, Phase 0-2 tables (AUDIT.md section 5).
@@ -84,5 +117,7 @@ Hop-position "robustness" results, the size of the hop-3 dose-response, diagnose
 - "3 seeds" is proposed as three disjoint question samples, because decoding is greedy.
 
 ## Next step
-User runs scripts/reproduce_ablation_paper.py overnight and pastes the report. Then report Phase 3 and stop.
-Method requirement for Phase 4: if plain-first is dropped, propose three ideas from the errors in the new run, not from guesses. If it survives, test it on at least one more paper's data before calling it a method.
+User runs scripts/pair_repair.py (5,183 calls, about 6 hours) and pastes the report. Then report Phase 5 and stop.
+If KILLED: read "does better evidence become a better answer" and the ceiling row to say why; at most 2 debugging rounds, no new thresholds on the held-out questions.
+If SURVIVES: 2WikiMultiHopQA and MuSiQue, NeuroGraphDB and one LLM-based repair as baselines, a second model, a larger corpus.
+Do not rescue plain-first by changing its cut-off or adding questions.

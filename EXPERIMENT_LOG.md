@@ -85,3 +85,9 @@ reports/STAGE_G_qwen2.5_7b__fresh.md (PILOT-STOP), reports/LEAKAGE_AUDIT.md (759
 
 ## 2026-12-26 Reproduction of arXiv 2606.21553, level 1
 scripts/reproduce_ablation_paper.py --check : 10/10 systems match the published EM and F1. Level 2 not yet run.
+
+## Phase 3 (2026-12-27): evidence x prompt swap, arXiv 2606.21553
+qwen2.5:7b, 3 disjoint samples x 500, 6,500 calls, about 3.1 s each. EM: plain/plain 43.7, plain/agent 57.5, agent/plain 41.1, agent/agent 56.8 (evidence/prompt). Evidence effect -0.7 [-2.7, 1.2], prompt effect +13.8 [11.5, 16.1]. Report: reports/REPRO_2606_21553.md. Command: python scripts/reproduce_ablation_paper.py
+
+## Phase 5 (2026-12-27): evidence repair without a model
+python scripts/pair_repair.py --check. Held-out half, 2,500 questions, ten systems. Plain RAG 74.7 -> 89.2, best agent 68.5 -> 85.8. Report: reports/PAIR_REPAIR_EVIDENCE.md. The answer run has not been done; stand-in server outputs were deleted.

@@ -114,3 +114,12 @@ Observations to check later, not claims: the released code samples HotpotQA TRAI
 
 ## D46 (2026-12-26) Phase 3 approved: one run for reproduction, evidence x prompt swap, and the plain-first kill test
 Details and fixed rules in STATE.md. All 5,000 released prompt pairs rebuild byte for byte from their parts. Requirement from the user: the project must end with at least one method that finds or improves something in existing papers.
+
+## D47 (2026-12-27) Phase 3 closed: reproduction PASS, prompt claim SUPPORTED, plain-first DROPPED
+Rules were committed in 7905a18 before the run. Plain-first missed by a small margin (+1.9 [-0.1, 3.9]); it stays dropped, with no new cut-off and no added questions.
+
+## D48 (2026-12-27) Phase 4: PairRepair recommended, two alternatives recorded
+Pilot used the explored half and the three HippoRAG-released sets; the 1,500 held-out questions were not touched. Rare-name links tried once and dropped as default. Rules fixed in reports/PHASE4_PROPOSAL.md before any model run.
+
+## D49 (2026-12-27) Phase 5: PairRepair script, amendment before any model answer
+Main version = pair rule with the gap check (always-change adds unrelated passages when evidence is already complete; seen on explored-half cases). Ranker = logistic regression, gate 0.2, second chance judged at 97.5%. Pilot bug corrected: evidence above 10 passages is no longer cut. Bar unchanged (+2.0 EM on the agent, interval above 0).

@@ -85,3 +85,15 @@ Not peer reviewed, used as a control: V. Saravanan, MSc dissertation repository,
 **Closest prior work is #4.** It shows the prompt confound inside its own system. Open: measuring it across published papers, a check that needs only released outputs, and the full evidence x prompt swap. Verdict: PARTIALLY SUPPORTED.
 | Verbosity != Veracity (2411.07858), Zhang, Das, Zhang | Long answers signal uncertainty; cascade (CaSel) escalates from a weak to a strong model when the answer is verbose. Closest prior work to plain-first escalation. Not RAG routing | PAGE |
 | TASR (2606.13814), AB-RAG (2606.29090), Decide Then Retrieve (2601.03908) | Training-free adaptive stopping or retrieval. Rule out agreement-based stopping as a new idea | Search excerpts |
+
+## Phase 4 additions (2026-12-27; read as summaries of the page unless marked "search result only")
+| Work | What it does | Difference from PairRepair |
+|---|---|---|
+| NeuroGraphDB (github.com/maninbook/NeuroGraphDB) | Title-mention graph, no LLM, activation spreading; full evidence@10 on HotpotQA 0.857 -> 0.940; little answer gain | A retriever, no pair scoring, not a repair of other systems |
+| PAGE-RAG 2608.29753 | Graph evidence promotion, can follow existing RAG systems | Cannot add facts outside the upstream pool |
+| SHREK 2611.35414 | Cross-encoder scores passage chains together | Needs an LLM-built graph and an LLM call per question |
+| GBR 2612.06892 | One LLM call finds the bridge, then entity lookup | Fixed pool |
+| BridgeRAG 2604.03384 | Bridge-conditioned judge, 3 LLM calls | Retrieval scores only, no answers reported |
+| SEAL-RAG 2512.10787 | LLM gap repair with replacement at fixed size | LLM calls; own pipeline only |
+| Set compatibility 2607.05712 | Trained scoring of whole evidence sets (abstract only) | No link following mentioned |
+| AdaGATE 2605.05245, NeocorRAG 2604.27852, Return or Revise 2609.30087, RASER 2606.02488 | Search result only | Read before writing the paper |
