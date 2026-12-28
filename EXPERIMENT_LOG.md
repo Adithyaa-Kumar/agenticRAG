@@ -100,3 +100,6 @@ BM25 top 10 as the start. 2WikiMultiHopQA: 40.9 -> 64.3 (KNIT-like 44.7, best po
 
 ## Wider test, answers (2026-12-28)
 python scripts/pair_repair_wide.py, 5,949 calls, about 4.7 s each. 2WikiMultiHopQA EM 28.2 -> 34.8, MuSiQue 16.4 -> 18.0; KNIT-like 29.3 and 15.6. Report: reports/WIDE_TEST_qwen2.5_7b.md.
+
+## Second model and final check (2026-12-28)
+python scripts/pair_repair_wide.py --short --model llama3.1:8b. 2WikiMultiHopQA EM 25.8 -> 29.3, MuSiQue 15.9 -> 15.7. All results: python scripts/reproduce_all.py.

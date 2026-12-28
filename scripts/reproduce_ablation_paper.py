@@ -7,9 +7,11 @@ python scripts\\reproduce_ablation_paper.py --check          python scripts\\rep
 from __future__ import annotations
 
 import argparse
+import contextlib
 import ast
 import hashlib
 import json
+import os
 import random
 import re
 import string
@@ -23,6 +25,8 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+OUT = Path(os.environ.get("RAG_OUT", ROOT))                              # where answers and reports go; reproduce_all.py --fresh points it to a new folder
+TABLES, REPORTS = OUT / "results" / "tables", OUT / "reports"
 DATA = ROOT / "data" / "raw" / "repro_2606_21553"
 COMMIT = "2e08a4e56f45df405ff52e36b1bc81ffeaf0a5d7"
 URL = "https://media.githubusercontent.com/media/sherozshaikh/agentic-rag-eval/" + COMMIT + "/results/{}.duckdb"
@@ -200,6 +204,8 @@ MAX_NEW = 1024                                                           # answe
 def ask(host: str, model: str, prompt_kind: str, prompt: str) -> dict:
     """Same route, messages and options as the paper's client (temperature 0, JSON mode for the agent prompt). Token log-probabilities are saved when the server offers them; they do not change the answer.
     MAX_NEW stops a model that never ends its JSON (seen with llama3.1:8b); such an answer is empty and scored as wrong, like an abort by the server."""
+    if not host:
+        raise SystemExit("[FAIL] an answer is missing from the saved logs; run without --saved to ask the model")
     body = {"model": model, "temperature": 0.0, "max_tokens": MAX_NEW, "logprobs": True, "keep_alive": "30m",
             "messages": ([{"role": "system", "content": BASE_SYS}] if prompt_kind == "plain" else []) + [{"role": "user", "content": prompt}]}
     if prompt_kind != "plain":
@@ -243,7 +249,7 @@ def plan(n: int) -> tuple[list[list[str]], dict, dict]:
 
 def run(host: str, model: str, n: int) -> str:
     samples, prompts, data = plan(n)
-    log = ROOT / "results" / "tables" / f"swap_2606_21553_{re.sub(r'[^A-Za-z0-9.]', '_', model)}.jsonl"
+    log = TABLES / f"swap_2606_21553_{re.sub(r'[^A-Za-z0-9.]', '_', model)}.jsonl"
     log.parent.mkdir(parents=True, exist_ok=True)
     done = {}
     for line in log.read_text(encoding="utf-8").splitlines() if log.exists() else []:
@@ -255,8 +261,9 @@ def run(host: str, model: str, n: int) -> str:
     todo = [(c, q) for i, ids in enumerate(samples) for q in ids for c in CELLS + ([NOSCORE] if i == 0 else []) if (*c, q) not in done]
     print(f"{SAMPLES} samples x {len(samples[0])} questions, calls to do {len(todo)}, already done {len(done)}", flush=True)
     t0 = time.perf_counter()
-    with log.open("a", encoding="utf-8") as f:
-        f.write("\n" if log.stat().st_size else "")
+    with log.open("a", encoding="utf-8") if todo else contextlib.nullcontext() as f:
+        if todo:
+            f.write("\n" if log.stat().st_size else "")
         for i, (c, q) in enumerate(todo, 1):
             r = {"evidence": c[0], "prompt": c[1], "qid": q, **ask(host, model, c[1], prompts[q][c])}
             done[(*c, q)] = r
@@ -323,13 +330,15 @@ def main() -> int:
     ap.add_argument("--n", type=int, default=500, help="questions per sample (3 samples)")
     ap.add_argument("--model", default="qwen2.5:7b")
     ap.add_argument("--host", default="http://127.0.0.1:11434")
+    ap.add_argument("--saved", action="store_true", help="use the saved answers only; Ollama is not needed")
     a = ap.parse_args()
+    a.host = "" if a.saved else a.host
     try:
         import duckdb  # noqa: F401
     except ImportError:
         print("[FAIL] pip install duckdb")
         return 2
-    if not a.check:
+    if not a.check and not a.saved:
         try:
             with urllib.request.urlopen(a.host + "/api/tags", timeout=10) as r:
                 names = [m["name"] for m in json.loads(r.read())["models"]]
@@ -345,8 +354,8 @@ def main() -> int:
         r = run(a.host, a.model, a.n)
         print("\n" + r)
         md += "\n" + r
-    rp = ROOT / "reports" / ("REPRO_2606_21553.md" if a.check or a.n >= 500 else "REPRO_2606_21553_trial.md")
-    rp.parent.mkdir(exist_ok=True)
+    rp = REPORTS / ("REPRO_2606_21553.md" if a.check or a.n >= 500 else "REPRO_2606_21553_trial.md")
+    rp.parent.mkdir(parents=True, exist_ok=True)
     rp.write_text(md, encoding="utf-8")
     print(f"-> {rp.relative_to(ROOT)}")
     return 0

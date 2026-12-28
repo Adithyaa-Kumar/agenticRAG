@@ -104,3 +104,9 @@ Not peer reviewed, used as a control: V. Saravanan, MSc dissertation repository,
 | **KNIT 2612.30020** (closest; first part of the page read, limitations and code not seen) | Layer on five pipelines; greedy choice of linked passages by relevance + link weight + question-word coverage, then one LLM call keeps 5 | LLM-built graph, LLM call per question, inside the top 30, always 5 passages |
 | Title Anchors 2612.36692 | LLM-free entity walk with exact title links; Qwen2.5-7B macro EM 34.2 -> 40.6; no help on news | Ranks single passages; a retriever, not a repair |
 | Semantic Gain Graphs 2610.15285 | LLM scores passage pairs offline, then PageRank | Pair score ignores the question; many LLM calls offline |
+
+## Phase 6 recheck (2026-12-28)
+| Work | What it does | Difference from PairRepair |
+|---|---|---|
+| **SFR 2612.02064** (read through a page summary; code announced, not released) | Trained sentence selector and query correction, one extra search outside the first 50 documents, no LLM; full evidence at 70 documents: HotpotQA 76.43 -> 87.27, 2Wiki 46.00 -> 71.10, MuSiQue 36.20 -> 43.55 (BGE) | Trained, never abstains, 70 documents, no answers |
+| SPARE-RAG (Information 17(10):1052) | LLM labels which passage covers which need, then repair and pruning | LLM calls, fixed candidate pool |

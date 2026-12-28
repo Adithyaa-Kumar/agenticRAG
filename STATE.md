@@ -3,7 +3,7 @@ Updated 2026-12-28
 
 **Goal.** One credible AI/ML paper: a reproduced baseline, honest benchmark numbers, and **at least one method that finds or improves something in the relevant existing papers** (user requirement, 2026-12-26). A negative result is acceptable; a false positive is not.
 
-**Phase.** 5 of 6 passed on HotpotQA. Wider test (an added step, not one of the six phases): 2WikiMultiHopQA PASS, MuSiQue FAIL. **Waiting for the second model run, then Phase 6 (Report), which is NOT started.**
+**Phase.** Six phases done (reports/FINAL_REPORT.md). **New method search, attempt 3: repair sets, stage 1 approved, waiting for the run (scripts/repair_set.py).**
 
 ## Target (approved)
 **Question.** When an agentic RAG paper reports a gain over plain RAG, how much comes from better evidence and how much from asking for the answer differently?
@@ -141,6 +141,17 @@ The user asked what comes next after being offered (1) a wider test or (2) the r
 6. Ceiling with all gold evidence: +9.1 (2Wiki) and +12.4 EM (MuSiQue), first half of the questions.
 Health: 13 questions left out for length, 8 changes skipped for length, no cut or aborted answers.
 
+### Second model RESULT (llama3.1:8b, reports/WIDE_TEST_llama3.1_8b.md)
+| Dataset | EM before | EM after | Change | Verdict |
+|---|---|---|---|---|
+| 2WikiMultiHopQA | 25.8 | 29.3 | +3.4 [1.8, 5.1] | PASS |
+| MuSiQue | 15.9 | 15.7 | -0.2 [-1.2, 0.8] | FAIL |
+Unfinished answers, repaired against original: 8 and 7 (2Wiki), 6 and 9 (MuSiQue). Compositional questions again carry the gain (+9.5).
+
+### Novelty after the final recheck (2026-12-28): METHOD NARROW, FINDING PARTLY NEW
+- **SFR (2612.02064) also completes evidence without an LLM and from outside the first results**, on the same three datasets and larger corpora. It is trained, always searches again, uses 70 documents and reports no answers.
+- So "no LLM call" and "from outside the pool" are NOT ours alone. See the table in reports/FINAL_REPORT.md.
+
 ### Corrections that the report must state
 - The gap check became the main version (D49) after held-out EVIDENCE scores had been seen; no answers had. Those scores did not favour it for the agent (85.8 against 86.7), and the version without it also clears the bar (+6.3, +4.4).
 - Phase 3 reproduced the answer step only; the paper's retrieved passages were reused.
@@ -179,7 +190,7 @@ Hop-position "robustness" results, the size of the hop-3 dose-response, diagnose
 - "3 seeds" is proposed as three disjoint question samples, because decoding is greedy.
 
 ## Next step
-1. User runs the second model: python scripts/pair_repair_wide.py --short --model llama3.1:8b (about 3,300 calls, about 6 hours). It must pass on 2WikiMultiHopQA for the claim "holds across models".
-   The first try stopped twice on timeouts (answers that never end). Fixed with a 1,024-token answer limit; see the amendment in reports/WIDE_TEST_RULES.md. No llama score has been seen.
-2. Phase 6 (Report): what worked, what failed, confidence, is it new, and ONE command that reproduces the results (does not exist yet).
-Do not change the method or the bar after seeing these answers. Do not rescue MuSiQue or plain-first.
+1. User runs python scripts/repair_set.py (about 235 calls, about 20 minutes) and pastes the report. Rules: reports/REPAIR_SET_PROPOSAL.md.
+2. SURVIVES: stage 2 on fresh questions. KILLED: read why, then propose the next idea.
+3. **User rule (2026-12-28):** keep searching for a new method until a real dead end; only then write the paper with the present results. Safeguards: a kill rule before every run, unused questions for every final test, every attempt counted and reported.
+4. Still open: python scripts/reproduce_all.py on the laptop (expected: 78 of 78).

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import contextlib
 import json
 import math
 import re
@@ -252,7 +253,8 @@ def build(C: Corpus, gold: dict, ranker, samples, data, base) -> dict:
                 for arm in ARMS:
                     if arm in SMALL and n:
                         continue
-                    T, P, tok = list(S), list(ps), float(base[s, "agent", q]["ptok"])
+                    T, P = list(S), list(ps)
+                    tok = float(base[s, "agent", q]["ptok"] or len(pre + R.join_passages(ps) + post) / 3.5)    # an aborted answer has no token count
                     for j, i in pick(arm, C, question, S, ranker, miss):
                         T2, d = change(T, j, i)
                         P2 = [x for k, x in enumerate(P) if k != d] + [(f"title={C.title[j]!r}", C.text[j])]
@@ -283,7 +285,7 @@ def read_log(p: Path, k) -> dict:
 
 def run(C: Corpus, gold: dict, ranker, a) -> str:
     tag = re.sub(r"[^A-Za-z0-9.]", "_", a.model)
-    tables = R.ROOT / "results" / "tables"
+    tables = R.TABLES
     base = read_log(tables / f"swap_2606_21553_{tag}.jsonl", lambda x: (x["evidence"], x["prompt"], x["qid"]))
     samples, prompts, data = R.plan(500)
     lost = sum((s, "agent", q) not in base for ids in samples for q in ids for s in R.EVIDENCE)
@@ -303,8 +305,9 @@ def run(C: Corpus, gold: dict, ranker, a) -> str:
             todo.setdefault(k, j)                                        # arms that build the same prompt share one answer
     print(f"{len(samples)} samples x {len(samples[0])} questions; {len(jobs) + len(rep)} prompts, calls to do {len(todo)}, already done {len(done)}", flush=True)
     t0 = time.perf_counter()
-    with log.open("a", encoding="utf-8") as f:
-        f.write("\n" if log.stat().st_size else "")
+    with log.open("a", encoding="utf-8") if todo else contextlib.nullcontext() as f:
+        if todo:
+            f.write("\n" if log.stat().st_size else "")
         for i, (k, j) in enumerate(todo.items(), 1):
             done[k] = {"key": k, "arm": j[0], "system": j[1], "qid": j[2], **R.ask(a.host, a.model, "agent", B[j]["prompt"])}
             f.write(json.dumps(done[k], ensure_ascii=False) + "\n")
@@ -350,6 +353,8 @@ def report(C, gold, samples, data, base, B, done, model) -> str:
     beats = R.boot(np.concatenate([(gain["ranker", s] - gain["gap", s])[None] for s in R.EVIDENCE]).mean(0))
     L += ["", f"**2. TRAINED RANKER: {small}{verdict(w['agent'], w['plain'])} on the same bar with a stricter 97.5% interval**   best agent {fmt(w['agent'])}, plain RAG {fmt(w['plain'])}",
           f"   ranker minus main version, both systems averaged: {fmt(beats)}; {'better than the main version' if beats[1] > 0 else 'not shown to be better than the main version'}"]
+    d = R.boot(score("gap", "plain", ids) - score("original", "agent", ids))
+    L += ["", f"Added after the run, descriptive only: plain RAG with PairRepair minus the paper's best agent without it, same prompt: {fmt(d)}"]
     # first sample: controls
     q1 = samples[0]
     L += ["", f"### Controls and ceiling (first sample, {len(q1)} questions)", "", "The ablation and the two controls always change exactly one passage, so the last column compares like with like.", "", "| system | evidence | all gold evidence | EM | EM change | no-gap-check version minus this |", "|---|---|---|---|---|---|"]
@@ -387,8 +392,10 @@ def main() -> int:
     ap.add_argument("--n", type=int, default=500, help="questions per sample (3 samples)")
     ap.add_argument("--model", default="qwen2.5:7b")
     ap.add_argument("--host", default="http://127.0.0.1:11434")
+    ap.add_argument("--saved", action="store_true", help="use the saved answers only; Ollama is not needed")
     a = ap.parse_args()
-    if not a.check:
+    a.host = "" if a.saved else a.host
+    if not a.check and not a.saved:
         try:
             with urllib.request.urlopen(a.host + "/api/tags", timeout=10) as r:
                 names = [m["name"] for m in json.loads(r.read())["models"]]
@@ -405,7 +412,8 @@ def main() -> int:
     ex = [q for q in R.held_out(data["agent"])["explored"] if q in questions and data["agent"][q]["prompt"]]
     ranker = train(C, {s: {q: (questions[q], evidence(C, system, data[s][q]["prompt"])[1]) for q in ex} for s, system in R.EVIDENCE.items()}, gold, ex)
     text = check(C, gold, ranker, questions) if a.check else run(C, gold, ranker, a)
-    out = R.ROOT / "reports" / ("PAIR_REPAIR_EVIDENCE.md" if a.check else "PAIR_REPAIR.md" if a.n >= 500 else "PAIR_REPAIR_trial.md")
+    out = R.REPORTS / ("PAIR_REPAIR_EVIDENCE.md" if a.check else "PAIR_REPAIR.md" if a.n >= 500 else "PAIR_REPAIR_trial.md")
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("# PairRepair on the systems of arXiv 2606.21553\n\n" + text, encoding="utf-8")
     print("\n" + text + f"\n-> {out.relative_to(R.ROOT)}")
     return 0

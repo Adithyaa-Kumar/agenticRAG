@@ -136,3 +136,9 @@ Correction to D49: held-out evidence scores had been seen when the gap check bec
 
 ## D53 (2026-12-28) Answer limit of 1,024 tokens
 Two llama3.1:8b runs stopped on repeated 10-minute timeouts. Limit added in ask(); unfinished answers count as wrong in both arms. No llama score had been seen.
+
+## D54 (2026-12-28) Phase 6 closed; novelty narrowed again
+llama3.1:8b: PASS on 2WikiMultiHopQA, FAIL on MuSiQue. SFR (2612.02064) found in the final recheck: LLM-free evidence completion from outside the first results already exists. Claim reduced to the combination and to the evidence-prompt swap.
+
+## D55 (2026-12-28) Method search reopened: repair sets
+From the first idea of the project, on real missing evidence. Stage 1 kill test: repair set minus one change at least +5 EM, interval above 0, bridge-comparison questions. User decision: go on searching if it fails; the paper with the present results is the last resort. Attempts are counted in reports/REPAIR_SET_PROPOSAL.md.

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import contextlib
 import hashlib
 import json
 import re
@@ -70,6 +71,10 @@ def embed(host: str, texts: list[str]) -> np.ndarray:
 
 def ranks(C: P.Corpus, Q: list[dict], name: str, host: str) -> tuple[list[list[int]], list[list[int]]]:
     """-> top 30 of BM25 and top 30 of hybrid search, for every question"""
+    saved = R.TABLES / f"wide_ranks_{name}.json"                          # the search results themselves, so the test can be repeated without the embedding model
+    if saved.exists():
+        z = json.loads(saved.read_text(encoding="utf-8"))
+        return z["bm25"], z["hybrid"]
     f = DATA / f"{name}_{EMBED}.npz"
     if f.exists():
         z = np.load(f)
@@ -87,6 +92,8 @@ def ranks(C: P.Corpus, Q: list[dict], name: str, host: str) -> tuple[list[list[i
                 s[int(j)] += 1 / (60 + r + 1)
         bm.append([int(j) for j in a[:POOL]])
         hy.append([j for j, _ in sorted(s.items(), key=lambda t: (-t[1], t[0]))[:POOL]])
+    saved.parent.mkdir(parents=True, exist_ok=True)
+    saved.write_text(json.dumps({"bm25": bm, "hybrid": hy}), encoding="utf-8")
     return bm, hy
 
 
@@ -188,7 +195,7 @@ def run(D: dict, a) -> str:
                     skipped[name, arm] += 1
                 B[name, arm, x["id"]] = {"S": S, "prompt": p, "key": hashlib.sha256(p.encode()).hexdigest()[:24]}
     order = sorted(B, key=lambda k: k[1] not in ("original", "main"))     # the main verdicts come first
-    log = R.ROOT / "results" / "tables" / f"wide_{re.sub(r'[^A-Za-z0-9.]', '_', a.model)}.jsonl"
+    log = R.TABLES / f"wide_{re.sub(r'[^A-Za-z0-9.]', '_', a.model)}.jsonl"
     log.parent.mkdir(parents=True, exist_ok=True)
     done, todo = {h: x for h, x in P.read_log(log, lambda x: x["key"]).items() if len(x.get("lp") or []) <= R.MAX_NEW}, {}    # one answer limit for every row
     for k in order:
@@ -196,8 +203,9 @@ def run(D: dict, a) -> str:
             todo.setdefault(B[k]["key"], k)
     print(f"{len(B)} prompts, calls to do {len(todo)}, already done {len(done)}", flush=True)
     t0 = time.perf_counter()
-    with log.open("a", encoding="utf-8") as f:
-        f.write("\n" if log.stat().st_size else "")
+    with log.open("a", encoding="utf-8") if todo else contextlib.nullcontext() as f:
+        if todo:
+            f.write("\n" if log.stat().st_size else "")
         for i, (h, k) in enumerate(todo.items(), 1):
             done[h] = {"key": h, "data": k[0], "arm": k[1], "qid": k[2], **R.ask(a.host, a.model, "agent", B[k]["prompt"])}
             f.write(json.dumps(done[h], ensure_ascii=False) + "\n")
@@ -252,9 +260,11 @@ def main() -> int:
     ap.add_argument("--n", type=int, default=1000, help="questions per dataset")
     ap.add_argument("--model", default="qwen2.5:7b")
     ap.add_argument("--host", default="http://127.0.0.1:11434")
+    ap.add_argument("--saved", action="store_true", help="use the saved answers only; Ollama is not needed")
     a = ap.parse_args()
-    need = [] if all((DATA / f"{s}_{EMBED}.npz").exists() for s in SETS) else [EMBED]
-    need += [] if a.check else [a.model]
+    a.host = "" if a.saved else a.host
+    need = [] if all((DATA / f"{s}_{EMBED}.npz").exists() or (R.TABLES / f"wide_ranks_{s}.json").exists() for s in SETS) else [EMBED]
+    need += [] if a.check or a.saved else [a.model]
     if need:
         try:
             with urllib.request.urlopen(a.host + "/api/tags", timeout=10) as r:
@@ -278,8 +288,8 @@ def main() -> int:
         print("\n" + r)
         text += "\n" + r
     tag = re.sub(r"[^A-Za-z0-9.]", "_", a.model)
-    out = R.ROOT / "reports" / ("WIDE_TEST_EVIDENCE.md" if a.check else f"WIDE_TEST_{tag}.md" if a.n >= 1000 else "WIDE_TEST_trial.md")
-    out.parent.mkdir(exist_ok=True)
+    out = R.REPORTS / ("WIDE_TEST_EVIDENCE.md" if a.check else f"WIDE_TEST_{tag}.md" if a.n >= 1000 else "WIDE_TEST_trial.md")
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("# PairRepair beyond HotpotQA\n\n" + text, encoding="utf-8")
     print(f"-> {out.relative_to(R.ROOT)}")
     return 0
