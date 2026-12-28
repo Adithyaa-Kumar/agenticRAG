@@ -97,3 +97,6 @@ python scripts/pair_repair.py, 5,183 calls, about 4.6 s each. EM: plain RAG 57.5
 
 ## Wider test, evidence only (2026-12-27)
 BM25 top 10 as the start. 2WikiMultiHopQA: 40.9 -> 64.3 (KNIT-like 44.7, best possible inside the top 30 48.1). MuSiQue: 16.5 -> 22.2 (19.5, 28.3). Answers and hybrid search: not run yet. Stand-in outputs were deleted.
+
+## Wider test, answers (2026-12-28)
+python scripts/pair_repair_wide.py, 5,949 calls, about 4.7 s each. 2WikiMultiHopQA EM 28.2 -> 34.8, MuSiQue 16.4 -> 18.0; KNIT-like 29.3 and 15.6. Report: reports/WIDE_TEST_qwen2.5_7b.md.

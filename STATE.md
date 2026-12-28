@@ -1,9 +1,9 @@
 # STATE (read first in every session)
-Updated 2026-12-27
+Updated 2026-12-28
 
 **Goal.** One credible AI/ML paper: a reproduced baseline, honest benchmark numbers, and **at least one method that finds or improves something in the relevant existing papers** (user requirement, 2026-12-26). A negative result is acceptable; a false positive is not.
 
-**Phase.** 5 of 6 passed on HotpotQA. **Wider test before the report: script ready, waiting for the run on the laptop (scripts/pair_repair_wide.py).**
+**Phase.** 5 of 6 passed on HotpotQA. Wider test (an added step, not one of the six phases): 2WikiMultiHopQA PASS, MuSiQue FAIL. **Waiting for the second model run, then Phase 6 (Report), which is NOT started.**
 
 ## Target (approved)
 **Question.** When an agentic RAG paper reports a gain over plain RAG, how much comes from better evidence and how much from asking for the answer differently?
@@ -122,7 +122,29 @@ The user asked what comes next after being offered (1) a wider test or (2) the r
 | MuSiQue | 16.5 | 19.5 | 28.3 | 22.2 |
 - Possible point of difference: KNIT states that it returns only passages already in the pipeline's pool. PairRepair can fetch passages from outside it (55% of 2Wiki questions, 66% of MuSiQue questions, BM25 start).
 - Expectation written down: 2Wiki passes, MuSiQue probably fails. News text not tested (data not reachable).
-- Hybrid-search evidence and all answers: NOT known yet.
+
+### Wider test RESULT (user's laptop, qwen2.5:7b, hybrid search start, reports/WIDE_TEST_qwen2.5_7b.md)
+| Dataset | Evidence | Questions | All gold evidence | EM | F1 | EM change |
+|---|---|---|---|---|---|---|
+| 2WikiMultiHopQA | hybrid search | 987 | 46.9 | 28.2 | 34.1 | |
+| 2WikiMultiHopQA | PairRepair | 987 | 68.4 | 34.8 | 42.2 | +6.6 [4.9, 8.4] |
+| 2WikiMultiHopQA | KNIT-like | 987 | 51.3 | 29.3 | 35.9 | +1.1 [-0.1, 2.3] |
+| MuSiQue | hybrid search | 1000 | 26.7 | 16.4 | 25.8 | |
+| MuSiQue | PairRepair | 1000 | 30.6 | 18.0 | 27.5 | +1.6 [0.4, 2.8] |
+| MuSiQue | KNIT-like | 1000 | 30.0 | 15.6 | 25.3 | -0.8 [-2.0, 0.4] |
+1. **2WikiMultiHopQA: PASS. MuSiQue: FAIL** (interval above 0, but +1.6 is below the bar of +2.0). Overall: PARTLY GENERAL.
+2. **PairRepair beats the KNIT-like baseline on both:** +5.5 [3.5, 7.4] and +2.4 [1.0, 3.9] EM. That baseline is my simplification, NOT the published KNIT.
+3. On 2Wiki the repaired evidence (68.4) is above the best possible inside the search's top 30 (55.5). On MuSiQue it is not (30.6 against 44.3).
+4. **The 2Wiki gain sits in one question type:** compositional +15.9 EM (402 questions). Bridge-comparison -1.3, comparison +1.2, inference +0.9.
+   Evidence only, BM25 start: comparison questions already have their evidence (97.5%); bridge-comparison needs 4 gold passages and usually lacks more than one, so one change rarely completes it (1.3 -> 6.4) although it adds a gold passage 70% of the time; inference evidence improves (51.9 -> 73.1) but the answers do not.
+5. **Why MuSiQue is weak:** my written explanation (3 and 4 hops need more than one repair) is only part of it. With BM25, a gold passage is added in only 9% of 2-hop questions too, so title links or the pair score do not find the right passage there.
+6. Ceiling with all gold evidence: +9.1 (2Wiki) and +12.4 EM (MuSiQue), first half of the questions.
+Health: 13 questions left out for length, 8 changes skipped for length, no cut or aborted answers.
+
+### Corrections that the report must state
+- The gap check became the main version (D49) after held-out EVIDENCE scores had been seen; no answers had. Those scores did not favour it for the agent (85.8 against 86.7), and the version without it also clears the bar (+6.3, +4.4).
+- Phase 3 reproduced the answer step only; the paper's retrieved passages were reused.
+- "3 seeds" means three disjoint samples of 500 questions.
 
 ## DROPPED method candidate: plain-first escalation (reports/PLAIN_FIRST.md)
 Ask plain RAG first without forcing a format. Keep a short answer (<= 5 words); run the agent only when the answer is long. A long answer usually means hedging.
@@ -157,6 +179,6 @@ Hop-position "robustness" results, the size of the hop-3 dose-response, diagnose
 - "3 seeds" is proposed as three disjoint question samples, because decoding is greedy.
 
 ## Next step
-1. User runs scripts/pair_repair_wide.py (6,600 calls, about 8 hours) and pastes the report.
-2. Then the second model: --short --model llama3.1:8b (about 3,700 calls, 4 to 5 hours).
-3. Report, then Phase 6. Do not change the method or the bar after seeing these answers. Do not rescue plain-first.
+1. User runs the second model: python scripts/pair_repair_wide.py --short --model llama3.1:8b (about 3,300 calls, 4 to 5 hours). It must pass on 2WikiMultiHopQA for the claim "holds across models".
+2. Phase 6 (Report): what worked, what failed, confidence, is it new, and ONE command that reproduces the results (does not exist yet).
+Do not change the method or the bar after seeing these answers. Do not rescue MuSiQue or plain-first.
