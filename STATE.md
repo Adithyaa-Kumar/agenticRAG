@@ -3,7 +3,7 @@ Updated 2026-12-28
 
 **Goal.** One credible AI/ML paper: a reproduced baseline, honest benchmark numbers, and **at least one method that finds or improves something in the relevant existing papers** (user requirement, 2026-12-26). A negative result is acceptable; a false positive is not.
 
-**Phase.** Six phases done (reports/FINAL_REPORT.md). **New method search, attempt 3: repair sets, stage 1 approved, waiting for the run (scripts/repair_set.py).**
+**Phase.** Six phases done; reproduce_all.py on the laptop: 78 of 78. **New method search: attempt 3 (repair sets) KILLED; attempt 4 (answer order and evidence value) stage 1 ready, waiting for the run (scripts/chain_reader.py).**
 
 ## Target (approved)
 **Question.** When an agentic RAG paper reports a gain over plain RAG, how much comes from better evidence and how much from asking for the answer differently?
@@ -157,6 +157,12 @@ Unfinished answers, repaired against original: 8 and 7 (2Wiki), 6 and 9 (MuSiQue
 - Phase 3 reproduced the answer step only; the paper's retrieved passages were reused.
 - "3 seeds" means three disjoint samples of 500 questions.
 
+### Attempt 3 RESULT: repair sets, KILLED (2026-12-28, reports/REPAIR_SET_STAGE1.md)
+234 two-chain questions, qwen2.5:7b. Full evidence 1.3 (original), 9.4 (one change), 73.9 (repair set); EM 20.1, 18.8, 16.7. Set minus one change -2.1 [-6.0, 1.7]; the bar was +5. With the missing gold inserted (112 questions) EM is 24.1.
+**Cause, as far as the logs show:** the reader. Blind guessing would score about 47. The paper's prompt asks for the answer before the reasoning. On HotpotQA with full evidence, 11.5 to 12.5% of questions have a wrong answer while the gold answer stands in the model's own reasoning (string match, upper estimate). The two-chain answers themselves have not been read yet; stage 1 of attempt 4 prints what kind they are.
+**This limits earlier results too:** every answer score in this project except the plain-prompt cells used the answer-first prompt. The comparisons stay fair, but the size of evidence gains may differ with a reasoning-first reader.
+Plain RAG with PairRepair minus the paper's best agent, same prompt (chosen after the run): +5.3 [3.3, 7.4].
+
 ## DROPPED method candidate: plain-first escalation (reports/PLAIN_FIRST.md)
 Ask plain RAG first without forcing a format. Keep a short answer (<= 5 words); run the agent only when the answer is long. A long answer usually means hedging.
 - Held-out half: EM 58.0 against 55.0 for always running the agent, +2.9 [1.6, 4.2]; contains +3.1 [1.9, 4.3]; agent needed for 38% of questions; paper-hardware time 2.7 s against 5.7 s.
@@ -190,7 +196,6 @@ Hop-position "robustness" results, the size of the hop-3 dose-response, diagnose
 - "3 seeds" is proposed as three disjoint question samples, because decoding is greedy.
 
 ## Next step
-1. User runs python scripts/repair_set.py (about 235 calls, about 20 minutes) and pastes the report. Rules: reports/REPAIR_SET_PROPOSAL.md.
-2. SURVIVES: stage 2 on fresh questions. KILLED: read why, then propose the next idea.
-3. **User rule (2026-12-28):** keep searching for a new method until a real dead end; only then write the paper with the present results. Safeguards: a kill rule before every run, unused questions for every final test, every attempt counted and reported.
-4. Still open: python scripts/reproduce_all.py on the laptop (expected: 78 of 78).
+1. User runs python scripts/chain_reader.py (about 800 calls, about 75 minutes) and pastes the report. Rules: reports/CHAIN_READER_RULES.md.
+2. If A or B passes: write stage 2 rules (fresh questions, second model, the agent comparison again with reasoning first). If both fail: next gap.
+3. **User rule (2026-12-28):** keep searching for a new method until a real dead end; only then write the paper with the present results. Safeguards: a kill rule before every run, unused questions for every final test, every attempt counted and reported (list in reports/REPAIR_SET_PROPOSAL.md).

@@ -103,3 +103,6 @@ python scripts/pair_repair_wide.py, 5,949 calls, about 4.7 s each. 2WikiMultiHop
 
 ## Second model and final check (2026-12-28)
 python scripts/pair_repair_wide.py --short --model llama3.1:8b. 2WikiMultiHopQA EM 25.8 -> 29.3, MuSiQue 15.9 -> 15.7. All results: python scripts/reproduce_all.py.
+
+## Attempt 3, stage 1 (2026-12-28)
+python scripts/repair_set.py, 146 new calls. KILLED: -2.1 [-6.0, 1.7]. reproduce_all.py on the laptop: 78 of 78.

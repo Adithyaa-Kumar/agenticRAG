@@ -110,3 +110,11 @@ Not peer reviewed, used as a control: V. Saravanan, MSc dissertation repository,
 |---|---|---|
 | **SFR 2612.02064** (read through a page summary; code announced, not released) | Trained sentence selector and query correction, one extra search outside the first 50 documents, no LLM; full evidence at 70 documents: HotpotQA 76.43 -> 87.27, 2Wiki 46.00 -> 71.10, MuSiQue 36.20 -> 43.55 (BGE) | Trained, never abstains, 70 documents, no answers |
 | SPARE-RAG (Information 17(10):1052) | LLM labels which passage covers which need, then repair and pruning | LLM calls, fixed candidate pool |
+
+## Attempts 3 and 4 (2026-12-28)
+| Work | What it does | Relevance |
+|---|---|---|
+| Structure Tax 2610.12056 (search result only) | Answer-first JSON hurts, most in small models | Known effect of order alone; our control |
+| Are We Done with Multi-Hop RAG 2612.35738 (first part read) | Audit with an answer-first reader (27B and 14B); most benchmark questions no longer measure retrieval | Its conclusion may depend on answer order; not tested by us |
+| SupportChain 2611.28519 (page summary) | Planner, hop notes, 3.5 to 16.9 calls per question | Closest to the chain reader; uses LLM calls to build the chains |
+| BridgeRAG 2604.03384, StepGap 2605.24733, D2R-RAG 2606.29377 (page summaries) | One bridge; LLM step checks; one repair per question | No chain-level diagnosis without an LLM |

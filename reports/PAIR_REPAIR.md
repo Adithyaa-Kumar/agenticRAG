@@ -18,6 +18,8 @@
 **2. TRAINED RANKER: SURVIVES on the same bar with a stricter 97.5% interval**   best agent +6.3 [4.9, 7.7], plain RAG +5.0 [3.7, 6.4]
    ranker minus main version, both systems averaged: +0.6 [-0.1, 1.2]; not shown to be better than the main version
 
+Added after the run, descriptive only: plain RAG with PairRepair minus the paper's best agent without it, same prompt: +5.3 [3.3, 7.4]
+
 ### Controls and ceiling (first sample, 500 questions)
 
 The ablation and the two controls always change exactly one passage, so the last column compares like with like.
@@ -52,6 +54,6 @@ The ablation and the two controls always change exactly one passage, so the last
 | best agent | still incomplete | 210 | 31.0 | 30.5 |
 
 drift check, 400 Phase 3 prompts asked again: same answer 98%, EM +0.2 [0.0, 0.8]
-changes skipped because the prompt would not fit: 0; prompts that look cut short: 0; answers stopped by the length limit: 0
+changes skipped because the prompt would not fit: 0; prompts that look cut short: 0; answers stopped by the length limit: 0; answers aborted by the repeat limit, scored as wrong: 0
 
 Scope: one model, one dataset, one paper's systems. The corpus is the paper's 46,319 passages, not all of Wikipedia. Gold labels are used only for scoring, for training the ranker on other questions, and in the ceiling row.

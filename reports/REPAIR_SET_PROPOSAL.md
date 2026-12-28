@@ -1,4 +1,4 @@
-# Proposal: diagnose each chain, then repair the set (2026-12-28, stage 1 approved)
+# Proposal: diagnose each chain, then repair the set (2026-12-28, KILLED at stage 1)
 
 **Origin.** The first idea of this project (fault diagnosis plus repair sets), rebuilt on real missing evidence and human gold labels. No injected faults, no LLM labels: the two things that broke the first version.
 
@@ -38,4 +38,5 @@
 |---|---|---|
 | 1 | Plain-first escalation | dropped |
 | 2 | PairRepair | passed on HotpotQA and 2Wiki, failed on MuSiQue |
-| 3 | Repair sets | stage 1 pending |
+| 3 | Repair sets | **KILLED** at stage 1: EM -2.1 [-6.0, 1.7] against one change, although full evidence rose from 9.4% to 73.9% |
+| 4 | Answer order hides evidence gains; chain-built output (reports/CHAIN_READER_RULES.md) | stage 1 pending |

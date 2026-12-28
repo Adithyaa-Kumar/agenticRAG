@@ -42,6 +42,6 @@
 
 **OVERALL: PARTLY GENERAL: 2WikiMultiHopQA only**
 
-left out because the original prompt does not fit: 13; changes skipped because the prompt would not fit: 8; prompts that look cut short: 0; largest prompt 3511 tokens; length limit: 0; aborted, scored as wrong: 0
+left out because the original prompt does not fit: 13; changes skipped because the prompt would not fit: 8; prompts that look cut short: 0; largest prompt 3511 tokens; length limit: 0; aborted, scored as wrong: 0; unfinished answers per arm: none
 
 Scope: Wikipedia-based sets whose passages carry titles. Each corpus is the union of its questions' passages, not all of Wikipedia. The KNIT-like row is my simplification, not the published system.

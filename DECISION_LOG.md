@@ -142,3 +142,6 @@ llama3.1:8b: PASS on 2WikiMultiHopQA, FAIL on MuSiQue. SFR (2612.02064) found in
 
 ## D55 (2026-12-28) Method search reopened: repair sets
 From the first idea of the project, on real missing evidence. Stage 1 kill test: repair set minus one change at least +5 EM, interval above 0, bridge-comparison questions. User decision: go on searching if it fails; the paper with the present results is the last resort. Attempts are counted in reports/REPAIR_SET_PROPOSAL.md.
+
+## D56 (2026-12-28) Attempt 3 killed, attempt 4 opened
+Repair sets: evidence up, answers not. The answer-first reader is the suspected cause. Attempt 4 tests whether answer order hides evidence gains, with a control for the known effect of order alone. The kill of attempt 3 stands.
