@@ -194,9 +194,13 @@ def check() -> str:
     return "\n".join(L) + "\n"
 
 
+MAX_NEW = 1024                                                           # answer limit in tokens; the longest of 6,500 qwen2.5:7b answers was 178
+
+
 def ask(host: str, model: str, prompt_kind: str, prompt: str) -> dict:
-    """Same route, messages and options as the paper's client (temperature 0, JSON mode for the agent prompt). Token log-probabilities are saved when the server offers them; they do not change the answer."""
-    body = {"model": model, "temperature": 0.0, "logprobs": True, "keep_alive": "30m",
+    """Same route, messages and options as the paper's client (temperature 0, JSON mode for the agent prompt). Token log-probabilities are saved when the server offers them; they do not change the answer.
+    MAX_NEW stops a model that never ends its JSON (seen with llama3.1:8b); such an answer is empty and scored as wrong, like an abort by the server."""
+    body = {"model": model, "temperature": 0.0, "max_tokens": MAX_NEW, "logprobs": True, "keep_alive": "30m",
             "messages": ([{"role": "system", "content": BASE_SYS}] if prompt_kind == "plain" else []) + [{"role": "user", "content": prompt}]}
     if prompt_kind != "plain":
         body["response_format"] = {"type": "json_object"}
@@ -208,7 +212,10 @@ def ask(host: str, model: str, prompt_kind: str, prompt: str) -> dict:
                 o = json.loads(r.read())
             c = o["choices"][0]
             lp = ((c.get("logprobs") or {}).get("content")) or []
-            return {"response": c["message"]["content"] or "", "sec": round(time.perf_counter() - t0, 2), "ptok": (o.get("usage") or {}).get("prompt_tokens"), "finish": c.get("finish_reason"),
+            text, more = c["message"]["content"] or "", {}
+            if c.get("finish_reason") == "length" and prompt_kind != "plain" and parse_answer(prompt_kind, text) == text.strip()[:500]:
+                text, more = "", {"raw": text[:300]}                       # no complete JSON object before the limit
+            return {**more, "response": text, "sec": round(time.perf_counter() - t0, 2), "ptok": (o.get("usage") or {}).get("prompt_tokens"), "finish": c.get("finish_reason"),
                     "lp": [[x["token"], round(x["logprob"], 4)] for x in lp]}
         except urllib.error.HTTPError as e:
             msg = e.read().decode(errors="replace")[:300]

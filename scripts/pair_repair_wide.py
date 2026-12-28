@@ -190,7 +190,7 @@ def run(D: dict, a) -> str:
     order = sorted(B, key=lambda k: k[1] not in ("original", "main"))     # the main verdicts come first
     log = R.ROOT / "results" / "tables" / f"wide_{re.sub(r'[^A-Za-z0-9.]', '_', a.model)}.jsonl"
     log.parent.mkdir(parents=True, exist_ok=True)
-    done, todo = P.read_log(log, lambda x: x["key"]), {}
+    done, todo = {h: x for h, x in P.read_log(log, lambda x: x["key"]).items() if len(x.get("lp") or []) <= R.MAX_NEW}, {}    # one answer limit for every row
     for k in order:
         if B[k]["key"] not in done:
             todo.setdefault(B[k]["key"], k)
@@ -202,6 +202,8 @@ def run(D: dict, a) -> str:
             done[h] = {"key": h, "data": k[0], "arm": k[1], "qid": k[2], **R.ask(a.host, a.model, "agent", B[k]["prompt"])}
             f.write(json.dumps(done[h], ensure_ascii=False) + "\n")
             f.flush()
+            if done[h]["finish"] in ("length", "repeat_limit"):
+                print(f"  [note] call {i}: the model did not finish its answer ({done[h]['finish']}); recorded, going on", flush=True)
             if i in (10, 50) or i % 200 == 0 or i == len(todo):
                 el = time.perf_counter() - t0
                 print(f"  {i}/{len(todo)}  {el / i:.1f} s per call  about {el / i * (len(todo) - i) / 3600:.1f} h left", flush=True)
@@ -238,7 +240,7 @@ def report(D, B, done, skipped, arms, a) -> str:
     use = {B[k]["key"]: B[k]["prompt"] for k in B}
     fin = collections.Counter(done[h].get("finish") for h in use)
     L += ["", f"left out because the original prompt does not fit: {sum(v for k, v in skipped.items() if isinstance(k, str))}; changes skipped because the prompt would not fit: {sum(v for k, v in skipped.items() if not isinstance(k, str))}; "
-              f"prompts that look cut short: {sum(bool(done[h].get('ptok')) and done[h]['ptok'] < len(p) / 7 for h, p in use.items())}; largest prompt {max(done[h].get('ptok') or 0 for h in use)} tokens; length limit: {fin['length']}; aborted, scored as wrong: {fin['repeat_limit']}",
+              f"prompts that look cut short: {sum(bool(done[h].get('ptok')) and done[h]['ptok'] < len(p) / 7 for h, p in use.items())}; largest prompt {max(done[h].get('ptok') or 0 for h in use)} tokens; length limit: {fin['length']}; aborted, scored as wrong: {fin['repeat_limit']}; unfinished answers per arm: " + (", ".join(f"{SETS[n]} {m} {v}" for (n, m), v in sorted(collections.Counter((k[0], k[1]) for k in B if done[B[k]['key']].get('finish') in ('length', 'repeat_limit')).items())) or "none"),
           "", "Scope: Wikipedia-based sets whose passages carry titles. Each corpus is the union of its questions' passages, not all of Wikipedia. The KNIT-like row is my simplification, not the published system."]
     return "\n".join(L) + "\n"
 

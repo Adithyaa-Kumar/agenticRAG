@@ -179,6 +179,7 @@ Hop-position "robustness" results, the size of the hop-3 dose-response, diagnose
 - "3 seeds" is proposed as three disjoint question samples, because decoding is greedy.
 
 ## Next step
-1. User runs the second model: python scripts/pair_repair_wide.py --short --model llama3.1:8b (about 3,300 calls, 4 to 5 hours). It must pass on 2WikiMultiHopQA for the claim "holds across models".
+1. User runs the second model: python scripts/pair_repair_wide.py --short --model llama3.1:8b (about 3,300 calls, about 6 hours). It must pass on 2WikiMultiHopQA for the claim "holds across models".
+   The first try stopped twice on timeouts (answers that never end). Fixed with a 1,024-token answer limit; see the amendment in reports/WIDE_TEST_RULES.md. No llama score has been seen.
 2. Phase 6 (Report): what worked, what failed, confidence, is it new, and ONE command that reproduces the results (does not exist yet).
 Do not change the method or the bar after seeing these answers. Do not rescue MuSiQue or plain-first.

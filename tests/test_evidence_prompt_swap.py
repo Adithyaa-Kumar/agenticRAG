@@ -60,3 +60,19 @@ def test_repeat_limit_is_scored_as_wrong_not_retried_forever(monkeypatch):
     monkeypatch.setattr(r.time, "sleep", lambda s: None)
     a = r.ask("http://x", "m", "agent", "p")
     assert a["finish"] == "repeat_limit" and r.parse_answer("agent", a["response"]) == "" and len(calls) == 2
+
+
+def test_endless_json_is_cut_and_scored_as_wrong_but_a_finished_answer_is_kept(monkeypatch):
+    import io
+    import json
+    sent, replies = [], ['{"answer": "Par' + " " * 50, '{"answer": "Paris"}' + "\n" * 50]
+
+    def reply(req, timeout):
+        sent.append(json.loads(req.data))
+        text = replies[len(sent) - 1]
+        return io.BytesIO(json.dumps({"choices": [{"message": {"content": text}, "finish_reason": "length"}]}).encode())
+
+    monkeypatch.setattr(r.urllib.request, "urlopen", reply)
+    bad, good = r.ask("http://x", "m", "agent", "p"), r.ask("http://x", "m", "agent", "p")
+    assert sent[0]["max_tokens"] == r.MAX_NEW and bad["response"] == "" and bad["raw"].startswith('{"answer": "Par') and bad["finish"] == "length"
+    assert r.parse_answer("agent", good["response"]) == "Paris"

@@ -133,3 +133,6 @@ Agent +5.5 [4.3, 6.8], plain RAG +4.6 [3.4, 5.9], bar fixed beforehand. The gap 
 ## D52 (2026-12-28) Wider test: PASS on 2WikiMultiHopQA, FAIL on MuSiQue
 Bar kept at +2.0. MuSiQue (+1.6 [0.4, 2.8]) is reported as a fail, not as "nearly passed". The claim is limited to titled corpora in the style of HotpotQA and 2Wiki.
 Correction to D49: held-out evidence scores had been seen when the gap check became the main version; answers had not.
+
+## D53 (2026-12-28) Answer limit of 1,024 tokens
+Two llama3.1:8b runs stopped on repeated 10-minute timeouts. Limit added in ask(); unfinished answers count as wrong in both arms. No llama score had been seen.
