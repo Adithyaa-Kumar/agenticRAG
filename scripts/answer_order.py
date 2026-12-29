@@ -5,7 +5,8 @@ Readers:   paper   JSON of arXiv 2606.21553, answer first        reason  the sam
 Part 2wiki:  749 questions of 2WikiMultiHopQA (dev) that no part of this project has used; evidence: hybrid search, one change, repair set
 Part hotpot: 1,000 unused held-out HotpotQA questions; evidence of the paper's plain RAG and best agent, and plain RAG after PairRepair
 Rules in reports/ANSWER_ORDER_RULES.md, fixed before the run.
-python scripts\\answer_order.py --part 2wiki      then      python scripts\\answer_order.py --part hotpot         (resumable; --n 5 for a trial)"""
+python scripts\\answer_order.py --part 2wiki      then      python scripts\\answer_order.py --part hotpot         (resumable; --n 5 for a trial)
+Second model: python scripts\\answer_order.py --part 2wiki --short --model llama3.1:8b      (JSON readers only; verdict 2b then needs +2)"""
 from __future__ import annotations
 
 import argparse
@@ -130,6 +131,12 @@ def cells_hotpot(a) -> tuple[dict, dict, list, int]:
     return B, X, [("plain", "paper"), ("agent", "paper"), ("plain", "reason"), ("agent", "reason"), ("repaired", "paper"), ("repaired", "reason")], back
 
 
+def offered(x: dict) -> bool:
+    """The question itself names the gold answer, or the answer is yes or no: a comparison, not a chain."""
+    n = lambda t: " " + " ".join(re.findall(r"\w+", t.lower())) + " "
+    return any(n(y) in (" yes ", " no ") or n(y) in n(x["q"]) for y in x["answers"])
+
+
 def gate(two: tuple, every: tuple, line: tuple) -> list[str]:
     """Fixed order: each step counts only if the one before it passed."""
     a = two[0] >= 10 and two[1] > 0
@@ -144,6 +151,7 @@ def main() -> int:
     ap.add_argument("--model", default="qwen2.5:7b")
     ap.add_argument("--host", default="http://127.0.0.1:11434")
     ap.add_argument("--saved", action="store_true", help="use the saved answers only; Ollama is not needed")
+    ap.add_argument("--short", action="store_true", help="the two JSON readers only (second model)")
     a = ap.parse_args()
     a.host = "" if a.saved else a.host
     if not a.saved:
@@ -158,6 +166,7 @@ def main() -> int:
                 print(f"[FAIL] missing model. Run: ollama pull {m}")
                 return 2
     B, X, order, back = (cells_2wiki if a.part == "2wiki" else cells_hotpot)(a)
+    order = [c for c in order if not (a.short and c[1] in TAIL)]
     kind = lambda r: "direct" if r in TAIL else "agent"
     key = lambda r, p: hashlib.sha256((("text|" if r in TAIL else "") + p).encode()).hexdigest()[:24]
     tag = re.sub(r"[^A-Za-z0-9.]", "_", a.model)
@@ -195,20 +204,29 @@ def main() -> int:
         L.append(f"| {name[c[0]]} | {READERS[c[1]]} | {100 * np.mean([B[(*c, q)]['full'] for q in ids]):.1f} | {100 * em[c].mean():.1f} | {100 * f1[c].mean():.1f} |" + (f" {100 * em[c][two].mean():.1f} | {100 * em[c][~two].mean():.1f} |" if two.any() else ""))
     g = lambda new, old, r: em[new, r] - em[old, r]
     if a.part == "2wiki" and two.any():
-        d1, d2 = g("set", "original", "reason") - g("set", "original", "paper"), g("set", "original", "think") - g("set", "original", "direct")
-        v = gate(R.boot(d1[two]), R.boot(d1), R.boot(d2))
+        d1 = g("set", "original", "reason") - g("set", "original", "paper")
+        d2 = None if a.short else g("set", "original", "think") - g("set", "original", "direct")
+        v = gate(R.boot(d1[two]), R.boot(d1), (0, 0, 0) if a.short else R.boot(d2))
         L += ["", "gain from the repair set (EM, set minus original)", "", "| reader | all questions | two-chain | others |", "|---|---|---|---|"]
-        L += [f"| {READERS[r]} | {b(g('set', 'original', r))} | {b(g('set', 'original', r)[two])} | {b(g('set', 'original', r)[~two])} |" for r in READERS]
+        L += [f"| {READERS[r]} | {b(g('set', 'original', r))} | {b(g('set', 'original', r)[two])} | {b(g('set', 'original', r)[~two])} |" for r in READERS if ("set", r) in em]
         L += ["", f"**1a. HIDDEN EVIDENCE, two-chain questions: {small}{v[0]}**   gain with reasoning first minus gain with answer first {b(d1[two])} (needs at least +10, interval above 0)",
-              f"**1b. HIDDEN EVIDENCE, all question types: {small}{v[1]}**   {b(d1)} (needs the interval above 0)",
-              f"**1c. ALSO WITH PLAIN-TEXT PROMPTS: {small}{v[2]}**   {b(d2)} (needs the interval above 0)"]
+              f"**1b. HIDDEN EVIDENCE, all question types: {small}{v[1]}**   {b(d1)} (needs the interval above 0)"]
+        L += [] if a.short else [f"**1c. ALSO WITH PLAIN-TEXT PROMPTS: {small}{v[2]}**   {b(d2)} (needs the interval above 0)"]
         s, o = R.boot(g("set", "original", "reason")), R.boot(g("set", "one", "reason"))
         L += [f"**2a. REPAIR SET WITH REASONING FIRST: {small}{'PASS' if s[0] >= 2 and s[1] > 0 else 'FAIL'}**   minus original, all questions {P.fmt(s)} (needs at least +2, interval above 0)",
-              f"**2b. BETTER THAN ONE CHANGE: {small}{'PASS' if o[1] > 0 else 'NOT SHOWN'}**   {P.fmt(o)} on all questions, {b(g('set', 'one', 'reason')[two])} on two-chain questions"]
+              f"**2b. BETTER THAN ONE CHANGE: {small}{'PASS' if o[1] > 0 and o[0] >= 2 * a.short else 'NOT SHOWN'}**   {P.fmt(o)} on all questions{' (needs at least +2, interval above 0)' if a.short else ''}, {b(g('set', 'one', 'reason')[two])} on two-chain questions"]
         L += ["", "### What sort of answers on two-chain questions? (percent)", "", "| evidence | reader | right | wrong choice from the question | wrong yes/no | something the question did not offer | no answer |", "|---|---|---|---|---|---|---|"]
         for c in [c for c in order if c[0] != "one"]:
             k = collections.Counter(G.kind(y, X[q]) for q, y, t in zip(ids, ans[c], two) if t)
             L.append(f"| {name[c[0]]} | {READERS[c[1]]} | " + " | ".join(f"{100 * k[s] / two.sum():.0f}" for s in ("right", "wrong choice from the question", "wrong yes/no", "something the question did not offer", "no answer")) + " |")
+        # exploration, added 2026-12-29 after the qwen2.5:7b verdicts were known
+        pick = np.array([offered(X[q]) for q in ids]) & ~two
+        groups = {"two chains": two, "one comparison": pick, "one chain": ~two & ~pick, "all": two | True}
+        L += ["", "### Exploration only, no claim (added after the first model's verdicts were known)", "", "| what | " + " | ".join(f"{k} ({int(m.sum())})" for k, m in groups.items()) + " |", "|---|" + "---|" * len(groups)]
+        rows = {"one change minus original, answer first": g("one", "original", "paper"), "one change minus original, reasoning first": g("one", "original", "reason"), "repair set minus one change, answer first": g("set", "one", "paper"), "repair set minus one change, reasoning first": g("set", "one", "reason"),
+                "repair set gain, reasoning first minus answer first, JSON": d1, "one change gain, reasoning first minus answer first, JSON": g("one", "original", "reason") - g("one", "original", "paper")}
+        rows |= {} if a.short else {"repair set gain, reasoning first minus answer first, plain text": d2, "answer first: one line minus JSON, original evidence": em["original", "direct"] - em["original", "paper"]}
+        L += [f"| {k} | " + " | ".join(b(d[m]) if m.any() else "-" for m in groups.values()) + " |" for k, d in rows.items()]
     if a.part == "hotpot":
         ag = {r: R.boot(g("agent", "plain", r)) for r in ("paper", "reason")}
         word = lambda t: "HELPS" if t[1] > 0 else "HURTS" if t[2] < 0 else "NO DIFFERENCE SHOWN"

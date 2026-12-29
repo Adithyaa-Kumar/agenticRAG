@@ -29,3 +29,9 @@ def test_later_claims_count_only_after_the_earlier_ones():
     assert A.gate((12, 1, 20), (4, 1, 7), (3, 1, 5)) == ["PASS", "PASS", "PASS"]
     assert A.gate((9, 1, 20), (4, 1, 7), (3, 1, 5)) == ["FAIL", "NOT TESTED", "NOT TESTED"]
     assert A.gate((12, 1, 20), (4, -1, 7), (3, 1, 5)) == ["PASS", "FAIL", "NOT TESTED"]
+
+
+def test_offered_separates_comparisons_from_chains():
+    assert A.offered({"q": "Which film came out first, Blind Shaft or The Mask Of Fu Manchu?", "answers": ["The Mask of Fu Manchu"]})
+    assert A.offered({"q": "Are both people Danish?", "answers": ["no"]})
+    assert not A.offered({"q": "Who is the mother of the director of film Polish-Russian War?", "answers": ["Malgorzata Braunek"]})
