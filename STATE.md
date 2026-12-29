@@ -3,7 +3,7 @@ Updated 2026-12-28
 
 **Goal.** One credible AI/ML paper: a reproduced baseline, honest benchmark numbers, and **at least one method that finds or improves something in the relevant existing papers** (user requirement, 2026-12-26). A negative result is acceptable; a false positive is not.
 
-**Phase.** Six phases done; reproduce_all.py on the laptop: 78 of 78. **New method search: attempt 3 (repair sets) KILLED; attempt 4 (answer order and evidence value) stage 1 ready, waiting for the run (scripts/chain_reader.py).**
+**Phase.** Six phases done; all 78 results reproduced on the laptop. **Attempt 4: stage 1 SUPPORTED (answering first hides evidence gains). Stage 2, the final test on unused questions, is ready and waits for the run (scripts/answer_order.py).**
 
 ## Target (approved)
 **Question.** When an agentic RAG paper reports a gain over plain RAG, how much comes from better evidence and how much from asking for the answer differently?
@@ -163,6 +163,17 @@ Unfinished answers, repaired against original: 8 and 7 (2Wiki), 6 and 9 (MuSiQue
 **This limits earlier results too:** every answer score in this project except the plain-prompt cells used the answer-first prompt. The comparisons stay fair, but the size of evidence gains may differ with a reasoning-first reader.
 Plain RAG with PairRepair minus the paper's best agent, same prompt (chosen after the run): +5.3 [3.3, 7.4].
 
+### Attempt 4, stage 1 RESULT (2026-12-28, exploration set, reports/CHAIN_READER_STAGE1.md)
+| Evidence (234 two-chain questions) | EM, answer first (paper) | EM, reasoning first |
+|---|---|---|
+| hybrid search | 20.1 | 61.5 |
+| repair set | 16.7 | 71.4 |
+| missing gold inserted (112) | 24.1 | 80.4 |
+- **A SUPPORTED:** the repair set is worth -3.4 [-7.3, 0.4] with answer first and +9.8 [3.0, 16.7] with reasoning first; difference +13.2 [5.6, 20.9].
+- **B KILLED:** the output built from the chains scored 63.2, 8.1 below plain reasoning-first [-15.4, -0.9].
+- Answer first gives something the question did not offer in 63 to 70% of cases; reasoning first in 4 to 7%.
+- **Consequence:** the verdict on repair sets, the flat bridge-comparison results, and possibly the Phase 3 finding depend on the answer-first prompt. Stage 2 tests this. Until then, do not state "the agent's evidence gives no gain" without "under the paper's answer-first prompt".
+
 ## DROPPED method candidate: plain-first escalation (reports/PLAIN_FIRST.md)
 Ask plain RAG first without forcing a format. Keep a short answer (<= 5 words); run the agent only when the answer is long. A long answer usually means hedging.
 - Held-out half: EM 58.0 against 55.0 for always running the agent, +2.9 [1.6, 4.2]; contains +3.1 [1.9, 4.3]; agent needed for 38% of questions; paper-hardware time 2.7 s against 5.7 s.
@@ -196,6 +207,6 @@ Hop-position "robustness" results, the size of the hop-3 dose-response, diagnose
 - "3 seeds" is proposed as three disjoint question samples, because decoding is greedy.
 
 ## Next step
-1. User runs python scripts/chain_reader.py (about 800 calls, about 75 minutes) and pastes the report. Rules: reports/CHAIN_READER_RULES.md.
-2. If A or B passes: write stage 2 rules (fresh questions, second model, the agent comparison again with reasoning first). If both fail: next gap.
+1. User runs python scripts/answer_order.py --part 2wiki, then --part hotpot, and pastes both reports. Rules: reports/ANSWER_ORDER_RULES.md.
+2. If 1a passes: second model, read arXiv 2610.12056 in full, then update reports/FINAL_REPORT.md. If it fails: next gap.
 3. **User rule (2026-12-28):** keep searching for a new method until a real dead end; only then write the paper with the present results. Safeguards: a kill rule before every run, unused questions for every final test, every attempt counted and reported (list in reports/REPAIR_SET_PROPOSAL.md).

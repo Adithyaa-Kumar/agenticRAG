@@ -106,3 +106,6 @@ python scripts/pair_repair_wide.py --short --model llama3.1:8b. 2WikiMultiHopQA 
 
 ## Attempt 3, stage 1 (2026-12-28)
 python scripts/repair_set.py, 146 new calls. KILLED: -2.1 [-6.0, 1.7]. reproduce_all.py on the laptop: 78 of 78.
+
+## Attempt 4, stage 1 (2026-12-28)
+python scripts/chain_reader.py, 754 new calls. EM with reasoning first: 61.5 (hybrid search), 71.4 (repair set), 80.4 (missing gold inserted, 112 questions).

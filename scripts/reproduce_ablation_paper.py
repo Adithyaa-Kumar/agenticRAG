@@ -208,7 +208,7 @@ def ask(host: str, model: str, prompt_kind: str, prompt: str) -> dict:
         raise SystemExit("[FAIL] an answer is missing from the saved logs; run without --saved to ask the model")
     body = {"model": model, "temperature": 0.0, "max_tokens": MAX_NEW, "logprobs": True, "keep_alive": "30m",
             "messages": ([{"role": "system", "content": BASE_SYS}] if prompt_kind == "plain" else []) + [{"role": "user", "content": prompt}]}
-    if prompt_kind != "plain":
+    if prompt_kind == "agent":
         body["response_format"] = {"type": "json_object"}
     for k in range(5):
         t0 = time.perf_counter()
@@ -219,7 +219,7 @@ def ask(host: str, model: str, prompt_kind: str, prompt: str) -> dict:
             c = o["choices"][0]
             lp = ((c.get("logprobs") or {}).get("content")) or []
             text, more = c["message"]["content"] or "", {}
-            if c.get("finish_reason") == "length" and prompt_kind != "plain" and parse_answer(prompt_kind, text) == text.strip()[:500]:
+            if c.get("finish_reason") == "length" and prompt_kind == "agent" and parse_answer(prompt_kind, text) == text.strip()[:500]:
                 text, more = "", {"raw": text[:300]}                       # no complete JSON object before the limit
             return {**more, "response": text, "sec": round(time.perf_counter() - t0, 2), "ptok": (o.get("usage") or {}).get("prompt_tokens"), "finish": c.get("finish_reason"),
                     "lp": [[x["token"], round(x["logprob"], 4)] for x in lp]}
