@@ -39,3 +39,25 @@ What went wrong with answer first: 64 to 70% of its answers were something the q
 | 1a and 1b pass | The effect also holds on the 2Wiki mix, against IRCoT's direction; needs a second model and an explanation of the difference. |
 
 An idea this suggests, for exploration only: the direction may depend on question type (hidden when the question offers options to choose from, not hidden in one-chain questions). It can be looked at in the saved log, but it needs its own rule and unused questions before it is claimed.
+
+
+## Result, part 2wiki, qwen2.5:7b (2026-12-29, 736 questions, 13 left out for length)
+| Verdict | Printed | Reading |
+|---|---|---|
+| 1a two-chain | PASS, +15.3 [5.3, 25.3] | Stage 1 (+13.2) confirmed on unused questions |
+| 1b all questions | FAIL, +1.1 [-1.6, 3.8] | The claim is limited to two-chain questions, as the outcome table says |
+| 1c plain text | NOT TESTED, +4.1 [1.2, 7.1] | Must not be claimed: 1b failed first |
+| 2a repair set, reasoning first | PASS, +7.7 [5.3, 10.3] | Against the original evidence. One change alone gives most of it (38.6 against 32.5) |
+| 2b better than one change | PASS, +1.6 [0.1, 3.3] | **Not accepted as a method result, see the next paragraph** |
+
+**Error in these rules, found after the result.** Attempt 3 had fixed its final bar at "+2.0 or more against one change, interval above 0" (reports/REPAIR_SET_PROPOSAL.md). Rule 2b above asked only for an interval above 0, which is a lower bar for a killed idea. By the original bar +1.6 FAILS. PairRepair with one change stays the method; repair sets are not claimed as better.
+
+## Second model, llama3.1:8b, rules fixed 2026-12-29 before its run
+Same 2Wiki questions, the two JSON readers, three kinds of evidence (--short). It tests the model, not new questions.
+- 1a and 1b: same bars as above. 1a FAIL means the finding holds for one model only and is reported that way.
+- 2a: same bar. 2b: the original bar, at least +2.0 and an interval above 0.
+- The table "Exploration only" in the report was added after the first model's verdicts were known. It splits the questions into two chains, one comparison (the question names the gold answer, or yes/no) and one chain; on the 468 questions with an official type the split agrees on all of them. Nothing in it may be claimed without its own rule and unused questions.
+
+## Result, part hotpot, qwen2.5:7b (2026-12-29, 998 questions)
+- 3: agent's evidence against plain RAG's: answer first -2.6 [-4.9, -0.3] HURTS; reasoning first -0.5 [-3.0, 2.2] NO DIFFERENCE SHOWN; change +2.1 [-0.5, 4.8]. The Phase 3 conclusion (no gain from the agent's evidence) holds with both orders. Harm is not claimed: it was not seen on the 1,500 questions of Phase 3.
+- 4: PairRepair on plain RAG: +6.5 [5.0, 8.1] and +6.8 [5.1, 8.5]; change +0.3 [-1.2, 1.8].

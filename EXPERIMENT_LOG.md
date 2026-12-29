@@ -109,3 +109,9 @@ python scripts/repair_set.py, 146 new calls. KILLED: -2.1 [-6.0, 1.7]. reproduce
 
 ## Attempt 4, stage 1 (2026-12-28)
 python scripts/chain_reader.py, 754 new calls. EM with reasoning first: 61.5 (hybrid search), 71.4 (repair set), 80.4 (missing gold inserted, 112 questions).
+
+## Attempt 4, final test, part 2wiki (2026-12-29)
+python scripts/answer_order.py --part 2wiki, qwen2.5:7b, 736 questions, 4,946 calls at about 4.2 s. No unfinished or empty answers; 6 changes did not fit.
+
+## Attempt 4, final test, part hotpot (2026-12-29)
+python scripts/answer_order.py --part hotpot, qwen2.5:7b, 998 questions, 4,796 calls at 4.2 s. One unfinished and one empty answer per answer-first cell, one empty per reasoning-first cell; scored as wrong.

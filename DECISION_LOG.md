@@ -151,3 +151,9 @@ Answer-first hides the gain of the repair set (+13.2 [5.6, 20.9]). Chain-built o
 
 ## D58 (2026-12-29) Claim of attempt 4 narrowed before its final result
 IRCoT Table 4 already crosses retrieval with the reader prompt and points the other way in 7 of 8 cells. Stage 2 runs unchanged; an outcome table was added to reports/ANSWER_ORDER_RULES.md before any stage 2 result was seen.
+
+## D59 (2026-12-29) Attempt 4, first final test
+1a PASS, 1b FAIL: the finding is limited to two-chain questions. Rule 2b had a lower bar than attempt 3 fixed (+2.0); by the original bar repair sets fail (+1.6), so they are not claimed. The original bar is used for the second model.
+
+## D60 (2026-12-29) The Phase 3 conclusion holds with reasoning first
+On 998 other HotpotQA questions the agent's evidence gives no gain with either answer order, and PairRepair gains +6.5 and +6.8. STATE.md was shortened; its full earlier text is in reports/STATE_HISTORY.md.
