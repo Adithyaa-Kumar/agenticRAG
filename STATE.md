@@ -1,5 +1,5 @@
 # STATE (read first in every session)
-Updated 2026-12-28
+Updated 2026-12-29
 
 **Goal.** One credible AI/ML paper: a reproduced baseline, honest benchmark numbers, and **at least one method that finds or improves something in the relevant existing papers** (user requirement, 2026-12-26). A negative result is acceptable; a false positive is not.
 
@@ -174,6 +174,11 @@ Plain RAG with PairRepair minus the paper's best agent, same prompt (chosen afte
 - Answer first gives something the question did not offer in 63 to 70% of cases; reasoning first in 4 to 7%.
 - **Consequence:** the verdict on repair sets, the flat bridge-comparison results, and possibly the Phase 3 finding depend on the answer-first prompt. Stage 2 tests this. Until then, do not state "the agent's evidence gives no gain" without "under the paper's answer-first prompt".
 
+### Novelty of attempt 4 after reading (2026-12-29): NARROWER THAN HOPED
+- arXiv 2610.12056 is read: it owns the answer-order effect and has no retrieval test. No conflict.
+- **IRCoT (2212.10509, Table 4) already crossed retrieval with direct and chain-of-thought readers.** From its numbers the retrieval gain is smaller with reasoning in 7 of 8 cells, the OPPOSITE direction to our stage 1. So the crossing is not new, and "answer-first hides evidence gains" must not be stated in general.
+- Still not found in the literature: the effect on two-chain questions, where our stage 1 showed it. Outcome table fixed in reports/ANSWER_ORDER_RULES.md before any stage 2 result was seen. Bars unchanged.
+
 ## DROPPED method candidate: plain-first escalation (reports/PLAIN_FIRST.md)
 Ask plain RAG first without forcing a format. Keep a short answer (<= 5 words); run the agent only when the answer is long. A long answer usually means hedging.
 - Held-out half: EM 58.0 against 55.0 for always running the agent, +2.9 [1.6, 4.2]; contains +3.1 [1.9, 4.3]; agent needed for 38% of questions; paper-hardware time 2.7 s against 5.7 s.
@@ -208,5 +213,5 @@ Hop-position "robustness" results, the size of the hop-3 dose-response, diagnose
 
 ## Next step
 1. User runs python scripts/answer_order.py --part 2wiki, then --part hotpot, and pastes both reports. Rules: reports/ANSWER_ORDER_RULES.md.
-2. If 1a passes: second model, read arXiv 2610.12056 in full, then update reports/FINAL_REPORT.md. If it fails: next gap.
+2. Read the result with the outcome table in reports/ANSWER_ORDER_RULES.md. If 1a passes: second model. If it fails: next gap.
 3. **User rule (2026-12-28):** keep searching for a new method until a real dead end; only then write the paper with the present results. Safeguards: a kill rule before every run, unused questions for every final test, every attempt counted and reported (list in reports/REPAIR_SET_PROPOSAL.md).

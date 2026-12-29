@@ -22,4 +22,20 @@ What went wrong with answer first: 64 to 70% of its answers were something the q
 - 3. Paper's agent evidence against plain RAG evidence, both readers, 1,000 HotpotQA questions: HELPS / HURTS / NO DIFFERENCE SHOWN by the interval. If the agent's evidence HELPS with reasoning first, our Phase 3 conclusion holds only for the paper's own prompt, and the final report must say so.
 - 4. PairRepair on plain RAG, both readers. Reported, no bar.
 
-**Limits known in advance.** One model in this stage. Wikipedia passages with titles. If 1a to 1c pass, a second model follows before any general claim. The full page of arXiv 2610.12056 (answer order in structured output) has not been read yet and must be before we claim novelty.
+**Limits known in advance.** One model in this stage. Wikipedia passages with titles. If 1a to 1c pass, a second model follows before any general claim.
+
+## Added 2026-12-29, before any stage 2 result was seen by the author of these rules
+**No verdict, bar or prompt above is changed.** This records what the newly read literature predicts, so that the reading of the result is fixed too.
+- arXiv 2610.12056 (main text and most of the appendix read; whole text searched for retrieval and evidence terms): field order (reasoning first or answer first), 5 models, GSM8K, LogicBench, MMLU, Spider. No retrieval, no evidence quality, no multi-hop QA. It owns "answer-first costs accuracy, most in small models". It does not test our interaction.
+- **IRCoT (arXiv 2212.10509, Table 4) already crosses retrieval with the reader prompt** (direct against chain-of-thought, few-shot, GPT3 and Flan-T5-XXL, answer F1). Computed from its table, the retrieval gain with reasoning minus the gain with direct answers is NEGATIVE in 7 of 8 cells (-0.5 to -8.5; the exception is +2.3). No intervals can be computed from the table.
+  - So crossing the two is NOT new, and on average over its questions the published direction is the opposite of 1b.
+- **Prediction written down now:** 1a may pass, 1b may well fail.
+
+| Outcome | What may be claimed |
+|---|---|
+| 1a fails | The finding is dropped. |
+| 1a passes, 1b fails | Only: on questions that compare two chains, answering first hides evidence gains in a small model. |
+| 1a passes, 1b interval entirely below 0 | As above, and on the full mix answer-first makes gains look LARGER, as in IRCoT. |
+| 1a and 1b pass | The effect also holds on the 2Wiki mix, against IRCoT's direction; needs a second model and an explanation of the difference. |
+
+An idea this suggests, for exploration only: the direction may depend on question type (hidden when the question offers options to choose from, not hidden in one-chain questions). It can be looked at in the saved log, but it needs its own rule and unused questions before it is claimed.

@@ -114,7 +114,10 @@ Not peer reviewed, used as a control: V. Saravanan, MSc dissertation repository,
 ## Attempts 3 and 4 (2026-12-28)
 | Work | What it does | Relevance |
 |---|---|---|
-| Structure Tax 2610.12056 (search result only) | Answer-first JSON hurts, most in small models | Known effect of order alone; our control |
-| Are We Done with Multi-Hop RAG 2612.35738 (first part read) | Audit with an answer-first reader (27B and 14B); most benchmark questions no longer measure retrieval | Its conclusion may depend on answer order; not tested by us |
+| Structure Tax 2610.12056 (PDF read by the assistant, main text and most of the appendix, 2026-12-29) | Field order in JSON and XML; GSM8K, LogicBench, MMLU, Spider; 5 models. Answer first is worst in small models (Llama-3.1-8B on GSM8K: JSON 31.0 against 80.2) | Owns the order effect. No retrieval or evidence test. Our control |
+| **IRCoT 2212.10509, Table 4** (page summary) | One-step and IRCoT retrieval, each with a direct and a chain-of-thought reader, 2 models, 4 datasets | **Closest design to attempt 4.** Computed by us: the retrieval gain is smaller with reasoning in 7 of 8 cells, the opposite of our stage 1. The authors only note that the ranking of systems holds with both readers |
+| PAR2-RAG 2603.29085 (page summary) | Two answer models, GPT-4.1 and the reasoning model o3 | Gap to ReAct and to Coverage Anchor shrinks with o3 on all datasets; gap to IRCoT is mixed. Different models, so not a test of order |
+| Evidence Interfaces 2607.17108 (page summary) | Varies evidence form, one direct prompt | No test of order |
+| Are We Done with Multi-Hop RAG 2612.35738 (whole page read as summaries, 2026-12-29) | Audit with an answer-first single-line reader (27B and 14B, 64 tokens); most benchmark questions no longer measure retrieval; no check with reasoning first found | Its conclusion may depend on answer order; not tested by us |
 | SupportChain 2611.28519 (page summary) | Planner, hop notes, 3.5 to 16.9 calls per question | Closest to the chain reader; uses LLM calls to build the chains |
 | BridgeRAG 2604.03384, StepGap 2605.24733, D2R-RAG 2606.29377 (page summaries) | One bridge; LLM step checks; one repair per question | No chain-level diagnosis without an LLM |

@@ -148,3 +148,6 @@ Repair sets: evidence up, answers not. The answer-first reader is the suspected 
 
 ## D57 (2026-12-28) Attempt 4: stage 1 supported, final test fixed
 Answer-first hides the gain of the repair set (+13.2 [5.6, 20.9]). Chain-built output killed. Final test on 749 unused 2WikiMultiHopQA and 1,000 unused HotpotQA questions with four readers; verdicts in a fixed order. The agent-against-plain finding of Phase 3 is tested again with reasoning first and may change.
+
+## D58 (2026-12-29) Claim of attempt 4 narrowed before its final result
+IRCoT Table 4 already crosses retrieval with the reader prompt and points the other way in 7 of 8 cells. Stage 2 runs unchanged; an outcome table was added to reports/ANSWER_ORDER_RULES.md before any stage 2 result was seen.
