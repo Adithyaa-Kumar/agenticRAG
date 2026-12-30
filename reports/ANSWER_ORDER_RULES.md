@@ -61,3 +61,9 @@ Same 2Wiki questions, the two JSON readers, three kinds of evidence (--short). I
 ## Result, part hotpot, qwen2.5:7b (2026-12-29, 998 questions)
 - 3: agent's evidence against plain RAG's: answer first -2.6 [-4.9, -0.3] HURTS; reasoning first -0.5 [-3.0, 2.2] NO DIFFERENCE SHOWN; change +2.1 [-0.5, 4.8]. The Phase 3 conclusion (no gain from the agent's evidence) holds with both orders. Harm is not claimed: it was not seen on the 1,500 questions of Phase 3.
 - 4: PairRepair on plain RAG: +6.5 [5.0, 8.1] and +6.8 [5.1, 8.5]; change +0.3 [-1.2, 1.8].
+
+## Result, second model, llama3.1:8b (2026-12-30, same 736 questions, --short)
+- **1a FAIL:** +8.0 [0.0, 16.0], below the bar of +10. By the rule fixed before the run, the finding holds for one model only (qwen2.5:7b) and is reported that way.
+- 1b NOT TESTED (+3.0 [0.4, 5.6], may not be claimed). 2a PASS (+4.5 [2.2, 6.8] against the original evidence). 2b NOT SHOWN (+0.1 [-1.4, 1.5]): repair sets are not better than one change.
+- **The picture is different from qwen2.5:7b:** reasoning first lowers EM here (27.4 -> 17.8 on all questions, 39.3 -> 13.3 on two-chain questions, original evidence). The explanation "answering first makes the model give something the question did not offer" does not carry over: here that share is 23% with answer first and 67% with reasoning first. Why is not known; the answers themselves have not been read yet.
+- On two-chain questions with answer first, better evidence lowers EM: repair set -8.0 [-14.0, -2.7].

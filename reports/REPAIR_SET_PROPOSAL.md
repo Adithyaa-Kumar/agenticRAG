@@ -39,6 +39,6 @@
 | 1 | Plain-first escalation | dropped |
 | 2 | PairRepair | passed on HotpotQA and 2Wiki, failed on MuSiQue |
 | 3 | Repair sets | **KILLED** at stage 1: EM -2.1 [-6.0, 1.7] against one change, although full evidence rose from 9.4% to 73.9% |
-| 4 | Answer order hides evidence gains (reports/CHAIN_READER_RULES.md, reports/ANSWER_ORDER_RULES.md) | stage 1 SUPPORTED: +13.2 [5.6, 20.9]; final test on unused questions: two-chain PASS +15.3 [5.3, 25.3], all questions FAIL +1.1 [-1.6, 3.8] |
+| 4 | Answer order hides evidence gains (reports/CHAIN_READER_RULES.md, reports/ANSWER_ORDER_RULES.md) | stage 1 SUPPORTED: +13.2 [5.6, 20.9]; final test on unused questions: two-chain PASS +15.3 [5.3, 25.3], all questions FAIL +1.1 [-1.6, 3.8]; second model llama3.1:8b FAIL, two-chain +8.0 [0.0, 16.0] against a bar of +10. **Finding limited to one model** |
 | 3, second look | Repair sets with a reasoning-first reader, unused questions | +7.7 [5.3, 10.3] against the original evidence, but +1.6 [0.1, 3.3] against one change: below the bar of +2.0 set for attempt 3. Not claimed |
 | 4b | Output built from the chains | **KILLED** at stage 1: -8.1 [-15.4, -0.9] against plain reasoning-first |
