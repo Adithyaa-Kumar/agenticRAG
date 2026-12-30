@@ -166,3 +166,6 @@ llama3.1:8b fails 1a (+8.0 [0.0, 16.0], bar +10), so the two-chain finding is no
 
 ## D63 (2026-12-30) Search goes on until 2027-01-06
 User decision: 7 days for runs and search, then writing. reports/RUN_HISTORY.md is the complete list of runs. Attempts 5 and 6 dropped on saved data without a laptop run; attempt 7 (rare-name links) reopened as a lead because title links reach only 30.9% of the incomplete MuSiQue questions.
+
+## D64 (2026-12-30) Wikipedia-scale evidence PASS; answers next
+All three settings pass the bar of +6.5 points. The answer test at the same scale goes ahead of attempt 7, because it decides whether PairRepair is the main method. Bar unchanged (+2.0 EM, interval above 0). Pair-score ablation added with its own rule.

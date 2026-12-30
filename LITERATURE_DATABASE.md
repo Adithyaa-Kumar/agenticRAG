@@ -131,3 +131,5 @@ Not peer reviewed, used as a control: V. Saravanan, MSc dissertation repository,
 | SPARE-RAG, Information 17(10):1052 (first half read as a summary) | Repair inside a fixed candidate pool, coverage judged by qwen2.5:7b | Same reader and datasets as ours; a comparison to consider |
 | Diagnosing Evidence Utilization 2606.06758; Beyond Retrieval Failure 2610.21184 | Errors that remain when the evidence is there | The 31% wrong with complete evidence is a known problem, not a new finding |
 | AAR 2604.20850 | Small trained model of passage associations, +10.1 Recall@5 on MuSiQue | A trained alternative where title links fail |
+
+**Title Anchors 2612.36692, page read as a summary on 2026-12-30.** spaCy names, title anchor weight 30, personalized PageRank from dense seeds. Corpora 6,457 / 9,765 / 11,597 passages, "not open Wikipedia" is its own stated limit. EM with Qwen2.5-7B-Instruct on the top five: 2Wiki 38.3 -> 47.7, HotpotQA 49.4 -> 54.4, MuSiQue 14.8 -> 19.6 (different start, corpus and prompt from ours, so not directly comparable). News: walk below BM25. Code: Zenodo 10.5281/zenodo.25393005. Candidate for the comparison run.

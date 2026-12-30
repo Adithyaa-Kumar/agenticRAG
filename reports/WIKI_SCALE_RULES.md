@@ -26,3 +26,12 @@ Why 6.5: in Phase 5 each point of completed evidence was worth about 0.32 EM (14
 ## Checked before the run (2026-12-30, no result on Wikipedia seen)
 - On the paper's own 46,319 passages the disk version gives the same result as scripts/pair_repair.py in 4,998 of 5,000 cases. The differences come from 35 titles that the paper's corpus holds twice and from titles written with "&amp;", which the disk version reads as "&".
 - That same run gives part B on the small corpus: 66.3 -> 83.4, gain +17.1 [14.7, 19.6]. It is the number to compare part B on Wikipedia with.
+
+## Result (2026-12-30, user's laptop, reports/WIKI_SCALE.md)
+| Start | Questions | Before | PairRepair, small corpus | PairRepair, all of Wikipedia | Gain | Minus control |
+|---|---|---|---|---|---|---|
+| A plain RAG | 2,500 | 74.7 | 89.2 | 83.7 | +9.0 [7.8, 10.1] | +8.9 [7.8, 10.1] |
+| A best agent | 2,500 | 68.5 | 85.8 | 78.9 | +10.4 [9.2, 11.6] | +7.3 [6.0, 8.6] |
+| B BM25 over Wikipedia | 1,000 | 38.3 | - | 57.4 | +19.1 [16.7, 21.6] | +19.4 [16.9, 21.9] |
+
+**All three PASS.** The candidates grow from a median of 54 to 1,450 (plain) and 35 to 1,231 (agent); the gain falls by about 40% from an identical start. A complete set was broken in 0.1 to 0.5% of questions. The small-corpus column equals the Phase 5 table.

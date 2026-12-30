@@ -127,3 +127,6 @@ python scripts/answer_order.py --part 2wiki --short --model llama3.1:8b, 736 que
 
 ## Attempts 5, 6 and 7, exploration on saved data (2026-12-30, workspace, no model calls)
 Rows 39 to 41 of reports/RUN_HISTORY.md. Also checked: 41 agent-prompt answers of Phase 3 are the word "low" (the confidence value written into the answer field). The model really wrote it and the paper's released answers contain 27 such cases, so scoring is unchanged.
+
+## PairRepair at Wikipedia scale, evidence only (2026-12-30)
+python scripts/pair_repair_wiki.py on the laptop: index in 9 minutes, 3.3 GB, 5,940 cases at 0.83 s. File sha256 17a06643f7b863ec1eb76c0d06e8ac6f7db0957a7bea68e84fb203825804e93e. All paper passages and all gold articles are in the snapshot.

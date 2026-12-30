@@ -42,6 +42,8 @@ def test_the_repair_makes_the_choices_of_pair_repair(world):
         for j, i in P.pick("gap", C, q, S):
             T = P.change(T, j, i)[0]
         assert V.repair(C, q, S)[0] == T == V.repair(W, q, S)[0]
+        for arm in ("gap", "rule", "alone"):
+            assert V.choices(C, q, S)[0][arm] == V.choices(W, q, S)[0][arm] == next(iter(P.pick(arm, C, q, S)), None)
         moved += T != S
     assert moved > 5
 

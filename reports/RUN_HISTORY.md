@@ -51,7 +51,8 @@ Model qwen2.5:7b on Ollama unless noted. [a, b] = 95% interval. "Where": L = use
 | 39 | 12-30 | Attempt 5, gap signal to predict wrong answers (W) | Phase 3 answers, 1,500 | AUC .772 -> .773 (plain), .758 -> .765 (agent) against the answer's own log-probability | DROPPED, no useful gain |
 | 40 | 12-30 | Attempt 6, reading: order passages, or keep only the best pairs (W) | Phase 3 answers; 2,500 explored | with complete evidence EM is 69.0 whatever the place of the later gold passage (59 to 71 where n >= 29); the best 3 pairs keep complete evidence for 70.6% against 88.7% | DROPPED before any model run |
 | 41 | 12-30 | Attempt 7, links through a shared rare name, evidence only (W) | used questions: MuSiQue 1,000, 2Wiki 1,000, HotpotQA 2,500 | see below | LEAD, second look at an idea set aside on 12-27 (D48) |
-| 42 | pending | PairRepair against 5,233,329 Wikipedia passages (L) | HotpotQA 2,500 x 2 + 1,000 | not run yet | rules in reports/WIKI_SCALE_RULES.md |
+| 42 | 12-30 | PairRepair against 5,233,329 Wikipedia passages, evidence only (L) | HotpotQA 2,500 x 2 + 1,000 | complete evidence: plain 74.7 -> 83.7, +9.0 [7.8, 10.1]; agent 68.5 -> 78.9, +10.4 [9.2, 11.6]; BM25 over Wikipedia 38.3 -> 57.4, +19.1 [16.7, 21.6] | PASS, all three |
+| 43 | pending | Answers at Wikipedia scale, and pair-score ablation (L) | same questions, about 4,600 calls | not run yet | rules in reports/WIKI_ANSWER_RULES.md |
 
 **Row 41, complete evidence in %, one change, BM25 start (HotpotQA: the paper's evidence). Five link settings were tried; all are shown.**
 | Links | MuSiQue (before 16.5) | 2Wiki (40.9) | HotpotQA plain (74.5) | HotpotQA agent (67.6) |

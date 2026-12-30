@@ -3,7 +3,7 @@ Updated 2026-12-30. The long version with every phase, table and limit is report
 
 **Goal.** One credible AI/ML paper: a reproduced baseline, honest benchmark numbers, and at least one method that finds or improves something in the relevant existing papers (user, 2026-12-26). A negative result is acceptable; a false positive is not.
 
-**Phase.** Six phases done; 78 of 78 results reproduced on the laptop. Attempt 4 is finished: its finding holds for one model only. **Now: the Wikipedia-scale test of PairRepair.**
+**Phase.** Six phases done; 78 of 78 results reproduced on the laptop. **PairRepair passed the Wikipedia-scale evidence test (2026-12-30). Now: the answers at that scale.**
 
 ## What stands
 All with qwen2.5:7b unless noted. EM change with 95% interval over questions.
@@ -33,6 +33,14 @@ All with qwen2.5:7b unless noted. EM change with 95% interval over questions.
 - On the 998 questions the gain does not visibly depend on the answer order: change +0.3 [-1.2, 1.8].
 - Plain RAG with PairRepair scored 64.4 and 63.7 there; the paper's best agent 55.3 and 56.4 (difference chosen after the run, no interval).
 
+**At Wikipedia scale (5,233,329 passages), evidence only, no LLM: PASS in all three settings** (reports/WIKI_SCALE.md)
+| Start | Complete evidence before | after, small corpus | after, all of Wikipedia | Gain at scale |
+|---|---|---|---|---|
+| paper's plain RAG, 2,500 | 74.7 | 89.2 | 83.7 | +9.0 [7.8, 10.1] |
+| paper's best agent, 2,500 | 68.5 | 85.8 | 78.9 | +10.4 [9.2, 11.6] |
+| BM25 over all of Wikipedia, 1,000 | 38.3 | - | 57.4 | +19.1 [16.7, 21.6] |
+- With the same start the gain falls by about 40% when the candidates grow from 54 to 1,450 (median). Answers at this scale are NOT tested yet.
+
 ### 3. The finding on two-chain questions (2Wiki, 150 unused questions): ONE MODEL ONLY
 - **llama3.1:8b FAILS the bar: +8.0 [0.0, 16.0], needed +10.** There reasoning first lowers EM (39.3 -> 13.3 on two-chain questions), so our explanation from qwen2.5:7b does not carry over. This is a side observation in the paper, not a contribution.
 - With qwen2.5:7b:
@@ -42,8 +50,8 @@ All with qwen2.5:7b unless noted. EM change with 95% interval over questions.
 - **Exploration only, no claim (736 questions, qwen2.5:7b).** With the JSON readers the direction differs by question type: two chains +15.3 [5.3, 25.3], one comparison -0.9 [-3.4, 1.7], one chain -3.0 [-5.3, -0.6]. With the plain-text readers no such flip is visible (+9.3, +4.3, +2.3; every interval includes 0). A one-line answer against answer-first JSON moves EM by +30.7, -26.7 and -6.0 in the three types, which cancels to -1.8 [-4.9, 1.4] overall.
 
 ## Main threats
-- Small corpora, all built from benchmark questions (HotpotQA 46,319 passages; 2Wiki 6,119 and 8,763; MuSiQue 11,656). All of Wikipedia is NOT tested.
-- Novelty of the method is narrow: SFR 2612.02064, KNIT 2612.30020, Title Anchors 2612.36692. No comparison with their code. Do not claim "first".
+- **Every answer (EM) result so far uses small corpora** built from benchmark questions (HotpotQA 46,319 passages; 2Wiki 6,119 and 8,763; MuSiQue 11,656). The evidence gain holds with all of Wikipedia; the answers are the next test. HotpotQA questions were written from linked introductions of this snapshot, which favours link following.
+- Novelty of the method is narrow: SFR 2612.02064, KNIT 2612.30020, Title Anchors 2612.36692. No comparison with their code. Do not claim "first". Title Anchors (page read as a summary, 2026-12-30): corpora of 6,457 to 11,597 passages, no pair scoring of passages, no repair of an existing system; same reader model, and **a larger gain than ours on MuSiQue (EM 14.8 -> 19.6)**. What we have and it does not: Wikipedia scale, pair scoring, repair of another system's evidence.
 - IRCoT (2212.10509, Table 4) already crossed retrieval with the reader prompt; its direction is the opposite of finding 3.
 - Exact match only; no human check of answers.
 - The held-out HotpotQA questions had been used for evidence scores before, not for answers.
@@ -60,9 +68,9 @@ Do not delete or edit old work until it is not needed. No v2/fix/final files: ed
 |---|---|---|
 | 5 | Gap signal to predict wrong answers | dropped: adds nothing to the answer's own log-probability |
 | 6 | Order the passages or keep only the best pairs | dropped: position does not matter, pruning loses 18 points of evidence |
-| 7 | **Links through a shared rare name, for text where titles are not named** | open lead: MuSiQue 16.5 -> 25.5 (titles 22.2), worse than titles on 2Wiki and HotpotQA. Used questions, five settings tried, so a final test needs unused MuSiQue questions. First set aside on 12-27 (D48). **Novelty weak on first look:** Title Anchors 2612.36692 already walks passage-entity links without an LLM and reports limited transfer to news (abstract and snippets seen; its MuSiQue part must be read next) |
+| 7 | **Links through a shared rare name, for text where titles are not named** | open lead: MuSiQue 16.5 -> 25.5 (titles 22.2), worse than titles on 2Wiki and HotpotQA. Used questions, five settings tried, so a final test needs unused MuSiQue questions. First set aside on 12-27 (D48). **Novelty weak:** Title Anchors 2612.36692 already walks passage-entity links without an LLM (+6.07 Recall@5 on MuSiQue; loses to BM25 on news). Lower priority than the Wikipedia answers |
 
 ## Next step
-1. User runs python scripts/pair_repair_wiki.py --n 20, then without --n, and pastes the report.
-2. Meanwhile, without the laptop: attempt 7. Read the closest papers first; then one rule that decides between title and name links, on used questions only; then freeze it, write the kill rule, and test on MuSiQue questions no idea was scored on.
+1. User runs python scripts/wiki_answers.py --n 5, then without --n (about 1.5 h of picking, then about 4,600 calls). Rules: reports/WIKI_ANSWER_RULES.md. Bar +2.0 EM in each of three settings; ablation C: pair scoring against single scoring at scale.
+2. If B passes: second model and a comparison with the closest published method at the same scale.
 3. 2027-01-06: stop searching. Update reports/FINAL_REPORT.md and write.

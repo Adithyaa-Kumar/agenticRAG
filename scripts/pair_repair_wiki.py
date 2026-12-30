@@ -198,8 +198,9 @@ class Wiki:
         return [r[0] for r in self.db.execute("select rowid from fts where fts match ? order by rank limit ?", (" OR ".join(f'"{x}"' for x in w), k))] if w else []
 
 
-def repair(C, question: str, S: list[int]) -> tuple[list[int], list[int]]:
-    """pair_repair.pick('gap') without the features that only the trained ranker needs. -> (new evidence, linked passages it could choose from)"""
+def choices(C, question: str, S: list[int]) -> tuple[dict, list[int]]:
+    """pair_repair.pick() for the arms gap, rule (no gap check) and alone (linked passage scored by itself), without the features that only the trained ranker needs.
+    -> (arm -> (passage, partner) or None, linked passages it could choose from)"""
     out, inn, sets = ((C.out.__getitem__, C.inn.__getitem__, C.set.__getitem__) if isinstance(C.set, list) else (C.out, C.inn, C.set))
     w = {x: C.idf(x) for x in set(C.stems(question))}
     tot, hit = sum(w.values()) or 1.0, {}
@@ -216,12 +217,21 @@ def repair(C, question: str, S: list[int]) -> tuple[list[int], list[int]]:
             if j not in own:
                 links[j].append(i)
     held = max((cov(i, j) for i in S for j in S if i < j and (j in out(i) or i in out(j))), default=0.0)
-    best = None
+    best = single = None
     for j in sorted(links):
         pair = [cov(i, j) for i in links[j]]
+        partner = links[j][int(np.argmax(pair))]
         if best is None or max(pair) > best[0]:
-            best = max(pair), j, links[j][int(np.argmax(pair))]
-    return (S if best is None or best[0] <= held else P.change(S, best[1], best[2])[0]), list(links)
+            best = max(pair), j, partner
+        if single is None or cov(j) > single[0]:
+            single = cov(j), j, partner
+    return {"gap": best[1:] if best and best[0] > held else None, "rule": best and best[1:], "alone": single and single[1:]}, list(links)
+
+
+def repair(C, question: str, S: list[int]) -> tuple[list[int], list[int]]:
+    """PairRepair, main version -> (new evidence, linked passages it could choose from)"""
+    c, links = choices(C, question, S)
+    return (P.change(S, *c["gap"])[0] if c["gap"] else S), links
 
 
 def quiet():
