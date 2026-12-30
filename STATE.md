@@ -3,7 +3,7 @@ Updated 2026-12-30. The long version with every phase, table and limit is report
 
 **Goal.** One credible AI/ML paper: a reproduced baseline, honest benchmark numbers, and at least one method that finds or improves something in the relevant existing papers (user, 2026-12-26). A negative result is acceptable; a false positive is not.
 
-**Phase.** Six phases done; 78 of 78 results reproduced on the laptop. **PairRepair passed the Wikipedia-scale evidence test (2026-12-30). Now: the answers at that scale.**
+**Phase.** Six phases done; 78 of 78 earlier results reproduced on the laptop. **PairRepair passed at Wikipedia scale for evidence and answers (2026-12-30) and is the main method. Now: confirmation of the nine-agent finding, then the second model.**
 
 ## What stands
 All with qwen2.5:7b unless noted. EM change with 95% interval over questions.
@@ -13,6 +13,10 @@ All with qwen2.5:7b unless noted. EM change with 95% interval over questions.
 - The paper's gain of the best agent over plain RAG is mostly the answer prompt: prompt +13.8 [11.5, 16.1], agent's evidence -0.7 [-2.7, 1.2].
 - **Checked again on 998 other questions with both answer orders (2026-12-29):** agent's evidence -2.6 [-4.9, -0.3] with answer first, -0.5 [-3.0, 2.2] with reasoning first. **No gain from the agent's evidence with either order.** "HURTS" is printed for answer first only; the first 1,500 questions did not show harm, so harm is not claimed.
 - The answer order alone makes no visible difference on HotpotQA: -1.0 [-3.1, 1.0] and +1.1 [-1.1, 3.3].
+
+- **All nine agent configurations of the paper, same prompt, exploration on 1,500 questions (2026-12-30):** none beats plain RAG; adjusted differences from -10.3 (1 step) to -0.7 (hybrid), highest upper end +1.2. As published they looked +2.9 to +12.5 better. Confirmation on 998 other questions: scripts/nine_agents.py, rule in reports/NINE_AGENTS_RULES.md, no model calls, NOT RUN YET.
+- Plain RAG holds complete evidence for 74.7% of the questions, more than any of the nine agents (23.2 to 68.5%).
+- **Cost:** the agent makes two model calls (decomposition is missing from the released call log but is in its code and timings: 2.9 s) and takes 5.6 s; the no-decomposition agent makes one and takes 2.5 s. PairRepair adds no model call. Do not say "the agent makes many calls".
 
 ### 2. The method: PairRepair (no LLM call, at most one passage changed)
 | Questions | Start | Reader | EM change |
@@ -39,7 +43,20 @@ All with qwen2.5:7b unless noted. EM change with 95% interval over questions.
 | paper's plain RAG, 2,500 | 74.7 | 89.2 | 83.7 | +9.0 [7.8, 10.1] |
 | paper's best agent, 2,500 | 68.5 | 85.8 | 78.9 | +10.4 [9.2, 11.6] |
 | BM25 over all of Wikipedia, 1,000 | 38.3 | - | 57.4 | +19.1 [16.7, 21.6] |
-- With the same start the gain falls by about 40% when the candidates grow from 54 to 1,450 (median). Answers at this scale are NOT tested yet.
+- With the same start the evidence gain falls by about 40% when the candidates grow from 54 to 1,450 (median).
+
+**Answers at Wikipedia scale, qwen2.5:7b, answer first: PASS in all three settings** (reports/WIKI_ANSWERS_qwen2.5_7b.md)
+| Start | Questions | EM before | EM after | Gain |
+|---|---|---|---|---|
+| BM25 over all of Wikipedia | 1,000 | 44.4 | 52.6 | **+8.2 [6.3, 10.1]** |
+| paper's plain RAG | 2,500 | 57.7 | 61.3 | +3.6 [2.6, 4.5] |
+| paper's best agent | 2,497 | 56.2 | 60.0 | +3.8 [3.0, 4.8] |
+- **Pair scoring is what works at scale:** +9.9 [7.4, 12.3] points of complete evidence over the best single linked passage (part B); +5.6 in both A settings.
+- **The gap check adds nothing at scale** (-0.1 [-0.7, 0.5] in part B). Report it as an ablation, not as a contribution.
+- Where the repair completed the evidence, EM went from 29.1 to 67.9 (part B, 196 questions).
+
+- **Where the gain comes from (HotpotQA held-out, small corpus):** only bridge questions, +17.7 (plain) and +21.3 (agent) points of complete evidence; comparison questions +0.0 and -0.2.
+- PairRepair raises complete evidence for all ten released systems, by 14.4 to 36.9 points (reports/PAIR_REPAIR_EVIDENCE.md). Systems with fewer than 10 passages also get one more passage, so compare with the BM25 control.
 
 ### 3. The finding on two-chain questions (2Wiki, 150 unused questions): ONE MODEL ONLY
 - **llama3.1:8b FAILS the bar: +8.0 [0.0, 16.0], needed +10.** There reasoning first lowers EM (39.3 -> 13.3 on two-chain questions), so our explanation from qwen2.5:7b does not carry over. This is a side observation in the paper, not a contribution.
@@ -50,7 +67,7 @@ All with qwen2.5:7b unless noted. EM change with 95% interval over questions.
 - **Exploration only, no claim (736 questions, qwen2.5:7b).** With the JSON readers the direction differs by question type: two chains +15.3 [5.3, 25.3], one comparison -0.9 [-3.4, 1.7], one chain -3.0 [-5.3, -0.6]. With the plain-text readers no such flip is visible (+9.3, +4.3, +2.3; every interval includes 0). A one-line answer against answer-first JSON moves EM by +30.7, -26.7 and -6.0 in the three types, which cancels to -1.8 [-4.9, 1.4] overall.
 
 ## Main threats
-- **Every answer (EM) result so far uses small corpora** built from benchmark questions (HotpotQA 46,319 passages; 2Wiki 6,119 and 8,763; MuSiQue 11,656). The evidence gain holds with all of Wikipedia; the answers are the next test. HotpotQA questions were written from linked introductions of this snapshot, which favours link following.
+- **Wikipedia scale is tested on one dataset (HotpotQA) and one model.** 2Wiki and MuSiQue results use small corpora (6,119 to 11,656 passages). HotpotQA questions were written from linked introductions of this snapshot, which favours link following.
 - Novelty of the method is narrow: SFR 2612.02064, KNIT 2612.30020, Title Anchors 2612.36692. No comparison with their code. Do not claim "first". Title Anchors (page read as a summary, 2026-12-30): corpora of 6,457 to 11,597 passages, no pair scoring of passages, no repair of an existing system; same reader model, and **a larger gain than ours on MuSiQue (EM 14.8 -> 19.6)**. What we have and it does not: Wikipedia scale, pair scoring, repair of another system's evidence.
 - IRCoT (2212.10509, Table 4) already crossed retrieval with the reader prompt; its direction is the opposite of finding 3.
 - Exact match only; no human check of answers.
@@ -71,6 +88,10 @@ Do not delete or edit old work until it is not needed. No v2/fix/final files: ed
 | 7 | **Links through a shared rare name, for text where titles are not named** | open lead: MuSiQue 16.5 -> 25.5 (titles 22.2), worse than titles on 2Wiki and HotpotQA. Used questions, five settings tried, so a final test needs unused MuSiQue questions. First set aside on 12-27 (D48). **Novelty weak:** Title Anchors 2612.36692 already walks passage-entity links without an LLM (+6.07 Recall@5 on MuSiQue; loses to BM25 on news). Lower priority than the Wikipedia answers |
 
 ## Next step
-1. User runs python scripts/wiki_answers.py --n 5, then without --n (about 1.5 h of picking, then about 4,600 calls). Rules: reports/WIKI_ANSWER_RULES.md. Bar +2.0 EM in each of three settings; ablation C: pair scoring against single scoring at scale.
-2. If B passes: second model and a comparison with the closest published method at the same scale.
-3. 2027-01-06: stop searching. Update reports/FINAL_REPORT.md and write.
+1. User runs python scripts/nine_agents.py (seconds, no model): confirmation of the nine-agent finding.
+2. User runs python scripts/wiki_answers.py --part B --model llama3.1:8b (about 1,700 calls): second model. Rule in reports/WIKI_ANSWER_RULES.md.
+3. Comparison with one published method on the small corpora; hand check of about 100 answers; extend scripts/reproduce_all.py to every result after 2026-12-28.
+4. 2027-01-06 at the latest: stop and write. **Venue: an IEEE conference through the user's college and faculty mentor (user, 2026-12-30).** Similarity target below 12%; AI assistance must be disclosed.
+
+## Code audit (2026-12-30): no function changed
+Main scripts scanned for defects; none affects a result. scripts/wiki_answers.py now searches Wikipedia once per question (2,500 instead of 6,000 searches); an unused import, an unused variable and an empty f-string removed. Old and new versions gave identical reports and identical rows on 6,000 cases.

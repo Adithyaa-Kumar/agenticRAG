@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Answers with evidence repaired from all of Wikipedia, and the pair-score ablation at that scale. Rules: reports/WIKI_ANSWER_RULES.md, fixed before the run.
 Needs the index of pair_repair_wiki.py. Step 1 picks passages (processor only), step 2 asks the model. Resumable.
-python scripts\\wiki_answers.py            (--n 5 for a trial, --saved to print the report again without Ollama)"""
+python scripts\\wiki_answers.py            (--n 5 for a trial, --saved to print the report again without Ollama)
+Second model: python scripts\\wiki_answers.py --part B --model llama3.1:8b"""
 from __future__ import annotations
 
 import argparse
 import json
 import re
+import subprocess
 import time
 import urllib.request
 
@@ -27,6 +29,29 @@ def progress(n: int, total: int, t0: float, what: str):
         print(f"  {n}/{total}  {el / n:.1f} s per {what}  about {el / n * (total - n) / 3600:.1f} h left", flush=True)
 
 
+def gpu_temp() -> int | None:
+    try:
+        r = subprocess.run(["nvidia-smi", "--query-gpu=temperature.gpu", "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=10)
+        return int(r.stdout.split()[0])
+    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+        return None
+
+
+def cool(rest: float, limit: int):
+    """Between two calls only: rest, and above the limit wait until the GPU is 12 degrees cooler (10 minutes at most). Prompts and answers are not touched."""
+    time.sleep(rest)
+    t = gpu_temp() if limit else None
+    if t is None or t < limit:
+        return
+    print(f"  GPU at {t} C, waiting to cool down ...", flush=True)
+    for _ in range(60):
+        time.sleep(10)
+        t = gpu_temp()
+        if t is None or t <= limit - 12:
+            break
+    print(f"  going on at {t} C", flush=True)
+
+
 def append(path, row: dict, first: bool):
     with path.open("a", encoding="utf-8") as f:
         f.write(("\n" if first and f.tell() else "") + json.dumps(row, ensure_ascii=False) + "\n")   # a line cut off by a crash stays alone
@@ -35,7 +60,8 @@ def append(path, row: dict, first: bool):
 def pick_sets(W, small, data, questions, todo, path) -> dict:
     """(start, question) -> evidence ids and the choice of every arm"""
     done = P.read_log(path, lambda x: (x["start"], x["qid"]))
-    left = [k for k in todo if k not in done]
+    place = {q: i for i, q in enumerate(questions)}
+    left = sorted((k for k in todo if k not in done), key=lambda k: place[k[1]])       # all starts of a question together: one search instead of up to three
     print(f"step 1, picking passages: {len(todo)} cases, {len(left)} to do", flush=True)
     t0 = time.perf_counter()
     for n, (e, q) in enumerate(left, 1):
@@ -94,9 +120,13 @@ def main() -> int:
     ap.add_argument("--n", type=int, default=0, help="first n questions of each part, for a trial")
     ap.add_argument("--model", default="qwen2.5:7b")
     ap.add_argument("--host", default="http://127.0.0.1:11434")
+    ap.add_argument("--part", choices=("all", "B"), default="all", help="B = search over all of Wikipedia only (second model)")
+    ap.add_argument("--rest", type=float, default=0, help="seconds of rest after every call, against heat")
+    ap.add_argument("--max-temp", type=int, default=0, help="wait when the GPU reaches this temperature in C")
     ap.add_argument("--saved", action="store_true", help="use the saved answers only")
     a = ap.parse_args()
     a.host = "" if a.saved else a.host
+    parts = {e: name for e, name in START.items() if a.part == "all" or e == "wiki"}
     if not (V.DATA / "wiki.sqlite").exists():
         print("[FAIL] the Wikipedia index is missing. Run: python scripts\\pair_repair_wiki.py --n 20")
         return 2
@@ -117,7 +147,7 @@ def main() -> int:
     held = [q for q in R.held_out(data["agent"])["held out"] if all(data[e][q]["prompt"] for e in data)]
     questions = {q: R.parse_plain(data["plain"][q]["prompt"])[1] for q in held}
     phase3 = {q for s in R.plan(500)[0] for q in s}
-    todo = [("wiki", q) for q in [q for q in held if q not in phase3][: a.n or 1000]] + [(e, q) for e in ("plain", "agent") for q in held[: a.n or None]]
+    todo = [("wiki", q) for q in [q for q in held if q not in phase3][: a.n or 1000]] + [(e, q) for e in ("plain", "agent") if e in parts for q in held[: a.n or None]]
     tag = re.sub(r"[^A-Za-z0-9.]", "_", a.model)
     R.TABLES.mkdir(parents=True, exist_ok=True)
     sets = pick_sets(W, small, data, questions, todo, R.TABLES / "wiki_sets.jsonl")
@@ -132,6 +162,8 @@ def main() -> int:
         done[k] = {"key": k, "start": e, "qid": q, **R.ask(a.host, a.model, "agent", p)}
         append(log, done[k], n == 1)
         progress(n, len(ask), t0, "call")
+        if (a.rest or a.max_temp) and n < len(ask):
+            cool(a.rest, a.max_temp)
 
     trial, b = "TRIAL SIZE, NOT A RESULT: " if a.n else "", lambda d: P.fmt(R.boot(d))
     G = {q: {V.same(t) for t in gold[q]} for q in held}
@@ -140,7 +172,7 @@ def main() -> int:
     L = [f"# Answers with evidence repaired from {W.n:,} Wikipedia introductions", "", f"{a.model}, the paper's agent prompt, answer first. Method frozen.", "",
          "| start | questions | repaired | complete evidence | EM | F1 | EM gain | F1 gain |", "|---|---|---|---|---|---|---|---|"]
     verdicts, why = [], ["", "### Where the gain comes from", "", "| start | group | questions | EM before | EM after |", "|---|---|---|---|---|"]
-    for e, name in START.items():
+    for e, name in parts.items():
         ids = [q for s, q in B if s == e]
         new = {q: P.change(sets[e, q]["S"], *sets[e, q]["arms"]["gap"])[0] if B[e, q][2] else sets[e, q]["S"] for q in ids}
         f0, f1 = (np.array([full(q, S) for q, S in z]) for z in ([(q, sets[e, q]["S"]) for q in ids], new.items()))
@@ -154,7 +186,7 @@ def main() -> int:
             if k.any():
                 why.append(f"| {name} | {g} | {int(k.sum())} | {s(m['em'][0][k])} | {s(m['em'][1][k])} |")
     abl = ["", "### Ablation at full scale, complete evidence (all picked cases, no model)", "", "| start | cases | before | " + " | ".join(ARMS.values()) + " | pair minus single | gap check minus none |", "|---|---|---|" + "---|" * (len(ARMS) + 2)]
-    for e, name in START.items():
+    for e, name in parts.items():
         ids = [q for s, q in todo if s == e]
         z = {arm: np.array([full(q, P.change(sets[e, q]["S"], *c)[0] if (c := sets[e, q]["arms"][arm]) else sets[e, q]["S"]) for q in ids]) for arm in ARMS}
         d = R.boot(z["rule"] - z["alone"])
@@ -163,7 +195,7 @@ def main() -> int:
             verdicts.append(f"**C. PAIR SCORING MATTERS AT SCALE: {trial}{'PASS' if d[1] > 0 else 'FAIL'}**   part B, best pair minus best single passage {P.fmt(d)} (needs the interval above 0)")
     used = [done[P.key(p)] for v in B.values() for p in v[:2]]
     L += ["", *verdicts, *why, *abl, "", f"left out, original prompt too long: {len(long)}; repairs that did not fit: {back}; unfinished answers: {sum(x.get('finish') != 'stop' for x in used)}", "Rules: reports/WIKI_ANSWER_RULES.md"]
-    out = R.REPORTS / f"WIKI_ANSWERS_{tag}{'_trial' if a.n else ''}.md"
+    out = R.REPORTS / f"WIKI_ANSWERS_{tag}{'_B' if a.part == 'B' else ''}{'_trial' if a.n else ''}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(L) + "\n", encoding="utf-8")
     print("\n" + "\n".join(L) + f"\n\n-> reports/{out.name}")

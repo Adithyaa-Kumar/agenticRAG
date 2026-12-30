@@ -169,3 +169,9 @@ User decision: 7 days for runs and search, then writing. reports/RUN_HISTORY.md 
 
 ## D64 (2026-12-30) Wikipedia-scale evidence PASS; answers next
 All three settings pass the bar of +6.5 points. The answer test at the same scale goes ahead of attempt 7, because it decides whether PairRepair is the main method. Bar unchanged (+2.0 EM, interval above 0). Pair-score ablation added with its own rule.
+
+## D65 (2026-12-30) The prompt finding is widened from one agent to nine
+Released answers allow the same-prompt comparison for all nine configurations, with the machine offset removed through the hybrid system that we reran. The 1,500 Phase 3 questions are exploration; the rule for the 998 others was fixed before they were scored. Venue changed to an IEEE conference through the faculty mentor.
+
+## D66 (2026-12-30) PairRepair is the main method
+Answers at Wikipedia scale pass in all three settings and pair scoring passes its ablation. The gap check is demoted to an ablation. Next: nine-agent confirmation, second model on part B.

@@ -52,7 +52,10 @@ Model qwen2.5:7b on Ollama unless noted. [a, b] = 95% interval. "Where": L = use
 | 40 | 12-30 | Attempt 6, reading: order passages, or keep only the best pairs (W) | Phase 3 answers; 2,500 explored | with complete evidence EM is 69.0 whatever the place of the later gold passage (59 to 71 where n >= 29); the best 3 pairs keep complete evidence for 70.6% against 88.7% | DROPPED before any model run |
 | 41 | 12-30 | Attempt 7, links through a shared rare name, evidence only (W) | used questions: MuSiQue 1,000, 2Wiki 1,000, HotpotQA 2,500 | see below | LEAD, second look at an idea set aside on 12-27 (D48) |
 | 42 | 12-30 | PairRepair against 5,233,329 Wikipedia passages, evidence only (L) | HotpotQA 2,500 x 2 + 1,000 | complete evidence: plain 74.7 -> 83.7, +9.0 [7.8, 10.1]; agent 68.5 -> 78.9, +10.4 [9.2, 11.6]; BM25 over Wikipedia 38.3 -> 57.4, +19.1 [16.7, 21.6] | PASS, all three |
-| 43 | pending | Answers at Wikipedia scale, and pair-score ablation (L) | same questions, about 4,600 calls | not run yet | rules in reports/WIKI_ANSWER_RULES.md |
+| 43 | 12-30 | Answers at Wikipedia scale, and pair-score ablation (L) | same questions, 4,121 new calls + trial | EM: BM25 over Wikipedia 44.4 -> 52.6, +8.2 [6.3, 10.1]; plain 57.7 -> 61.3, +3.6 [2.6, 4.5]; agent 56.2 -> 60.0, +3.8 [3.0, 4.8]; pair minus single scoring +9.9 [7.4, 12.3] points of evidence; gap check -0.1 [-0.7, 0.5] | PASS, all four; gap check adds nothing |
+| 44 | 12-30 | Nine released agent configurations against plain RAG, same prompt, exploration (W) | Phase 3 questions, 1,500, no calls | adjusted differences -10.3 to -0.7 EM; highest upper end +1.2; as published +2.9 to +12.5 | no configuration gains; confirmation on 998 others pending (scripts/nine_agents.py) |
+| 45 | 12-30 | PairRepair evidence by question type (W) | HotpotQA held-out 2,500, small corpus | bridge (2,036): plain +17.7 [16.1, 19.4], agent +21.3 [19.6, 23.1]; comparison (464): +0.0 and -0.2 [-0.6, 0.0] | descriptive |
+| 46 | pending | Wikipedia scale, part B, llama3.1:8b (L) | 1,000 questions, about 1,700 calls | not run yet | rule in reports/WIKI_ANSWER_RULES.md |
 
 **Row 41, complete evidence in %, one change, BM25 start (HotpotQA: the paper's evidence). Five link settings were tried; all are shown.**
 | Links | MuSiQue (before 16.5) | 2Wiki (40.9) | HotpotQA plain (74.5) | HotpotQA agent (67.6) |

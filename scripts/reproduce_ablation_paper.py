@@ -282,7 +282,7 @@ def report(samples: list[list[str]], data: dict, done: dict, model: str) -> str:
     ans = {c: [parse_answer(c[1], done[(*c, q)]["response"]) for q in ids] for c in CELLS}
     S = {c: {k: np.array([fn(a, g) for a, g in zip(v, gold)]) for k, fn in metrics.items()} for c, v in ans.items()}
     paper = {c: {k: np.array([fn(data[c[0]][q]["pred"], g) for q, g in zip(ids, gold)]) for k, fn in metrics.items()} for c in (("plain", "plain"), ("agent", "agent"))}
-    PP, AP, PA, AA = ("plain", "plain"), ("agent", "plain"), ("plain", "agent"), ("agent", "agent")
+    PP, PA, AA = ("plain", "plain"), ("plain", "agent"), ("agent", "agent")
     fmt = lambda t: f"{t[0]:+.1f} [{t[1]:.1f}, {t[2]:.1f}]"
     parts = np.array_split(np.arange(len(ids)), SAMPLES)
     L = [f"## Level 2: evidence x prompt swap ({model}, {SAMPLES} samples x {len(samples[0])} questions, held-out half only)", "",

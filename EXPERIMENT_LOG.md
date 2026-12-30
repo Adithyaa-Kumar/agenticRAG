@@ -130,3 +130,6 @@ Rows 39 to 41 of reports/RUN_HISTORY.md. Also checked: 41 agent-prompt answers o
 
 ## PairRepair at Wikipedia scale, evidence only (2026-12-30)
 python scripts/pair_repair_wiki.py on the laptop: index in 9 minutes, 3.3 GB, 5,940 cases at 0.83 s. File sha256 17a06643f7b863ec1eb76c0d06e8ac6f7db0957a7bea68e84fb203825804e93e. All paper passages and all gold articles are in the snapshot.
+
+## Answers at Wikipedia scale (2026-12-30)
+python scripts/wiki_answers.py, qwen2.5:7b, 4,121 calls after the trial at 3.6 to 4.3 s, paused once because of heat and resumed (1,773 calls left). 3 questions left out for length, 6 unfinished answers.

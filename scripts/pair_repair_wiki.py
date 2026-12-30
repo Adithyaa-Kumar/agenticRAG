@@ -12,7 +12,6 @@ import ctypes
 import gzip
 import html
 import json
-import math
 import re
 import shutil
 import sqlite3

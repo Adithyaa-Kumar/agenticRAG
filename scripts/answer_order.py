@@ -234,7 +234,7 @@ def main() -> int:
               f"**4. PAIRREPAIR ON PLAIN RAG:** {small}answer first {b(g('repaired', 'plain', 'paper'))}; reasoning first {b(g('repaired', 'plain', 'reason'))}; change {b(g('repaired', 'plain', 'reason') - g('repaired', 'plain', 'paper'))}",
               f"order alone (reasoning first minus answer first): plain RAG {b(em['plain', 'reason'] - em['plain', 'paper'])}, agent {b(em['agent', 'reason'] - em['agent', 'paper'])}"]
     fin = collections.Counter((c, done[key(c[1], B[(*c, q)]["p"])].get("finish")) for c in order for q in ids)
-    L += ["", f"changes that did not fit: {back}; unfinished answers: " + (", ".join(f"{name[c[0]]} / {c[1]} {n}" for (c, x), n in fin.items() if x in ("length", "repeat_limit")) or "none") + f"; empty answers: " + (", ".join(f"{name[c[0]]} / {c[1]} {sum(not y for y in v)}" for c, v in ans.items() if any(not y for y in v)) or "none")]
+    L += ["", f"changes that did not fit: {back}; unfinished answers: " + (", ".join(f"{name[c[0]]} / {c[1]} {n}" for (c, x), n in fin.items() if x in ("length", "repeat_limit")) or "none") + "; empty answers: " + (", ".join(f"{name[c[0]]} / {c[1]} {sum(not y for y in v)}" for c, v in ans.items() if any(not y for y in v)) or "none")]
     text = "\n".join(L) + "\n"
     out = R.REPORTS / f"ANSWER_ORDER_{a.part}_{tag}{'_trial' if a.n else ''}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
