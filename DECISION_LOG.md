@@ -157,3 +157,12 @@ IRCoT Table 4 already crosses retrieval with the reader prompt and points the ot
 
 ## D60 (2026-12-29) The Phase 3 conclusion holds with reasoning first
 On 998 other HotpotQA questions the agent's evidence gives no gain with either answer order, and PairRepair gains +6.5 and +6.8. STATE.md was shortened; its full earlier text is in reports/STATE_HISTORY.md.
+
+## D61 (2026-12-30) Wikipedia-scale test, evidence only
+Approved by the user. PairRepair stays frozen; the corpus grows from 46,319 to 5,233,329 passages. Bar +6.5 points of full evidence (what +2.0 EM needs), interval above 0, and better than the next BM25 passage, in three settings. Rules fixed before the data was downloaded.
+
+## D62 (2026-12-30) Attempt 4 closed: one model only
+llama3.1:8b fails 1a (+8.0 [0.0, 16.0], bar +10), so the two-chain finding is not a contribution. PairRepair shows no gain with llama3.1:8b and answer first on the 736 questions (+1.5 [-0.3, 3.3]); the earlier +3.4 on 987 questions must be reported together with it.
+
+## D63 (2026-12-30) Search goes on until 2027-01-06
+User decision: 7 days for runs and search, then writing. reports/RUN_HISTORY.md is the complete list of runs. Attempts 5 and 6 dropped on saved data without a laptop run; attempt 7 (rare-name links) reopened as a lead because title links reach only 30.9% of the incomplete MuSiQue questions.

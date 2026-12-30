@@ -1,9 +1,9 @@
 # STATE (read first in every session)
-Updated 2026-12-29, night. The long version with every phase, table and limit is reports/STATE_HISTORY.md.
+Updated 2026-12-30. The long version with every phase, table and limit is reports/STATE_HISTORY.md.
 
 **Goal.** One credible AI/ML paper: a reproduced baseline, honest benchmark numbers, and at least one method that finds or improves something in the relevant existing papers (user, 2026-12-26). A negative result is acceptable; a false positive is not.
 
-**Phase.** Six phases done; 78 of 78 results reproduced on the laptop. Attempt 4: both final tests with qwen2.5:7b done. **Waiting for the second model (llama3.1:8b, --short).**
+**Phase.** Six phases done; 78 of 78 results reproduced on the laptop. Attempt 4 is finished: its finding holds for one model only. **Now: the Wikipedia-scale test of PairRepair.**
 
 ## What stands
 All with qwen2.5:7b unless noted. EM change with 95% interval over questions.
@@ -22,16 +22,24 @@ All with qwen2.5:7b unless noted. EM change with 95% interval over questions.
 | HotpotQA, 998 others | plain RAG | answer first | +6.5 [5.0, 8.1] |
 | HotpotQA, 998 others | plain RAG | reasoning first | +6.8 [5.1, 8.5] |
 | 2Wiki, 987 | hybrid search | answer first | +6.6 [4.9, 8.4] |
-| 2Wiki, 736 others | hybrid search | both | +5.9 and +6.1 from rounded EM; run --part 2wiki --saved for the intervals |
+| 2Wiki, 736 others | hybrid search | answer first | +5.8 [3.9, 7.9] |
+| 2Wiki, 736 others | hybrid search | reasoning first | +6.1 [3.8, 8.4] |
 | 2Wiki, 987, llama3.1:8b | hybrid search | answer first | +3.4 [1.8, 5.1] |
+| 2Wiki, 736 others, llama3.1:8b | hybrid search | answer first | **+1.5 [-0.3, 3.3], no gain shown** |
+| 2Wiki, 736 others, llama3.1:8b | hybrid search | reasoning first | +4.3 [2.2, 6.5] |
 | MuSiQue, 1,000 | hybrid search | answer first | +1.6 [0.4, 2.8], below the bar: FAIL |
 | MuSiQue, 1,000, llama3.1:8b | hybrid search | answer first | -0.2 [-1.2, 0.8]: FAIL |
+- **With llama3.1:8b the gain is smaller and not steady** (+3.4, +1.5, +4.3 on 2Wiki; none on MuSiQue). Exploration: one-chain questions gain in both models and both readers (+4.7 to +8.9); two-chain questions with answer first lose with llama (-6.0 [-11.3, -1.3]), and so do comparisons with reasoning first (-6.0 [-11.2, -1.7]).
 - On the 998 questions the gain does not visibly depend on the answer order: change +0.3 [-1.2, 1.8].
 - Plain RAG with PairRepair scored 64.4 and 63.7 there; the paper's best agent 55.3 and 56.4 (difference chosen after the run, no interval).
 
-### 3. The finding on two-chain questions (2Wiki, 150 unused questions)
+### 3. The finding on two-chain questions (2Wiki, 150 unused questions): ONE MODEL ONLY
+- **llama3.1:8b FAILS the bar: +8.0 [0.0, 16.0], needed +10.** There reasoning first lowers EM (39.3 -> 13.3 on two-chain questions), so our explanation from qwen2.5:7b does not carry over. This is a side observation in the paper, not a contribution.
+- With qwen2.5:7b:
 - Better evidence is worth -2.7 [-7.3, 2.0] with answer first and +12.7 [4.0, 21.3] with reasoning first; difference +15.3 [5.3, 25.3]. PASS.
 - On all 736 questions +1.1 [-1.6, 3.8]: FAIL. Only two-chain questions may be named. Part of the low score comes from the paper's JSON prompt (a one-line answer scores 48.7 against 18.0).
+
+- **Exploration only, no claim (736 questions, qwen2.5:7b).** With the JSON readers the direction differs by question type: two chains +15.3 [5.3, 25.3], one comparison -0.9 [-3.4, 1.7], one chain -3.0 [-5.3, -0.6]. With the plain-text readers no such flip is visible (+9.3, +4.3, +2.3; every interval includes 0). A one-line answer against answer-first JSON moves EM by +30.7, -26.7 and -6.0 in the three types, which cancels to -1.8 [-4.9, 1.4] overall.
 
 ## Main threats
 - Small corpora, all built from benchmark questions (HotpotQA 46,319 passages; 2Wiki 6,119 and 8,763; MuSiQue 11,656). All of Wikipedia is NOT tested.
@@ -45,8 +53,16 @@ Plain-first escalation; repair sets (+1.6 [0.1, 3.3] over one change, bar +2.0; 
 
 ## Rules
 Do not delete or edit old work until it is not needed. No v2/fix/final files: edit the one source file and use git. Never tune on the test set, hard-code results or change the metric. Stop and report after each phase. A kill rule before every run, unused questions for every final test, every attempt counted.
-**User rule (2026-12-28):** keep searching for a new method until a real dead end; only then write the paper with the present results.
+**User decision (2026-12-30), replaces the rule of 2026-12-28:** run the Wikipedia test and keep searching for a gap and a method for 7 days. **The search ends 2027-01-06; then the paper is written with what holds.** Record every run in reports/RUN_HISTORY.md. The safeguards stay: a kill rule before every run, unused questions for every final test, every attempt counted.
+
+## Ideas (all in reports/RUN_HISTORY.md)
+| Attempt | Idea | State |
+|---|---|---|
+| 5 | Gap signal to predict wrong answers | dropped: adds nothing to the answer's own log-probability |
+| 6 | Order the passages or keep only the best pairs | dropped: position does not matter, pruning loses 18 points of evidence |
+| 7 | **Links through a shared rare name, for text where titles are not named** | open lead: MuSiQue 16.5 -> 25.5 (titles 22.2), worse than titles on 2Wiki and HotpotQA. Used questions, five settings tried, so a final test needs unused MuSiQue questions. First set aside on 12-27 (D48). **Novelty weak on first look:** Title Anchors 2612.36692 already walks passage-entity links without an LLM and reports limited transfer to news (abstract and snippets seen; its MuSiQue part must be read next) |
 
 ## Next step
-1. User runs python scripts/answer_order.py --part 2wiki --short --model llama3.1:8b, and --part 2wiki --saved for the breakdown, and pastes both.
-2. Then update reports/FINAL_REPORT.md. Proposed after that (needs the user's approval): test PairRepair with a Wikipedia-scale corpus, evidence only first, because the small corpus is the main threat.
+1. User runs python scripts/pair_repair_wiki.py --n 20, then without --n, and pastes the report.
+2. Meanwhile, without the laptop: attempt 7. Read the closest papers first; then one rule that decides between title and name links, on used questions only; then freeze it, write the kill rule, and test on MuSiQue questions no idea was scored on.
+3. 2027-01-06: stop searching. Update reports/FINAL_REPORT.md and write.

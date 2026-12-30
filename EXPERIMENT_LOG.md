@@ -115,3 +115,15 @@ python scripts/answer_order.py --part 2wiki, qwen2.5:7b, 736 questions, 4,946 ca
 
 ## Attempt 4, final test, part hotpot (2026-12-29)
 python scripts/answer_order.py --part hotpot, qwen2.5:7b, 998 questions, 4,796 calls at 4.2 s. One unfinished and one empty answer per answer-first cell, one empty per reasoning-first cell; scored as wrong.
+
+## Breakdown by question type from saved answers (2026-12-29)
+python scripts/answer_order.py --part 2wiki --saved, no calls. PairRepair on 736 unused questions: +5.8 [3.9, 7.9] and +6.1 [3.8, 8.4]. This row was added after the verdicts; the method itself was frozen.
+
+## Check of scripts/pair_repair_wiki.py (2026-12-30, workspace, not a result)
+Same outcome as scripts/pair_repair.py in 4,998 of 5,000 cases on the paper's corpus. With 5,233,329 stand-in passages: index built in 8 minutes, 4.4 GB on disk, about 1.2 GB of memory, 1.4 to 4.6 s per case.
+
+## Attempt 4, second model (2026-12-30)
+python scripts/answer_order.py --part 2wiki --short --model llama3.1:8b, 736 questions, 2,616 calls at 7.5 s. 5 to 9 unfinished answers per cell, scored as wrong.
+
+## Attempts 5, 6 and 7, exploration on saved data (2026-12-30, workspace, no model calls)
+Rows 39 to 41 of reports/RUN_HISTORY.md. Also checked: 41 agent-prompt answers of Phase 3 are the word "low" (the confidence value written into the answer field). The model really wrote it and the paper's released answers contain 27 such cases, so scoring is unchanged.

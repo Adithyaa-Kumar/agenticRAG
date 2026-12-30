@@ -121,3 +121,13 @@ Not peer reviewed, used as a control: V. Saravanan, MSc dissertation repository,
 | Are We Done with Multi-Hop RAG 2612.35738 (whole page read as summaries, 2026-12-29) | Audit with an answer-first single-line reader (27B and 14B, 64 tokens); most benchmark questions no longer measure retrieval; no check with reasoning first found | Its conclusion may depend on answer order; not tested by us |
 | SupportChain 2611.28519 (page summary) | Planner, hop notes, 3.5 to 16.9 calls per question | Closest to the chain reader; uses LLM calls to build the chains |
 | BridgeRAG 2604.03384, StepGap 2605.24733, D2R-RAG 2606.29377 (page summaries) | One bridge; LLM step checks; one repair per question | No chain-level diagnosis without an LLM |
+
+## Search of 2026-12-30 (snippets and page summaries, for attempts 5 to 7)
+| Paper | What it does | Meaning for us |
+|---|---|---|
+| Title Anchors 2612.36692 | LLM-free passage-entity walks; title anchors +4.27 Recall@5, entity-entity edges -0.16; limited transfer to news | Closest to attempt 7. Read in full before any claim |
+| Label-free abstention on evidence graphs 2610.24030; SURE-RAG 2605.03534 | Abstention from evidence structure; sufficiency checks | Attempt 5 is occupied, and our test found no gain |
+| SEAL-RAG 2512.10787 (page read as a summary) | "Replace, don't expand" at fixed size; an LLM finds gaps, writes queries, ranks | Owns the replace-at-fixed-size idea. PairRepair differs by using no LLM call and by scoring pairs |
+| SPARE-RAG, Information 17(10):1052 (first half read as a summary) | Repair inside a fixed candidate pool, coverage judged by qwen2.5:7b | Same reader and datasets as ours; a comparison to consider |
+| Diagnosing Evidence Utilization 2606.06758; Beyond Retrieval Failure 2610.21184 | Errors that remain when the evidence is there | The 31% wrong with complete evidence is a known problem, not a new finding |
+| AAR 2604.20850 | Small trained model of passage associations, +10.1 Recall@5 on MuSiQue | A trained alternative where title links fail |

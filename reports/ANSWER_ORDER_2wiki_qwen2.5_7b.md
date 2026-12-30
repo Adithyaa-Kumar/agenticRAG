@@ -43,4 +43,17 @@ gain from the repair set (EM, set minus original)
 | hybrid search | text, reasoning first | 45 | 26 | 4 | 24 | 1 |
 | repair set | text, reasoning first | 51 | 15 | 5 | 29 | 0 |
 
+### Exploration only, no claim (added after the first model's verdicts were known)
+
+| what | two chains (150) | one comparison (116) | one chain (470) | all (736) |
+|---|---|---|---|---|
+| one change minus original, answer first | +0.7 [-4.0, 5.3] | +0.0 [0.0, 0.0] | +8.9 [6.4, 11.7] | +5.8 [3.9, 7.9] |
+| one change minus original, reasoning first | +9.3 [1.3, 17.3] | -0.9 [-3.4, 1.7] | +6.8 [4.5, 9.2] | +6.1 [3.8, 8.4] |
+| repair set minus one change, answer first | -3.3 [-7.3, 0.7] | +0.0 [0.0, 0.0] | +2.3 [1.1, 3.8] | +0.8 [-0.4, 2.0] |
+| repair set minus one change, reasoning first | +3.3 [-4.0, 10.7] | +0.0 [0.0, 0.0] | +1.5 [0.4, 2.8] | +1.6 [0.1, 3.3] |
+| repair set gain, reasoning first minus answer first, JSON | +15.3 [5.3, 25.3] | -0.9 [-3.4, 1.7] | -3.0 [-5.3, -0.6] | +1.1 [-1.6, 3.8] |
+| one change gain, reasoning first minus answer first, JSON | +8.7 [-0.7, 18.0] | -0.9 [-3.4, 1.7] | -2.1 [-4.3, 0.0] | +0.3 [-2.0, 2.6] |
+| repair set gain, reasoning first minus answer first, plain text | +9.3 [-1.3, 20.7] | +4.3 [-0.9, 10.3] | +2.3 [-0.2, 5.1] | +4.1 [1.2, 7.1] |
+| answer first: one line minus JSON, original evidence | +30.7 [22.0, 39.3] | -26.7 [-36.2, -17.2] | -6.0 [-8.5, -3.6] | -1.8 [-4.9, 1.4] |
+
 changes that did not fit: 6; unfinished answers: none; empty answers: none
