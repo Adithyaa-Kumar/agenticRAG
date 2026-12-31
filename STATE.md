@@ -3,7 +3,7 @@ Updated 2026-12-30. The long version with every phase, table and limit is report
 
 **Goal.** One credible AI/ML paper: a reproduced baseline, honest benchmark numbers, and at least one method that finds or improves something in the relevant existing papers (user, 2026-12-26). A negative result is acceptable; a false positive is not.
 
-**Phase.** Six phases done; 78 of 78 earlier results reproduced on the laptop. **PairRepair passed at Wikipedia scale for evidence and answers (2026-12-30) and is the main method. Now: confirmation of the nine-agent finding, then the second model.**
+**Phase.** Six phases done; 78 of 78 earlier results reproduced on the laptop. **Both main claims are confirmed: no gain from the evidence of nine agents (same prompt), and PairRepair at Wikipedia scale with qwen2.5:7b. Now: second model, and the comparison with Title Anchors.**
 
 ## What stands
 All with qwen2.5:7b unless noted. EM change with 95% interval over questions.
@@ -14,7 +14,8 @@ All with qwen2.5:7b unless noted. EM change with 95% interval over questions.
 - **Checked again on 998 other questions with both answer orders (2026-12-29):** agent's evidence -2.6 [-4.9, -0.3] with answer first, -0.5 [-3.0, 2.2] with reasoning first. **No gain from the agent's evidence with either order.** "HURTS" is printed for answer first only; the first 1,500 questions did not show harm, so harm is not claimed.
 - The answer order alone makes no visible difference on HotpotQA: -1.0 [-3.1, 1.0] and +1.1 [-1.1, 3.3].
 
-- **All nine agent configurations of the paper, same prompt, exploration on 1,500 questions (2026-12-30):** none beats plain RAG; adjusted differences from -10.3 (1 step) to -0.7 (hybrid), highest upper end +1.2. As published they looked +2.9 to +12.5 better. Confirmation on 998 other questions: scripts/nine_agents.py, rule in reports/NINE_AGENTS_RULES.md, no model calls, NOT RUN YET.
+- **CONFIRMED for all nine agent configurations (2026-12-30, 998 questions, rule fixed first):** with the same prompt none gains from its evidence; adjusted differences -11.6 to -2.6 EM, highest upper end -0.3. As published they looked +3.0 to +12.0 better. On the 1,500 exploration questions: -10.3 to -0.7. Say "no gain"; "worse" only for sparse, no decomposition, no reranker and 1 step (both sets, 99.4%).
+- **Not explained by the number of passages:** cut to each agent's own number, plain RAG still holds complete evidence more often than all nine (by 2.9 to 41.9 points; added after the result).
 - Plain RAG holds complete evidence for 74.7% of the questions, more than any of the nine agents (23.2 to 68.5%).
 - **Cost:** the agent makes two model calls (decomposition is missing from the released call log but is in its code and timings: 2.9 s) and takes 5.6 s; the no-decomposition agent makes one and takes 2.5 s. PairRepair adds no model call. Do not say "the agent makes many calls".
 
@@ -88,9 +89,9 @@ Do not delete or edit old work until it is not needed. No v2/fix/final files: ed
 | 7 | **Links through a shared rare name, for text where titles are not named** | open lead: MuSiQue 16.5 -> 25.5 (titles 22.2), worse than titles on 2Wiki and HotpotQA. Used questions, five settings tried, so a final test needs unused MuSiQue questions. First set aside on 12-27 (D48). **Novelty weak:** Title Anchors 2612.36692 already walks passage-entity links without an LLM (+6.07 Recall@5 on MuSiQue; loses to BM25 on news). Lower priority than the Wikipedia answers |
 
 ## Next step
-1. User runs python scripts/nine_agents.py (seconds, no model): confirmation of the nine-agent finding.
-2. User runs python scripts/wiki_answers.py --part B --model llama3.1:8b (about 1,700 calls): second model. Rule in reports/WIKI_ANSWER_RULES.md.
-3. Comparison with one published method on the small corpora; hand check of about 100 answers; extend scripts/reproduce_all.py to every result after 2026-12-28.
+1. User runs python scripts/title_anchor_compare.py --check (evidence, no reader model), then without --check. Rules: reports/TITLE_ANCHOR_RULES.md. The method is rebuilt from the paper's description, with a guard against a weak copy.
+2. User runs python scripts/wiki_answers.py --part B --model llama3.1:8b --rest 3 --max-temp 78. Rule: reports/WIKI_ANSWER_RULES.md. The laptop overheats: rest options exist in both scripts.
+3. Hand check of about 100 answers; read "Is Agentic RAG worth it?" 2601.07711; extend scripts/reproduce_all.py to every result after 2026-12-28.
 4. 2027-01-06 at the latest: stop and write. **Venue: an IEEE conference through the user's college and faculty mentor (user, 2026-12-30).** Similarity target below 12%; AI assistance must be disclosed.
 
 ## Code audit (2026-12-30): no function changed

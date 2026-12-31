@@ -6,7 +6,8 @@ Part 2wiki:  749 questions of 2WikiMultiHopQA (dev) that no part of this project
 Part hotpot: 1,000 unused held-out HotpotQA questions; evidence of the paper's plain RAG and best agent, and plain RAG after PairRepair
 Rules in reports/ANSWER_ORDER_RULES.md, fixed before the run.
 python scripts\\answer_order.py --part 2wiki      then      python scripts\\answer_order.py --part hotpot         (resumable; --n 5 for a trial)
-Second model: python scripts\\answer_order.py --part 2wiki --short --model llama3.1:8b      (JSON readers only; verdict 2b then needs +2)"""
+Second model: python scripts\\answer_order.py --part 2wiki --short --model llama3.1:8b      (JSON readers only; verdict 2b then needs +2)
+Second model, both claims: python scripts\\answer_order.py --part hotpot --answer-first --model llama3.1:8b --rest 3 --max-temp 78      (rules in reports/SECOND_MODEL_RULES.md)"""
 from __future__ import annotations
 
 import argparse
@@ -26,6 +27,7 @@ import pair_repair as P
 import pair_repair_wide as W
 import repair_set as Z
 import reproduce_ablation_paper as R
+from wiki_answers import cool
 
 URL = "https://raw.githubusercontent.com/iai-group/sigir2026-metarag/b5421e227ef837d6046d09aa8e0a378c0cc56de2/code/sim-rag/data/"
 FILES = {"2wiki_dev500.json": "af1f9b64b5d6b1e1653792acd2b999264928d49e6310bb324f84690fb79d2bcf", "original/2wikimultihopqa_dev.csv": "afe808bbbfcb9f7dc98b880ad9cff62730c29e537a94015161a8801d6f15bb25"}
@@ -152,7 +154,12 @@ def main() -> int:
     ap.add_argument("--host", default="http://127.0.0.1:11434")
     ap.add_argument("--saved", action="store_true", help="use the saved answers only; Ollama is not needed")
     ap.add_argument("--short", action="store_true", help="the two JSON readers only (second model)")
+    ap.add_argument("--answer-first", action="store_true", help="the paper's reader only (second model, part hotpot)")
+    ap.add_argument("--rest", type=float, default=0, help="seconds of rest after every call, against heat")
+    ap.add_argument("--max-temp", type=int, default=0, help="wait when the GPU reaches this temperature in C")
     a = ap.parse_args()
+    if a.answer_first and a.part != "hotpot":
+        ap.error("--answer-first is for --part hotpot")
     a.host = "" if a.saved else a.host
     if not a.saved:
         try:
@@ -166,7 +173,7 @@ def main() -> int:
                 print(f"[FAIL] missing model. Run: ollama pull {m}")
                 return 2
     B, X, order, back = (cells_2wiki if a.part == "2wiki" else cells_hotpot)(a)
-    order = [c for c in order if not (a.short and c[1] in TAIL)]
+    order = [c for c in order if not (a.short and c[1] in TAIL) and not (a.answer_first and c[1] != "paper")]
     kind = lambda r: "direct" if r in TAIL else "agent"
     key = lambda r, p: hashlib.sha256((("text|" if r in TAIL else "") + p).encode()).hexdigest()[:24]
     tag = re.sub(r"[^A-Za-z0-9.]", "_", a.model)
@@ -190,6 +197,8 @@ def main() -> int:
                 if i in (10, 50) or i % 200 == 0 or i == len(todo):
                     el = time.perf_counter() - t0
                     print(f"  {i}/{len(todo)}  {el / i:.1f} s per call  about {el / i * (len(todo) - i) / 3600:.1f} h left", flush=True)
+                if (a.rest or a.max_temp) and i < len(todo):
+                    cool(a.rest, a.max_temp)
 
     ids = list(X)
     ans = {c: [parse(c[1], done[key(c[1], B[(*c, q)]["p"])]["response"]) for q in ids] for c in order}
@@ -227,7 +236,11 @@ def main() -> int:
                 "repair set gain, reasoning first minus answer first, JSON": d1, "one change gain, reasoning first minus answer first, JSON": g("one", "original", "reason") - g("one", "original", "paper")}
         rows |= {} if a.short else {"repair set gain, reasoning first minus answer first, plain text": d2, "answer first: one line minus JSON, original evidence": em["original", "direct"] - em["original", "paper"]}
         L += [f"| {k} | " + " | ".join(b(d[m]) if m.any() else "-" for m in groups.values()) + " |" for k, d in rows.items()]
-    if a.part == "hotpot":
+    if a.part == "hotpot" and a.answer_first:
+        d, r = R.boot(g("agent", "plain", "paper")), R.boot(g("repaired", "plain", "paper"))
+        L += ["", f"**M1. NO GAIN FROM THE AGENT'S EVIDENCE, SAME PROMPT: {small}{'SUPPORTED' if d[2] < 2 else 'NOT SUPPORTED'}**   agent minus plain RAG {P.fmt(d)} (needs the upper end below +2.0)",
+              f"**M2. PAIRREPAIR ON PLAIN RAG: {small}{'PASS' if r[0] >= 2 and r[1] > 0 else 'FAIL'}**   {P.fmt(r)} (needs at least +2.0, interval above 0)", "", "Rules: reports/SECOND_MODEL_RULES.md"]
+    elif a.part == "hotpot":
         ag = {r: R.boot(g("agent", "plain", r)) for r in ("paper", "reason")}
         word = lambda t: "HELPS" if t[1] > 0 else "HURTS" if t[2] < 0 else "NO DIFFERENCE SHOWN"
         L += ["", f"**3. THE AGENT'S EVIDENCE AGAINST PLAIN RAG'S, SAME PROMPT:** {small}answer first {P.fmt(ag['paper'])} {word(ag['paper'])}; reasoning first {P.fmt(ag['reason'])} {word(ag['reason'])}; change {b(g('agent', 'plain', 'reason') - g('agent', 'plain', 'paper'))}",

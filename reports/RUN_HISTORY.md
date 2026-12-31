@@ -55,6 +55,9 @@ Model qwen2.5:7b on Ollama unless noted. [a, b] = 95% interval. "Where": L = use
 | 43 | 12-30 | Answers at Wikipedia scale, and pair-score ablation (L) | same questions, 4,121 new calls + trial | EM: BM25 over Wikipedia 44.4 -> 52.6, +8.2 [6.3, 10.1]; plain 57.7 -> 61.3, +3.6 [2.6, 4.5]; agent 56.2 -> 60.0, +3.8 [3.0, 4.8]; pair minus single scoring +9.9 [7.4, 12.3] points of evidence; gap check -0.1 [-0.7, 0.5] | PASS, all four; gap check adds nothing |
 | 44 | 12-30 | Nine released agent configurations against plain RAG, same prompt, exploration (W) | Phase 3 questions, 1,500, no calls | adjusted differences -10.3 to -0.7 EM; highest upper end +1.2; as published +2.9 to +12.5 | no configuration gains; confirmation on 998 others pending (scripts/nine_agents.py) |
 | 45 | 12-30 | PairRepair evidence by question type (W) | HotpotQA held-out 2,500, small corpus | bridge (2,036): plain +17.7 [16.1, 19.4], agent +21.3 [19.6, 23.1]; comparison (464): +0.0 and -0.2 [-0.6, 0.0] | descriptive |
+| 47 | 12-30 | Nine agent configurations, CONFIRMATION (L) | HotpotQA, 998 others, no calls | adjusted -11.6 to -2.6 EM, highest upper end -0.3; as published +3.0 to +12.0 | SUPPORTED |
+| 48 | 12-30 | Plain RAG cut to each agent's number of passages, evidence only (W) | HotpotQA held-out 2,500 | agent minus plain -2.9 [-4.6, -1.3] (hybrid) to -41.9 [-44.1, -39.7] (1 step) | plain RAG more complete than all nine; added after row 47 |
+| 49 | pending | PairRepair against and on top of Title Anchors (L) | 2Wiki and MuSiQue, 1,000 each | not run yet; tried in the workspace with a stand-in encoder only, not a result | rules in reports/TITLE_ANCHOR_RULES.md |
 | 46 | pending | Wikipedia scale, part B, llama3.1:8b (L) | 1,000 questions, about 1,700 calls | not run yet | rule in reports/WIKI_ANSWER_RULES.md |
 
 **Row 41, complete evidence in %, one change, BM25 start (HotpotQA: the paper's evidence). Five link settings were tried; all are shown.**

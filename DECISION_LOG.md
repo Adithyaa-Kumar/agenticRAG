@@ -175,3 +175,9 @@ Released answers allow the same-prompt comparison for all nine configurations, w
 
 ## D66 (2026-12-30) PairRepair is the main method
 Answers at Wikipedia scale pass in all three settings and pair scoring passes its ablation. The gap check is demoted to an ablation. Next: nine-agent confirmation, second model on part B.
+
+## D67 (2026-12-30) Nine-agent claim confirmed
+SUPPORTED on 998 questions. It becomes the first claim of the paper, with PairRepair as the second.
+
+## D68 (2026-12-30) Comparison with Title Anchors
+Rebuilt from the description because its code licence could not be confirmed. Guard: at least half of the paper's Recall@5 gain. PairRepair is tested against it and on top of it.

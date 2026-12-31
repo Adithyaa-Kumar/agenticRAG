@@ -133,3 +133,6 @@ python scripts/pair_repair_wiki.py on the laptop: index in 9 minutes, 3.3 GB, 5,
 
 ## Answers at Wikipedia scale (2026-12-30)
 python scripts/wiki_answers.py, qwen2.5:7b, 4,121 calls after the trial at 3.6 to 4.3 s, paused once because of heat and resumed (1,773 calls left). 3 questions left out for length, 6 unfinished answers.
+
+## Nine agent configurations, confirmation (2026-12-30)
+python scripts/nine_agents.py on the laptop, no calls. Exploration part equal to the workspace run.
