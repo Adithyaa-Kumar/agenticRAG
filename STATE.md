@@ -3,7 +3,7 @@ Updated 2026-12-31. The long version with every phase, table and limit is report
 
 **Goal.** One credible AI/ML paper: a reproduced baseline, honest benchmark numbers, and at least one method that finds or improves something in the relevant existing papers (user, 2026-12-26). A negative result is acceptable; a false positive is not.
 
-**Phase.** Six phases done; 78 of 78 earlier results reproduced on the laptop. **PairRepair is confirmed at Wikipedia scale with two reader models and in a second published agent study, where it beats the full agent. The agents' missing gain is confirmed in the first study only; in the second the agent has a real gain. Now: their best system, both claims with llama3.1:8b on HotpotQA, and the comparison with Title Anchors.**
+**Phase.** Six phases done; 78 of 78 earlier results reproduced on the laptop. **PairRepair is confirmed at Wikipedia scale with two reader models and in a second published agent study, where it beats both the full agent and the best system. The agents' missing gain is confirmed in the first study only; in the second both systems have a real gain. Now: the comparison with Title Anchors, then both claims with llama3.1:8b on HotpotQA. One test was added after the freeze (Title Anchors against the agents), because the evidence check broke a claim; nothing else is added.**
 
 ## What stands
 All with qwen2.5:7b unless noted. EM change with 95% interval over questions.
@@ -65,6 +65,7 @@ All with qwen2.5:7b unless noted. EM change with 95% interval over questions.
 - Where the repair completed the evidence, EM went from 29.1 to 67.9 (part B, 196 questions).
 
 - **Where the gain comes from (HotpotQA held-out, small corpus):** only bridge questions, +17.7 (plain) and +21.3 (agent) points of complete evidence; comparison questions +0.0 and -0.2.
+- **Size effect checked (2026-12-31):** 55% of the agent's prompts in the first study hold fewer than 10 passages, so PairRepair adds one there. With an exchange only, the evidence gain is +17.0 [15.5, 18.5] instead of +17.3 [15.8, 18.8]. The published answers use the version that may add; say so.
 - PairRepair raises complete evidence for all ten released systems, by 14.4 to 36.9 points (reports/PAIR_REPAIR_EVIDENCE.md). Systems with fewer than 10 passages also get one more passage, so compare with the BM25 control.
 
 ### 3. The finding on two-chain questions (2Wiki, 150 unused questions): ONE MODEL ONLY
@@ -78,8 +79,10 @@ All with qwen2.5:7b unless noted. EM change with 95% interval over questions.
 ## Main threats
 - **Wikipedia scale is tested on one dataset (HotpotQA).** Two reader models, but llama3.1:8b only on the BM25 start. 2Wiki and MuSiQue results use small corpora (6,119 to 11,656 passages). HotpotQA questions were written from linked introductions of this snapshot, which favours link following.
 - Novelty of the method is narrow: SFR 2612.02064, KNIT 2612.30020, Title Anchors 2612.36692. No comparison with their code. Do not claim "first". Title Anchors (page read as a summary, 2026-12-30): corpora of 6,457 to 11,597 passages, no pair scoring of passages, no repair of an existing system; same reader model, and **a larger gain than ours on MuSiQue (EM 14.8 -> 19.6)**. What we have and it does not: Wikipedia scale, pair scoring, repair of another system's evidence.
+- **Title Anchors is the stronger retriever on 2Wiki. The first evidence check (2026-12-31, reports/TITLE_ANCHOR_evidence.md) used a faulty copy and is WITHDRAWN (D76).** The copy left out title anchors where the name was not detected inside its own passage (429 links on 2Wiki), so their method was too weak and "PairRepair adds +9.5 points" was mostly that fault. The 2Wiki answers with that copy (T1 +1.3, T2 +1.5) are withdrawn too. The corrected script keeps all 1,000 questions (D78). Corrected copy, workspace, all-MiniLM, evidence only, complete top 10 for dense / + PairRepair / walk / walk + PairRepair: 2Wiki 33.8 / 60.5 / 78.4 / 81.5 (PairRepair on the walk +3.1 [2.1, 4.2]); HotpotQA 63.9 / 84.2 / 82.4 / 89.8 (+7.4 [5.7, 9.2]); MuSiQue 21.6 / 28.2 / 38.7 / 40.5 (+1.8 [0.6, 3.0]). To be measured again on the laptop. **Never write that PairRepair beats the closest method in general.**
 - IRCoT (2212.10509, Table 4) already crossed retrieval with the reader prompt; its direction is the opposite of finding 3.
 - Exact match only; no human check of answers.
+- **Our HotpotQA tests are not independent of each other.** The 2,500 held-out questions of the first study serve Phase 3 and Phase 5 (1,500) and the 1,000 others serve the answer-order test, the nine-agent confirmation and Wikipedia part B; Wikipedia part A uses all 2,500. The method was frozen before all of them. Only the second study adds 1,000 questions that were never used. Say this in the paper; never add the tests up as separate evidence.
 - The held-out HotpotQA questions had been used for evidence scores before, not for answers.
 
 ## Dropped or killed (all must be reported)
@@ -98,10 +101,10 @@ Do not delete or edit old work until it is not needed. No v2/fix/final files: ed
 
 ## Next step (order by value for the paper, no fixed days; one run at a time, the laptop overheats)
 1. **python scripts/equal_passages.py** (--check first, then --rest 2 --max-temp 78). A second published agent study (Saravanan, MSc, MIT licence, commit 645f69f), 1,000 HotpotQA validation questions that are new to us. One prompt for all its systems, but plain RAG reads 5 passages and the agent 9.7. Is its +5.4 EM only the number of passages, and does PairRepair work there? Rules: reports/EQUAL_PASSAGES_RULES.md. DONE 2026-12-31 (below): V1 REAL GAIN, V2 PASS, V3 BETTER.
-2. **python scripts/answer_order.py --part hotpot --answer-first --model llama3.1:8b --rest 3 --max-temp 78.** Both claims with a second reader on 998 questions. Rules: reports/SECOND_MODEL_RULES.md.
-3. **python scripts/title_anchor_compare.py** (--check, then --data 2wikimultihopqa, then --data musique). Rules: reports/TITLE_ANCHOR_RULES.md.
+2. **Title Anchors, corrected copy.** (a) python scripts/title_anchor_compare.py --check; (b) python scripts/title_anchor_agents.py --check, then with answers: Title Anchors in the second study's collection, against its agents and PairRepair, rules in reports/TITLE_ANCHOR_AGENTS_RULES.md; (c) python scripts/title_anchor_compare.py --data 2wikimultihopqa again (answers to unchanged prompts are reused); (d) --data musique, last.
+3. **python scripts/answer_order.py --part hotpot --answer-first --model llama3.1:8b --rest 3 --max-temp 78.** Both claims with a second reader on 998 questions. Rules: reports/SECOND_MODEL_RULES.md.
 4. DONE 2026-12-31: wiki_answers.py --part B with llama3.1:8b, PASS.
-5. python scripts/equal_passages.py --system baseline_b --rest 2 --max-temp 78 (their best system), NEXT. Required since 2026-12-31 (D72); predictions in D73.
+5. DONE 2026-12-31: equal_passages.py --system baseline_b (their best system): V1 REAL GAIN, V2 PASS, V3 BETTER.
 6. Without the laptop: hand check of about 100 answers; extend scripts/reproduce_all.py to every result after 2026-12-28; update reports/FINAL_REPORT.md.
 7. 2027-01-06 at the latest: stop and write. **Venue: an IEEE conference through the user's college and faculty mentor (user, 2026-12-30).** Similarity target below 12%; AI assistance must be disclosed.
 
@@ -126,9 +129,25 @@ Do not delete or edit old work until it is not needed. No v2/fix/final files: ed
 
 - **V1 REAL GAIN: agent +4.7 [2.6, 6.9] over plain RAG at equal numbers.** Of its +7.6 [5.5, 9.8] over 5 passages, 2.9 [1.4, 4.4] is the number of passages. This is the counter-example to claim 1 and must be in the paper.
 - **V2 PASS: PairRepair +11.6 [9.4, 13.8] on plain RAG. V3 BETTER: plain RAG + PairRepair +6.9 [4.4, 9.5] over the full agent**, 1 model call against 5.1.
-- PairRepair on the agent: +8.1 [6.2, 10.1]. With PairRepair on both, the agent leads by 1.2 EM (seen after the run, interval still to be computed with --saved).
+- PairRepair on the agent: +8.1 [6.2, 10.1]. With PairRepair on both, the agent leads by +1.2 [-0.8, 3.2] (added after the run, no verdict): no gain shown from its extra calls, but up to 3.2 is not excluded, so do not write "adds nothing".
+- **Answers, their best system (two fixed searches), same 1,000 questions, 3,089 calls (reports/EQUAL_PASSAGES_baseline_b_qwen2.5_7b.md):**
+
+| evidence | EM | F1 |
+|---|---|---|
+| plain RAG, 5 passages | 30.3 | 39.3 |
+| plain RAG, as many passages | 32.6 | 42.0 |
+| two fixed searches | 39.2 | 49.8 |
+| plain RAG, as many passages + PairRepair | 43.4 | 55.0 |
+| two fixed searches + PairRepair | 45.2 | 56.3 |
+
+- V1 REAL GAIN +6.6 [4.4, 8.8]. V2 PASS +10.8 [8.7, 13.0]. **V3 BETTER: plain RAG + PairRepair +4.2 [1.9, 6.5] over their best system**, 1 model call against 2.
+- PairRepair on their system +6.0 [4.4, 7.6]. With PairRepair on both, their system leads by +1.8 [-0.1, 3.7]: not shown, but close; do not write "no difference". Both studies' systems are best combined with PairRepair by the point values (46.0 and 45.2).
 - Limits: weak dense search (all-MiniLM on 100-word pieces), so plain RAG starts low; HotpotQA favours title links.
 - Decided before any answer was seen: their best system (--system baseline_b) is run too, no longer optional.
+
+## Full audit (2026-12-31), after the fault in the Title Anchors copy
+No second fault found. Checked in the workspace with separately written code: PairRepair against a version written from its description (75 of 75 decisions and scores); the corrected walk against a matrix version (449 of 450 questions, one tie); BM25 against the paper's numbers (Recall@5 66.1 / 75.3 / 45.8, paper 66.3 / 71.7 / 44.3); exact match against the official HotpotQA rule (0 differences in 6,500 answers); no question shared between study 1, study 2, 2Wiki and MuSiQue; explored and held-out halves disjoint; one agent prompt text for all questions, no memory or sub-questions in it; no prompt cut off in Phase 3 (longest 3,520 of 4,096 tokens); second study's prompts rebuilt within 0 to 3 tokens on the 25 we can rebuild here. Gold labels are used for scoring only.
+Still to be run on the laptop, no model: python scripts/reproduce_all.py (all results up to 2026-12-31, now also the saved answer logs: cut-off prompts, lost lines, unfinished answers). **Until it says ALL RESULTS REPRODUCED and NOTHING CUT OFF, the later runs count as unchecked.**
 
 ## Code audit (2026-12-30): no function changed
 Main scripts scanned for defects; none affects a result. scripts/wiki_answers.py now searches Wikipedia once per question (2,500 instead of 6,000 searches); an unused import, an unused variable and an empty f-string removed. Old and new versions gave identical reports and identical rows on 6,000 cases.

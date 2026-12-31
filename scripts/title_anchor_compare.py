@@ -23,6 +23,7 @@ from wiki_answers import append, cool, progress
 SKIP = {"DATE", "TIME", "PERCENT", "MONEY", "QUANTITY", "ORDINAL", "CARDINAL"}
 ANCHOR, SEEDS, NAME_MASS, TAU, ALPHA, STEPS = 30.0, 3, 0.1, 0.05, 0.7, 30       # the paper's primary settings
 NEED = {"2wikimultihopqa": 10.0, "musique": 3.0}                               # half of the paper's Recall@5 gain over dense search
+TITLED = {"2wikimultihopqa": 2878, "musique": 4100}                            # names that are a title, Table 1 of the paper; ours may differ by 5%
 ARMS = {"hybrid": "hybrid search", "hybrid+": "hybrid search + PairRepair", "walk": "Title Anchors walk", "walk+": "Title Anchors walk + PairRepair"}
 
 
@@ -55,9 +56,14 @@ class Walk:
         d = np.array([i for i, x in enumerate(docs) for _ in x], int)
         e = np.array([self.id[y] for x in docs for y in x], int)
         own = [{norm(t), norm(re.sub(r"\s*\([^)]*\)", "", t, count=1))} for t in titles]
-        w = np.array([1 + ANCHOR * (y in own[i]) for i, x in enumerate(docs) for y in x], float)
-        deg, tot = np.bincount(d, minlength=self.n), np.bincount(e, w, minlength=len(self.id))
-        self.d, self.e, self.down, self.up = d, e, 1.0 / deg[d], w / tot[e]     # passage -> name, name -> passage
+        anchors = [(i, self.id[y]) for i, o in enumerate(own) for y in sorted(o) if y in self.id]           # also where the name was not found inside its own passage (their Eq. 2)
+        ai, ae = np.array(anchors, int).reshape(-1, 2).T
+        deg = np.bincount(d, minlength=self.n)
+        self.d, self.e, self.down = d, e, 1.0 / deg[d]                        # passage -> name, only where it is mentioned
+        self.ud, self.ue = np.r_[d, ai], np.r_[e, ae]                         # name -> passage, mentions and title anchors
+        w = np.r_[np.ones(len(d)), np.full(len(ai), ANCHOR)]
+        self.up = w / np.bincount(self.ue, w, minlength=len(self.id))[self.ue]
+        self.titled = len(np.unique(ae))                                      # names with a title anchor
         self.alone = (deg == 0).astype(float)                                 # a passage without names keeps its mass
 
     def rank(self, cos: np.ndarray, qnames: list[str], k: int) -> list[int]:
@@ -69,19 +75,32 @@ class Walk:
         ue[found] = NAME_MASS / max(len(found), 1)
         xd, xe = ud, ue
         for _ in range(STEPS):
-            xd, xe = ((1 - ALPHA) * ud + ALPHA * (np.bincount(self.d, self.up * xe[self.e], minlength=self.n) + self.alone * xd),
+            xd, xe = ((1 - ALPHA) * ud + ALPHA * (np.bincount(self.ud, self.up * xe[self.ue], minlength=self.n) + self.alone * xd),
                       (1 - ALPHA) * ue + ALPHA * np.bincount(self.e, self.down * xd[self.d], minlength=len(self.id)))
         return [int(i) for i in np.argsort(-xd, kind="stable")[:k]]
 
 
+def fits(prompt: str) -> bool:
+    return len(prompt) / 3.5 <= P.MAX_TOK
+
+
 def repair(C: P.Corpus, q: str, S: list[int]) -> list[int]:
+    """PairRepair with an exchange, so the size stays the same"""
     for j, i in P.pick("gap", C, q, S):
-        S = P.change(S, j, i)[0]
+        d = max(k for k in range(len(S)) if S[k] != i)
+        S = [*S[:d], *S[d + 1:], j]
+    return S
+
+
+def shorten(S: list[int], prompt) -> list[int]:
+    """the last passages leave until the prompt fits the model's window; the same rule for every arm, no question is left out"""
+    while not fits(prompt(S)):
+        S = S[:-1]
     return S
 
 
 def evidence(name: str, host: str, n: int):
-    """-> corpus, questions, arm -> evidence per question, top 5 of dense search and walk"""
+    """-> corpus, questions, arm -> evidence per question, top 5 of dense search and walk, names with a title anchor, [shortened lists, repairs that did not fit]"""
     C, Q = W.load(name)
     hy = W.ranks(C, Q, name, host)[1]
     f = W.DATA / f"{name}_{W.EMBED}.npz"
@@ -94,15 +113,20 @@ def evidence(name: str, host: str, n: int):
     docs, qs = z["docs"], z["qs"]
     dn, qn = names(name, C, Q)
     G, E, five = Walk(C.title, dn), collections.defaultdict(list), []
-    m = n or len(Q)
+    m, t, odd = n or len(Q), W.template(), [0, 0]
     for x, e, qe, h in zip(Q[:m], qs, qn, hy):
         cos = docs @ e
         walk = G.rank(cos, qe, W.K)
         five.append(([int(i) for i in np.argsort(-cos, kind="stable")[:5]], walk[:5]))
         for arm, S in (("hybrid", h[: W.K]), ("walk", walk)):
-            E[arm].append(S)
-            E[arm + "+"].append(repair(C, x["q"], S))
-    return C, Q[:m], E, five
+            prompt = lambda S, q=x["q"]: W.prompt_of(t, C, q, S)
+            S0 = shorten(S, prompt)
+            S1 = repair(C, x["q"], S0)
+            odd[0] += S0 != S
+            odd[1] += not fits(prompt(S1))
+            E[arm].append(S0)
+            E[arm + "+"].append(S1 if fits(prompt(S1)) else S0)
+    return C, Q[:m], E, five, G.titled, odd
 
 
 def main() -> int:
@@ -118,28 +142,23 @@ def main() -> int:
     a = ap.parse_args()
     host, tag, trial = "" if a.saved else a.host, re.sub(r"[^A-Za-z0-9.]", "_", a.model), "TRIAL SIZE, NOT A RESULT: " if a.n else ""
     b, s = lambda d: P.fmt(R.boot(d)), lambda v: f"{100 * np.mean(v):.1f}"
-    L = [f"# PairRepair and the title-anchored walk of arXiv 2612.36692 ({'evidence only' if a.check else a.model})", "", "Top 10 passages in every arm, same encoder, same questions."]
+    L = [f"# PairRepair and the title-anchored walk of arXiv 2612.36692 ({'evidence only' if a.check else a.model})", "", "Top 10 passages in every arm, same encoder, same questions. Where the prompt would be too long, the last passages are dropped."]
     log = R.TABLES / f"title_anchor_{tag}.jsonl"
     log.parent.mkdir(parents=True, exist_ok=True)
     done = {} if a.check else P.read_log(R.TABLES / f"wide_{tag}.jsonl", lambda x: x["key"]) | P.read_log(log, lambda x: x["key"])
     t = W.template()
     for name in W.SETS if a.data == "both" else [a.data]:
-        C, Q, E, five = evidence(name, host, a.n)
+        C, Q, E, five, titled, odd = evidence(name, host, a.n)
         r5 = [np.array([len(x["gold"] & set(f[i])) / len(x["gold"]) for x, f in zip(Q, five)]) for i in (0, 1)]
         gain = R.boot(r5[1] - r5[0])
-        valid = gain[0] >= NEED[name]
+        valid = gain[0] >= NEED[name] and abs(titled / TITLED[name] - 1) <= 0.05
         full = {k: np.array([x["gold"] <= set(S) for x, S in zip(Q, E[k])], float) for k in ARMS}
-        L += ["", f"## {W.SETS[name]}, {len(Q)} questions", "", f"**REBUILT METHOD: {trial}{'VALID' if valid else 'NOT VALID'}**   Recall@5 dense {s(r5[0])}, walk {s(r5[1])}, gain {P.fmt(gain)} (needs at least +{NEED[name]})", "",
+        L += ["", f"## {W.SETS[name]}, {len(Q)} questions", "", f"**REBUILT METHOD: {trial}{'VALID' if valid else 'NOT VALID'}**   Recall@5 dense {s(r5[0])}, walk {s(r5[1])}, gain {P.fmt(gain)} (needs at least +{NEED[name]}); names that are a title: {titled}, paper {TITLED[name]} (needs to be within 5%)", "",
               "| evidence | complete evidence | against hybrid search |", "|---|---|---|", *(f"| {v} | {s(full[k])} | {'' if k == 'hybrid' else b(full[k] - full['hybrid'])} |" for k, v in ARMS.items()),
-              "", f"PairRepair on the walk: {b(full['walk+'] - full['walk'])}; hybrid + PairRepair minus walk: {b(full['hybrid+'] - full['walk'])}"]
+              "", f"PairRepair on the walk: {b(full['walk+'] - full['walk'])}; hybrid + PairRepair minus walk: {b(full['hybrid+'] - full['walk'])}", f"lists shortened to fit: {odd[0]}; repairs that did not fit: {odd[1]} (of {2 * len(Q)})"]
         if a.check:
             continue
-        B = {}
-        for i, x in enumerate(Q):
-            p = {k: W.prompt_of(t, C, x["q"], E[k][i]) for k in ARMS}
-            fits = lambda k: len(p[k]) / 3.5 <= P.MAX_TOK
-            if fits("hybrid") and fits("walk"):                                # left out of every arm otherwise
-                B[i] = {k: p[k] if fits(k) else p[k[:-1]] for k in ARMS}
+        B = {i: {k: W.prompt_of(t, C, x["q"], E[k][i]) for k in ARMS} for i, x in enumerate(Q)}
         ask = {P.key(p): (x, k, p) for i, v in B.items() for k, p in v.items() if P.key(p) not in done for x in [Q[i]["id"]]}
         print(f"{W.SETS[name]}: {len(B)} questions, calls to do {len(ask)}", flush=True)
         t0 = time.perf_counter()

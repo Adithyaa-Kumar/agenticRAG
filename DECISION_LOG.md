@@ -203,3 +203,26 @@ Evidence at equal numbers of passages: full agent +8.5 [5.8, 11.2] over plain RA
 - Consequence: "the agent's gain is only the prompt" holds in the first study only. The paper leads with PairRepair; the check of prompt and number of passages comes second, with both studies side by side, one without and one with a real agent gain.
 - Predictions for two fixed searches (baseline_b), before any of its answers: V1 +7 to +10, REAL GAIN; V2 +10 to +13, PASS; V3 +2 to +5, BETTER or NO DIFFERENCE SHOWN.
 - Added to the report, no change to a verdict: their system + PairRepair against plain RAG + PairRepair with its interval, i.e. do the extra model calls still help once PairRepair is there. For the full agent the point value (+1.2) had been seen; for baseline_b nothing.
+
+## D74 (2026-12-31) Second agent study, their best system: result against the predictions of D73
+V1 +6.6 [4.4, 8.8], predicted +7 to +10: REAL GAIN, slightly below. V2 +10.8 [8.7, 13.0], predicted +10 to +13: PASS. V3 +4.2 [1.9, 6.5], predicted +2 to +5: BETTER. With PairRepair on both +1.8 [-0.1, 3.7]; a remaining lead of their system was expected and is not shown, though the interval barely includes 0.
+Order changed: Title Anchors before llama3.1:8b, because PairRepair now leads the paper and Title Anchors is its closest published method. Experiments are frozen after these two runs unless one breaks a claim.
+
+## D75 (2026-12-31) Title Anchors: evidence known, answers not; predictions
+Rules and bars unchanged (T1 decided on 2Wiki, T2 reported whatever it shows). About 0.3 EM per point of evidence on 2Wiki (+21.7 points, +6.6 EM earlier), about 0.4 on MuSiQue (+3.9, +1.6).
+- 2Wiki: T1 +2.5 to +3.5, PASS likely but near the bar of +2.0; T2 -3 to -4, WORSE.
+- MuSiQue: T1 +0.5 to +1, FAIL; T2 -2 to -3, WORSE.
+Consequence whatever the answers show: PairRepair is presented as a repair step that improves other systems, not as the best retriever.
+Proposed to the user, not decided: the same comparison on HotpotQA in the second study's collection (91,350 pieces, embeddings exist). Its authors did test HotpotQA (9,765 passages, EM 49.4 -> 54.4), so the open question is not the dataset but the larger collection and the head to head against PairRepair and the agents there.
+
+## D76 (2026-12-31) Fault in our copy of Title Anchors: found, corrected, earlier numbers withdrawn
+Found while preparing the next test, by comparing our graph with the paper's Table 1 and Eq. 2. Effect in the workspace on 2Wiki: Recall@5 gain +17.0 -> +22.5, complete evidence 66.4 -> 78.4, PairRepair on top +9.3 -> +3.1. The fault favoured us. D75 is void.
+New predictions for the corrected copy: 2Wiki T1 +0.5 to +1.5, FAIL; T2 -4 to -6, WORSE. MuSiQue T1 about 0 to +1, FAIL; T2 -2 to -4, WORSE.
+Consequence: "PairRepair improves every system" may not be written unless the corrected answers show it. What the paper can stand on is HotpotQA and Wikipedia scale, the two agent studies, and an honest comparison with Title Anchors.
+Added test (user agreed on 2026-12-31): scripts/title_anchor_agents.py, rules in reports/TITLE_ANCHOR_AGENTS_RULES.md.
+
+## D77 (2026-12-31) Full audit before any further run (user: no error, bug or leakage may remain)
+Reason: D76. The fault there passed a loose guard, so every main part was compared with separately written code or with published numbers instead of being re-read only. Result in STATE.md. scripts/reproduce_all.py now rebuilds every result up to 2026-12-31 from the saved answers; scripts/audit_logs.py checks the logs. No answer run before both are clean on the laptop. Rule for the future: a rebuilt method is compared with the counts and the equation of its paper, not only with half of its gain.
+
+## D78 (2026-12-31) 2Wiki answers with the faulty copy arrived: withdrawn; dropped questions corrected
+T1 +1.3 [0.2, 2.5] FAIL and T2 +1.5 [-1.2, 4.3] NO DIFFERENCE SHOWN belong to the faulty copy and are not used. The report showed 847 questions only; see the second correction in reports/TITLE_ANCHOR_RULES.md. The predictions of D76 stay as they are.

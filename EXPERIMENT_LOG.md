@@ -148,3 +148,9 @@ python scripts/equal_passages.py --check on the laptop. 7,405 questions, 66,581 
 
 ## Second agent study, answers, full agent (2026-12-31)
 python scripts/equal_passages.py --rest 2 --max-temp 78 after a trial with --n 5. 3,525 calls at 3.1 s including 2 s of rest, about 3 h. No question left out.
+
+## Second agent study, answers, their best system (2026-12-31)
+python scripts/equal_passages.py --system baseline_b --rest 2 --max-temp 81. 3,089 calls at 3.3 s including 2 s of rest, about 2.8 h. The 1,000 answers for 5 passages were reused. No question left out.
+
+## Corrected Title Anchors walk (2026-12-31)
+Workspace, all-MiniLM-L6-v2 (ONNX), "title, new line, text". Our HotpotQA graph: 9,811 passages, 55,130 names, 92,835 mentions (paper: 9,765, 54,481, 92,554). scripts/title_anchor_agents.py and scripts/find_names.py tried with a stand-in collection and server: evidence check, crash after 40 calls and resume, saved answers of equal_passages.py found again (0 repeated), missing spaCy environment refused. Whole suite 217 passed.
