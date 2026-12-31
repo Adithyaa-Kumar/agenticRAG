@@ -190,3 +190,16 @@ MetaRAG reproduction (iai-group/sigir2026-metarag): only MetaRAG saves its passa
 
 ## D71 (2026-12-31) PairRepair at Wikipedia scale holds with a second model
 llama3.1:8b passes on part B: +5.7 [4.1, 7.4]. The paper may say "two reader models at Wikipedia scale" for the BM25 start only. The weaker llama results on small corpora (2Wiki +1.5 [-0.3, 3.3], MuSiQue -0.2 [-1.2, 0.8]) stay in the same table.
+
+## D72 (2026-12-31) Second agent study: evidence known, answers not; predictions and scope fixed
+Evidence at equal numbers of passages: full agent +8.5 [5.8, 11.2] over plain RAG, PairRepair +31.1 [28.3, 34.0] over plain RAG and +22.6 [19.3, 25.9] over the full agent.
+- Verdict rules and bars stay as written on 2026-12-30.
+- Predictions before any answer (0.31 to 0.33 EM per point of evidence, from our +6.5 points = +2.0 EM and from their own +5.4 EM for 16.2 points): V1 agent minus plain RAG about +2.5 to +3, so REAL GAIN or UNDECIDED, not EXPLAINED; V2 PairRepair about +8 to +11, PASS; V3 PairRepair against the agent about +5 to +8, BETTER.
+- Their best system (baseline_b) is run too, decided now, so that the paper cannot be accused of comparing with their weaker one only.
+- Claim 1 becomes: an agent's gain has to be checked against prompt and number of passages; in the first study nothing is left, in the second about half of the evidence gain is left.
+
+## D73 (2026-12-31) Second agent study, full agent: result against the predictions of D72; predictions for their best system
+- V1 +4.7 [2.6, 6.9], predicted +2.5 to +3: REAL GAIN, larger than predicted. V2 +11.6 [9.4, 13.8], predicted +8 to +11: PASS, slightly above. V3 +6.9 [4.4, 9.5], predicted +5 to +8: BETTER, inside.
+- Consequence: "the agent's gain is only the prompt" holds in the first study only. The paper leads with PairRepair; the check of prompt and number of passages comes second, with both studies side by side, one without and one with a real agent gain.
+- Predictions for two fixed searches (baseline_b), before any of its answers: V1 +7 to +10, REAL GAIN; V2 +10 to +13, PASS; V3 +2 to +5, BETTER or NO DIFFERENCE SHOWN.
+- Added to the report, no change to a verdict: their system + PairRepair against plain RAG + PairRepair with its interval, i.e. do the extra model calls still help once PairRepair is there. For the full agent the point value (+1.2) had been seen; for baseline_b nothing.

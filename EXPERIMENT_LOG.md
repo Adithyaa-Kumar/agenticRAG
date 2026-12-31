@@ -142,3 +142,9 @@ scripts/equal_passages.py and answer_order.py --answer-first, tried in the works
 
 ## Wikipedia scale, part B, llama3.1:8b (2026-12-31)
 python scripts/wiki_answers.py --part B --model llama3.1:8b --rest 3 --max-temp 78 on the laptop: 1,712 calls at 10.1 s including 3 s of rest, about 4.8 h. No question left out, 12 unfinished answers.
+
+## Second agent study, evidence check (2026-12-31)
+python scripts/equal_passages.py --check on the laptop. 7,405 questions, 66,581 articles, 91,350 pieces as stated by the study; no saved passage missing; 97.2% of the saved top 5 found again.
+
+## Second agent study, answers, full agent (2026-12-31)
+python scripts/equal_passages.py --rest 2 --max-temp 78 after a trial with --n 5. 3,525 calls at 3.1 s including 2 s of rest, about 3 h. No question left out.

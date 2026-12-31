@@ -241,7 +241,8 @@ def main() -> int:
               f"**V1. {label.upper()} AGAINST PLAIN RAG WITH AS MANY PASSAGES: {trial}{bad or gain_word(v1)}**   EM {P.fmt(v1)}",
               f"**V2. PAIRREPAIR ON PLAIN RAG: {trial}{'NOT VALID (search)' if same5 < TOP5 else 'PASS' if v2[0] >= BAR and v2[1] > 0 else 'FAIL'}**   EM {P.fmt(v2)} (needs at least +{BAR}, interval above 0)",
               f"**V3. PLAIN RAG + PAIRREPAIR AGAINST {label.upper()}: {trial}{'NOT VALID (search)' if same5 < TOP5 else side(v3)}**   EM {P.fmt(v3)}",
-              f"PairRepair on their system: {b(e['own+'] - e['own'])}"]
+              f"PairRepair on their system: {b(e['own+'] - e['own'])}",
+              f"their system + PairRepair against plain RAG + PairRepair (added after the first run, no verdict): {b(e['own+'] - e['plain+'])}"]
     L += ["", "Rules: reports/EQUAL_PASSAGES_RULES.md"]
     p = R.REPORTS / f"EQUAL_PASSAGES_{'evidence' if a.check else a.system + '_' + tag}{'_trial' if a.n else ''}.md"
     p.parent.mkdir(parents=True, exist_ok=True)
