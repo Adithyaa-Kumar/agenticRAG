@@ -1,9 +1,9 @@
 # STATE (read first in every session)
-Updated 2026-12-30. The long version with every phase, table and limit is reports/STATE_HISTORY.md.
+Updated 2026-12-31. The long version with every phase, table and limit is reports/STATE_HISTORY.md.
 
 **Goal.** One credible AI/ML paper: a reproduced baseline, honest benchmark numbers, and at least one method that finds or improves something in the relevant existing papers (user, 2026-12-26). A negative result is acceptable; a false positive is not.
 
-**Phase.** Six phases done; 78 of 78 earlier results reproduced on the laptop. **Both main claims are confirmed: no gain from the evidence of nine agents (same prompt), and PairRepair at Wikipedia scale with qwen2.5:7b. Now: second model, and the comparison with Title Anchors.**
+**Phase.** Six phases done; 78 of 78 earlier results reproduced on the laptop. **Both main claims are confirmed: no gain from the evidence of nine agents (same prompt), and PairRepair at Wikipedia scale with two reader models (qwen2.5:7b, llama3.1:8b). Now: a second published agent study, claim 1 with a second model, and the comparison with Title Anchors.**
 
 ## What stands
 All with qwen2.5:7b unless noted. EM change with 95% interval over questions.
@@ -52,6 +52,14 @@ All with qwen2.5:7b unless noted. EM change with 95% interval over questions.
 | BM25 over all of Wikipedia | 1,000 | 44.4 | 52.6 | **+8.2 [6.3, 10.1]** |
 | paper's plain RAG | 2,500 | 57.7 | 61.3 | +3.6 [2.6, 4.5] |
 | paper's best agent | 2,497 | 56.2 | 60.0 | +3.8 [3.0, 4.8] |
+
+**Second model, same 1,000 questions and passages, llama3.1:8b (2026-12-31): PASS** (reports/WIKI_ANSWERS_llama3.1_8b_B.md)
+- BM25 over all of Wikipedia: EM 41.1 -> 46.8, **+5.7 [4.1, 7.4]**; F1 50.3 -> 55.9, +5.6 [4.1, 7.2]. Bar +2.0.
+- Where the repair completed the evidence (196 questions) EM 32.7 -> 58.7; repaired but still incomplete (371) 20.5 -> 22.9; repaired although already complete (145) 54.5 -> 52.4.
+- Smaller than with qwen2.5:7b (+8.2 [6.3, 10.1]); the two were not compared by a test. Verdict C (pair scoring) is the same passage result as before, not a second confirmation.
+- Expected before the run: +1.5 to +3.5. The result is higher.
+
+**What does the work at scale (passages: no model; answers: qwen2.5:7b)**
 - **Pair scoring is what works at scale:** +9.9 [7.4, 12.3] points of complete evidence over the best single linked passage (part B); +5.6 in both A settings.
 - **The gap check adds nothing at scale** (-0.1 [-0.7, 0.5] in part B). Report it as an ablation, not as a contribution.
 - Where the repair completed the evidence, EM went from 29.1 to 67.9 (part B, 196 questions).
@@ -68,7 +76,7 @@ All with qwen2.5:7b unless noted. EM change with 95% interval over questions.
 - **Exploration only, no claim (736 questions, qwen2.5:7b).** With the JSON readers the direction differs by question type: two chains +15.3 [5.3, 25.3], one comparison -0.9 [-3.4, 1.7], one chain -3.0 [-5.3, -0.6]. With the plain-text readers no such flip is visible (+9.3, +4.3, +2.3; every interval includes 0). A one-line answer against answer-first JSON moves EM by +30.7, -26.7 and -6.0 in the three types, which cancels to -1.8 [-4.9, 1.4] overall.
 
 ## Main threats
-- **Wikipedia scale is tested on one dataset (HotpotQA) and one model.** 2Wiki and MuSiQue results use small corpora (6,119 to 11,656 passages). HotpotQA questions were written from linked introductions of this snapshot, which favours link following.
+- **Wikipedia scale is tested on one dataset (HotpotQA).** Two reader models, but llama3.1:8b only on the BM25 start. 2Wiki and MuSiQue results use small corpora (6,119 to 11,656 passages). HotpotQA questions were written from linked introductions of this snapshot, which favours link following.
 - Novelty of the method is narrow: SFR 2612.02064, KNIT 2612.30020, Title Anchors 2612.36692. No comparison with their code. Do not claim "first". Title Anchors (page read as a summary, 2026-12-30): corpora of 6,457 to 11,597 passages, no pair scoring of passages, no repair of an existing system; same reader model, and **a larger gain than ours on MuSiQue (EM 14.8 -> 19.6)**. What we have and it does not: Wikipedia scale, pair scoring, repair of another system's evidence.
 - IRCoT (2212.10509, Table 4) already crossed retrieval with the reader prompt; its direction is the opposite of finding 3.
 - Exact match only; no human check of answers.
@@ -88,11 +96,16 @@ Do not delete or edit old work until it is not needed. No v2/fix/final files: ed
 | 6 | Order the passages or keep only the best pairs | dropped: position does not matter, pruning loses 18 points of evidence |
 | 7 | **Links through a shared rare name, for text where titles are not named** | open lead: MuSiQue 16.5 -> 25.5 (titles 22.2), worse than titles on 2Wiki and HotpotQA. Used questions, five settings tried, so a final test needs unused MuSiQue questions. First set aside on 12-27 (D48). **Novelty weak:** Title Anchors 2612.36692 already walks passage-entity links without an LLM (+6.07 Recall@5 on MuSiQue; loses to BM25 on news). Lower priority than the Wikipedia answers |
 
-## Next step
-1. User runs python scripts/title_anchor_compare.py --check (evidence, no reader model), then without --check. Rules: reports/TITLE_ANCHOR_RULES.md. The method is rebuilt from the paper's description, with a guard against a weak copy.
-2. User runs python scripts/wiki_answers.py --part B --model llama3.1:8b --rest 3 --max-temp 78. Rule: reports/WIKI_ANSWER_RULES.md. The laptop overheats: rest options exist in both scripts.
-3. Hand check of about 100 answers; read "Is Agentic RAG worth it?" 2601.07711; extend scripts/reproduce_all.py to every result after 2026-12-28.
-4. 2027-01-06 at the latest: stop and write. **Venue: an IEEE conference through the user's college and faculty mentor (user, 2026-12-30).** Similarity target below 12%; AI assistance must be disclosed.
+## Next step (order by value for the paper, no fixed days; one run at a time, the laptop overheats)
+1. **python scripts/equal_passages.py** (--check first, then --rest 2 --max-temp 78). A second published agent study (Saravanan, MSc, MIT licence, commit 645f69f), 1,000 HotpotQA validation questions that are new to us. One prompt for all its systems, but plain RAG reads 5 passages and the agent 9.7. Is its +5.4 EM only the number of passages, and does PairRepair work there? Rules: reports/EQUAL_PASSAGES_RULES.md. Not run yet, the outcome is open.
+2. **python scripts/answer_order.py --part hotpot --answer-first --model llama3.1:8b --rest 3 --max-temp 78.** Both claims with a second reader on 998 questions. Rules: reports/SECOND_MODEL_RULES.md.
+3. **python scripts/title_anchor_compare.py** (--check, then --data 2wikimultihopqa, then --data musique). Rules: reports/TITLE_ANCHOR_RULES.md.
+4. DONE 2026-12-31: wiki_answers.py --part B with llama3.1:8b, PASS.
+5. Optional: python scripts/equal_passages.py --system baseline_b (their best system). Reported if it is run.
+6. Without the laptop: hand check of about 100 answers; extend scripts/reproduce_all.py to every result after 2026-12-28; update reports/FINAL_REPORT.md.
+7. 2027-01-06 at the latest: stop and write. **Venue: an IEEE conference through the user's college and faculty mentor (user, 2026-12-30).** Similarity target below 12%; AI assistance must be disclosed.
+
+**Wording for claim 1 until run 1 is in:** "in the first study". Never "agents do not help": the second study's agent finds complete evidence more often than its own 5-passage baseline (45.4 against 29.2% on 295 questions we can check).
 
 ## Code audit (2026-12-30): no function changed
 Main scripts scanned for defects; none affects a result. scripts/wiki_answers.py now searches Wikipedia once per question (2,500 instead of 6,000 searches); an unused import, an unused variable and an empty f-string removed. Old and new versions gave identical reports and identical rows on 6,000 cases.

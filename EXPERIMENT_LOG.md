@@ -136,3 +136,9 @@ python scripts/wiki_answers.py, qwen2.5:7b, 4,121 calls after the trial at 3.6 t
 
 ## Nine agent configurations, confirmation (2026-12-30)
 python scripts/nine_agents.py on the laptop, no calls. Exploration part equal to the workspace run.
+
+## Prepared, not run (2026-12-30)
+scripts/equal_passages.py and answer_order.py --answer-first, tried in the workspace with a stand-in server. equal_passages: crash after 60 calls and resume, --saved, second system, wrong collection refused. The 97.8% search check used all-MiniLM-L6-v2 as ONNX from npm (@maycombhq/embed-model 2.0.0-beta.1); the laptop uses all-minilm in Ollama.
+
+## Wikipedia scale, part B, llama3.1:8b (2026-12-31)
+python scripts/wiki_answers.py --part B --model llama3.1:8b --rest 3 --max-temp 78 on the laptop: 1,712 calls at 10.1 s including 3 s of rest, about 4.8 h. No question left out, 12 unfinished answers.

@@ -58,7 +58,12 @@ Model qwen2.5:7b on Ollama unless noted. [a, b] = 95% interval. "Where": L = use
 | 47 | 12-30 | Nine agent configurations, CONFIRMATION (L) | HotpotQA, 998 others, no calls | adjusted -11.6 to -2.6 EM, highest upper end -0.3; as published +3.0 to +12.0 | SUPPORTED |
 | 48 | 12-30 | Plain RAG cut to each agent's number of passages, evidence only (W) | HotpotQA held-out 2,500 | agent minus plain -2.9 [-4.6, -1.3] (hybrid) to -41.9 [-44.1, -39.7] (1 step) | plain RAG more complete than all nine; added after row 47 |
 | 49 | pending | PairRepair against and on top of Title Anchors (L) | 2Wiki and MuSiQue, 1,000 each | not run yet; tried in the workspace with a stand-in encoder only, not a result | rules in reports/TITLE_ANCHOR_RULES.md |
-| 46 | pending | Wikipedia scale, part B, llama3.1:8b (L) | 1,000 questions, about 1,700 calls | not run yet | rule in reports/WIKI_ANSWER_RULES.md |
+| 46 | 12-31 | Wikipedia scale, part B, llama3.1:8b (L) | HotpotQA, same 1,000 questions, 1,712 calls | EM 41.1 -> 46.8, +5.7 [4.1, 7.4]; F1 +5.6 [4.1, 7.2]; evidence as in row 42 | PASS (bar +2.0) |
+| 50 | pending | Second agent study, same number of passages, + PairRepair (L) | HotpotQA validation, 1,000 new questions | not run yet; workspace dry run with stand-in data only, not a result | rules in reports/EQUAL_PASSAGES_RULES.md |
+| 51 | pending | Both claims with llama3.1:8b, answer first (L) | HotpotQA, 998 questions, up to 2,994 calls | not run yet | rules in reports/SECOND_MODEL_RULES.md |
+| 52 | 12-30 | Second agent study, released logs only (W) | same 1,000; 295 with known gold articles | agent +5.4 EM [3.3, 7.5] and two fixed searches +8.3 [6.1, 10.6] over plain RAG with 5 passages (gpt-4o-mini); passages 9.7 and 8.5 against 5; complete evidence 29.2 (plain), 45.4 (agent), 57.3 (two searches) | descriptive, seen before the rules of row 50 |
+| 53 | 12-30 | PairRepair on 100-word pieces (W) | Phase 3 questions, 1,500, used | complete evidence 75.1 -> 89.3 (+14.3 [12.5, 16.1]); whole introductions 89.7 (+14.6) | works unchanged on pieces |
+| 54 | 12-30 | Rebuilt search of the second study, partial index (W) | 14,135 of 66,581 articles | 1,028 of their 1,051 saved passages present there rank first (97.8%) | recipe right, guard of 90% is realistic |
 
 **Row 41, complete evidence in %, one change, BM25 start (HotpotQA: the paper's evidence). Five link settings were tried; all are shown.**
 | Links | MuSiQue (before 16.5) | 2Wiki (40.9) | HotpotQA plain (74.5) | HotpotQA agent (67.6) |

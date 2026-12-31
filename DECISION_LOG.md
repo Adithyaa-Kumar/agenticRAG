@@ -181,3 +181,12 @@ SUPPORTED on 998 questions. It becomes the first claim of the paper, with PairRe
 
 ## D68 (2026-12-30) Comparison with Title Anchors
 Rebuilt from the description because its code licence could not be confirmed. Guard: at least half of the paper's Recall@5 gain. PairRepair is tested against it and on top of it.
+
+## D69 (2026-12-30) Two extra tests, asked for by the user, to raise novelty and claim strength
+No day plan any more. (1) Second published agent study with equal numbers of passages, chosen because one study can be a single case, and because it already shares one prompt, so it tests a different cause and could contradict us. (2) Both claims with llama3.1:8b on HotpotQA, because claim 1 rests on one reader model. Rules for both fixed before the runs. scripts/answer_order.py got three optional switches (--answer-first, --rest, --max-temp); without them calls and report are identical to before (checked on 40 questions, 186 calls).
+
+## D70 (2026-12-30) Considered and not used
+MetaRAG reproduction (iai-group/sigir2026-metarag): only MetaRAG saves its passages and several released answer files score 0, so the swap test cannot be done. Repositories hsingh711/agentic-rag (100 questions), ShivaHarshPothula/slm-rag-vs-agentic-rag (300) and deepak282886/agentic-rag-hotpotqa (1,000): not inspected beyond the search result; related work.
+
+## D71 (2026-12-31) PairRepair at Wikipedia scale holds with a second model
+llama3.1:8b passes on part B: +5.7 [4.1, 7.4]. The paper may say "two reader models at Wikipedia scale" for the BM25 start only. The weaker llama results on small corpora (2Wiki +1.5 [-0.3, 3.3], MuSiQue -0.2 [-1.2, 0.8]) stay in the same table.
