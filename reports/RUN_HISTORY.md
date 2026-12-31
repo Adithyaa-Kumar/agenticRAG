@@ -60,13 +60,15 @@ Model qwen2.5:7b on Ollama unless noted. [a, b] = 95% interval. "Where": L = use
 | 49 | 12-31 | PairRepair against and on top of Title Anchors, EVIDENCE (L) | 2Wiki and MuSiQue, 1,000 each, no answer calls | rebuild: Recall@5 gain +15.5 on 2Wiki (paper +20.02) and +6.3 on MuSiQue (paper +6.07). Complete evidence hybrid / + PairRepair / walk / walk + PairRepair: 2Wiki 46.7 / 68.4 / 79.4 / 88.9; MuSiQue 26.7 / 30.6 / 37.4 / 39.1. Head to head -11.0 [-14.1, -7.9] and -6.8 [-10.0, -3.6]; PairRepair on the walk +9.5 [7.7, 11.4] and +1.7 [0.6, 2.8] | **WITHDRAWN: faulty copy of Title Anchors** (missing title anchors, D76); replaced by rows 58 and 59 |
 | 57 | 12-31 | The same, ANSWERS on 2Wiki with the faulty copy (L) | 2Wiki, 847 of 1,000 questions (153 dropped, prompt too long) | EM hybrid 28.8, + PairRepair 34.8, walk 33.3, walk + PairRepair 34.6; PairRepair on the walk +1.3 [0.2, 2.5]; hybrid + PairRepair minus walk +1.5 [-1.2, 4.3] | **WITHDRAWN: faulty copy (D76)** and questions dropped (D78); replaced by row 59 |
 | 58 | 12-31 | Corrected copy of Title Anchors, EVIDENCE (W) | authors' sets, 1,000 each, all-MiniLM, top 10 | Recall@5 gain over dense: 2Wiki +22.5 [20.7, 24.2] (faulty +17.0; paper +20.1), HotpotQA +10.8 [9.1, 12.6] (faulty +7.0; paper +4.1). Complete evidence dense / + PairRepair / walk / walk + PairRepair: 2Wiki 33.8 / 60.5 / 78.4 / 81.5, HotpotQA 63.9 / 84.2 / 82.4 / 89.8, MuSiQue 21.6 / 28.2 / 38.7 / 40.5; PairRepair on the walk +3.1 [2.1, 4.2], +7.4 [5.7, 9.2], +1.8 [0.6, 3.0]. MuSiQue Recall@5 gain +6.8 [5.3, 8.5] (faulty +6.5; paper +6.0) | their method stronger on 2Wiki and MuSiQue, close on HotpotQA (no test made); to be repeated on the laptop |
-| 59 | pending | Corrected copy, evidence and answers, 2Wiki and MuSiQue (L) | 1,000 each | not run yet | rules in reports/TITLE_ANCHOR_RULES.md |
-| 60 | pending | Title Anchors in the second study's collection, against its agents and PairRepair (L) | HotpotQA validation, same 1,000 questions, 91,350 passages | not run yet; dry run with filler data only | rules and predictions in reports/TITLE_ANCHOR_AGENTS_RULES.md |
+| 59 | 12-31 | Corrected copy of Title Anchors, EVIDENCE (L) | 2Wiki and MuSiQue, 1,000 each, no answer calls | Recall@5 walk 92.2 (paper 92.6) and 56.2 (paper 57.4). Complete evidence hybrid / + PairRepair / walk / walk + PairRepair: 2Wiki 46.7 / 68.2 / 94.1 / 95.3; MuSiQue 26.7 / 30.6 / 38.0 / 39.7. PairRepair minus walk -25.9 [-28.9, -22.9] and -7.4 [-10.6, -4.2]; on the walk +1.2 [0.5, 2.0] and +1.7 [0.6, 2.8] | rebuild VALID; their method clearly stronger on both |
+| 62 | pending | Corrected copy, ANSWERS, 2Wiki and MuSiQue (L) | 1,000 each | not run yet | predictions in DECISION_LOG D79 |
+| 60 | 12-31 | Title Anchors in the second study's collection, against its agents and PairRepair, EVIDENCE (L) | HotpotQA validation, same 1,000 questions, 91,350 passages, 48,102 title anchors | complete evidence at the full agent's size: plain 37.1, plain + PairRepair 68.2, full agent 45.6, agent + PairRepair 70.7, Title Anchors 63.3, Title Anchors + PairRepair 76.0. Title Anchors minus agent +17.7 [13.9, 21.4]; plain + PairRepair minus Title Anchors +4.9 [1.6, 8.2]; PairRepair on Title Anchors +12.7 [10.5, 14.9]. Same signs at the size of their best system (+7.1, +3.9 [0.4, 7.3], +13.6) and at 5 passages (+25.3, +6.7 [3.4, 10.0], +15.8) | evidence only, no verdict was planned for it; answers are row 66 |
+| 66 | pending | The same, ANSWERS (L) | same 1,000 questions, full agent's size, up to 2,000 new calls | not run yet | rules and predictions unchanged |
 | 46 | 12-31 | Wikipedia scale, part B, llama3.1:8b (L) | HotpotQA, same 1,000 questions, 1,712 calls | EM 41.1 -> 46.8, +5.7 [4.1, 7.4]; F1 +5.6 [4.1, 7.2]; evidence as in row 42 | PASS (bar +2.0) |
 | 50 | 12-31 | Second agent study, full agent, same number of passages, + PairRepair, ANSWERS (L) | HotpotQA validation, 1,000 new questions, 3,525 calls + trial | EM: plain RAG 5 passages 30.3, as many passages 33.2, full agent 37.9, plain + PairRepair 44.8, agent + PairRepair 46.0. Agent minus plain +4.7 [2.6, 6.9]; PairRepair on plain +11.6 [9.4, 13.8], on the agent +8.1 [6.2, 10.1]; plain + PairRepair minus agent +6.9 [4.4, 9.5]; agent + PairRepair minus plain + PairRepair +1.2 [-0.8, 3.2] (added after the run) | V1 REAL GAIN (against claim 1); V2 PASS; V3 BETTER |
 | 56 | 12-31 | The same with their best system, two fixed searches (L) | same 1,000, 3,089 calls | EM: plain RAG as many passages 32.6, two searches 39.2, plain + PairRepair 43.4, two searches + PairRepair 45.2. Two searches minus plain +6.6 [4.4, 8.8]; PairRepair on plain +10.8 [8.7, 13.0], on two searches +6.0 [4.4, 7.6]; plain + PairRepair minus two searches +4.2 [1.9, 6.5]; both with PairRepair +1.8 [-0.1, 3.7] (no verdict) | V1 REAL GAIN; V2 PASS; V3 BETTER |
 | 55 | 12-31 | Second agent study, same number of passages, EVIDENCE (L) | same 1,000, no answer calls; search check 97.2% (needs 90%) | complete evidence: plain RAG 5 passages 29.4; full agent 45.6 against plain RAG with as many passages 37.1 (+8.5 [5.8, 11.2]); two fixed searches 57.3 against 37.2 (+20.1 [17.2, 23.0]); agent without decomposition 50.8 against 34.8 (+16.0 [13.6, 18.4]). Plain RAG + PairRepair 68.2, +31.1 [28.3, 34.0] over plain RAG and +22.6 [19.3, 25.9] over the full agent, same size, no model call | search VALID. The agent finds better evidence here: limits claim 1. PairRepair stronger than all three systems on evidence |
-| 61 | 12-31 | Full audit of code, data overlap, baselines and scoring (W) | see STATE.md | no second fault; exchange-only gain on the first study's agent +17.0 instead of +17.3 points of evidence | laptop part (reproduce_all.py, saved logs) pending |
+| 61 | 12-31 | Full audit of code, data overlap, baselines and scoring (W) | see STATE.md | no second fault; exchange-only gain on the first study's agent +17.0 instead of +17.3 points of evidence | laptop part CLEAN: 196 of 196 values reproduced, no prompt cut off, no line lost |
 | 51 | pending | Both claims with llama3.1:8b, answer first (L) | HotpotQA, 998 questions, up to 2,994 calls | not run yet | rules in reports/SECOND_MODEL_RULES.md |
 | 52 | 12-30 | Second agent study, released logs only (W) | same 1,000; 295 with known gold articles | agent +5.4 EM [3.3, 7.5] and two fixed searches +8.3 [6.1, 10.6] over plain RAG with 5 passages (gpt-4o-mini); passages 9.7 and 8.5 against 5; complete evidence 29.2 (plain), 45.4 (agent), 57.3 (two searches) | descriptive, seen before the rules of row 50 |
 | 53 | 12-30 | PairRepair on 100-word pieces (W) | Phase 3 questions, 1,500, used | complete evidence 75.1 -> 89.3 (+14.3 [12.5, 16.1]); whole introductions 89.7 (+14.6) | works unchanged on pieces |
@@ -84,3 +86,51 @@ Why MuSiQue fails with titles: all missing passages are one title link away in 3
 
 ## Count for the paper
 Seven method attempts in Part 2: one survives (PairRepair), one is limited to one model (answer order), four dropped or killed (plain-first, repair sets with the chain-built output, trust signal, reading order), one open lead (rare names). Part 1 gave no method that passed.
+
+## Analyses of 2026-12-31 on saved data (evidence only, used questions, no model, no method attempt; W = workspace)
+| No. | What | Result |
+|---|---|---|
+| 63 | How far a perfect selector must look to equal one PairRepair change (W) | see table A |
+| 64 | First study, 2,500 held-out questions: who completes the evidence plain RAG lacks (W) | see table B |
+
+**A. Complete evidence in %. "Perfect" = gold labels choose the best 10 out of the first N, an upper limit for any reranker.**
+| Start | top 10 | + PairRepair | perfect from 20 | from 100 | N needed |
+|---|---|---|---|---|---|
+| 2Wiki dense / BM25 | 33.8 / 40.9 | 60.5 / 64.3 | 38.2 / 45.4 | 51.4 / 53.2 | 500 / 500 |
+| HotpotQA small set dense / BM25 | 63.9 / 75.2 | 84.2 / 88.9 | 72.7 / 84.9 | 84.5 / 92.5 | 100 / 50 |
+| First study's collection, explored half, BM25 | 66.9 | 84.8 | 75.7 | 86.5 | 100 |
+| MuSiQue dense / BM25 | 21.6 / 16.5 | 28.2 / 22.2 | 31.2 / 23.6 | 52.4 / 43.8 | 20 / 20 |
+N was tried at 10, 20, 30, 50, 100, 200, 500. On MuSiQue reranking could do more than title links.
+
+**B. Plain RAG lacks evidence for 632 of 2,500 questions. Share of the 632 completed by:**
+| Agent | agent only | PairRepair only | both | neither | plain RAG complete, but agent not | but repair not |
+|---|---|---|---|---|---|---|
+| hybrid (best) | 6.6 | 39.6 | 18.0 | 35.8 | 16.6 | 0.2 |
+| full | 5.5 | 40.5 | 17.1 | 36.9 | 23.6 | 0.2 |
+| no decomposition | 2.7 | 46.4 | 11.2 | 39.7 | 33.0 | 0.2 |
+Exploration, no rule fixed first. PairRepair may add a passage where fewer than 10 are held.
+
+## Row 65, 2026-12-31 (W): PairRepair against TitleBridge 2612.45681, evidence only
+Rules fixed first (reports/TITLEBRIDGE_RULES.md). Used questions, same start, same size, no answers. Our TitleBridge gave the same list as the authors' package on 5,500 of 5,500 questions at both sizes. Complete evidence in %; difference = PairRepair minus TitleBridge.
+| Set (questions) | size | start | TitleBridge | PairRepair | both | difference | verdict |
+|---|---|---|---|---|---|---|---|
+| HotpotQA small set (1,000) | 10 | 71.0 | 87.5 | 87.6 | 90.4 | +0.1 [-1.7, 1.8] | no difference shown |
+| 2Wiki (1,000) | 10 | 37.6 | 77.9 | 62.9 | 81.1 | -15.0 [-17.7, -12.3] | WORSE |
+| MuSiQue (1,000) | 10 | 19.9 | 27.5 | 26.3 | 29.3 | -1.2 [-3.1, 0.6] | no difference shown |
+| First study's collection, BM25 start (2,500) | 10 | 66.9 | 83.2 | 84.8 | 88.0 | +1.6 [0.2, 3.0] | BETTER |
+| HotpotQA small set | 5 | 58.1 | 75.9 | 81.8 | 83.8 | +5.9 [3.6, 8.2] | BETTER |
+| 2Wiki | 5 | 30.6 | 69.8 | 58.9 | 75.5 | -10.9 [-13.8, -8.0] | WORSE |
+| MuSiQue | 5 | 14.2 | 19.1 | 20.5 | 21.9 | +1.4 [-0.5, 3.3] | no difference shown |
+| First study's collection, BM25 start | 5 | 49.4 | 59.9 | 73.6 | 73.9 | +13.6 [11.8, 15.5] | BETTER |
+- Predicted "2Wiki BETTER": wrong.
+- 5 passages is our use of TitleBridge (it was made for 10), and the first study's collection has no dense search, which it normally uses. Both may work against it.
+- "both" = PairRepair after TitleBridge: up to three passages changed. Gain over TitleBridge +1.8 to +14.0, interval above 0 in all eight; no verdict was planned for it.
+- 2Wiki by missing passages at 10 (looked at afterwards): two missing (180 questions) 43.9 against 0.0, one exchange cannot fix them; one of two missing (387) 76.0 against 63.0, so our choice of passage is also worse there. TitleBridge with one place still reaches 69.9 overall.
+
+## Planned last runs (rules fixed 2026-12-31)
+| # | What | Where | State |
+|---|---|---|---|
+| 67 | TitleBridge in the second study's collection, evidence (title_bridge.py --part study) | L | not run yet |
+| 68 | TitleBridge over all of Wikipedia, evidence (title_bridge.py --part wiki) | L | not run yet |
+| 69 | Program test of 68 on the first study's 46,319 passages, 1,000 used questions | W | start 66.3, PairRepair 83.4, TitleBridge 83.5, difference -0.1 [-2.3, 2.1], TitleBridge then PairRepair 87.5 |
+| 70 | Blind hand check of 100 answers | by hand | sheet drawn, not marked |

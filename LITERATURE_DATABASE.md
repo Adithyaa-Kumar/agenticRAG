@@ -143,3 +143,10 @@ Not peer reviewed, used as a control: V. Saravanan, MSc dissertation repository,
 - 2611.37839 (search snippet): matched protocol for document assessment, same prompt and same number of documents. Close in method, different question; read before writing.
 - No paper found that swaps evidence and prompt across released agent configurations. "Found none" is not "first".
 - **Prior work on equal budgets, found afterwards (search results only, read both before writing):** DOS RAG, "Stronger Baselines for RAG with Long-Context Language Models" 2506.03989 (EMNLP 2025, 2025.emnlp-main.1656), compares single-stage and multi-stage RAG at the same token budgets on long documents; "Fishing for Answers" 2509.04820 is the Lin et al. 2025 above, one large search against repeated search, 90 to 91% both. So "equal passages" is a control we apply, not our idea. Not seen in either result: a reanalysis of released agent logs, an equal-prompt swap, or a repair without model calls.
+
+**Search of 2026-12-31 (closest methods).**
+- **TitleBridge 2612.45681** (abstract, code and result files read; paper page not opened): closest of all, see D80. Its Full-hit@10: HotpotQA held-out 80.69 hybrid, 86.38 title rerank, 92.68 TitleBridge (492 questions, 66,581 titles); MuSiQue 27.13 / 28.44 / 34.24 (2,363). Overall on MuSiQue at ten not separable from a title-anchored walk; at five the walk is better on two hops. Must be compared and cited.
+- PAGE-RAG 2608.29753 (page summary): scores connected paths together and works as a plug-in for eight systems, but only inside the top 20 of the retriever. So "joint scoring" and "plug-in" are not ours.
+- AdaGATE 2605.05245 (page summary): course project; LLM finds gaps and writes new queries; HotpotQA distractor, 200 questions. "Evidence repair" as a term is not ours.
+- GBR 2612.06892 (search result only): one LLM call, reranks inside the pool; states a ceiling for reranking a fixed pool. Read before we write about ceilings.
+- SAG2 2610.22588, 2609.07050, 2610.21184, 2612.01979 (search results only, read before citing).

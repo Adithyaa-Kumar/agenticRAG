@@ -226,3 +226,28 @@ Reason: D76. The fault there passed a loose guard, so every main part was compar
 
 ## D78 (2026-12-31) 2Wiki answers with the faulty copy arrived: withdrawn; dropped questions corrected
 T1 +1.3 [0.2, 2.5] FAIL and T2 +1.5 [-1.2, 4.3] NO DIFFERENCE SHOWN belong to the faulty copy and are not used. The report showed 847 questions only; see the second correction in reports/TITLE_ANCHOR_RULES.md. The predictions of D76 stay as they are.
+
+## D79 (2026-12-31) Audit clean; corrected Title Anchors evidence; predictions before any answer
+reproduce_all.py 196 of 196, logs clean. On 2Wiki the corrected walk holds complete evidence for 94.1% of the questions, PairRepair on hybrid search for 68.2%.
+- 2Wiki: T1 0 to +1, FAIL (PairRepair adds only 1.2 points of evidence); T2 -3 to -7, WORSE. With the faulty copy an evidence gap of -11 points did not show in EM (+1.5 [-1.2, 4.3]), so the answers are still run.
+- MuSiQue: T1 0 to +1, FAIL; T2 -2 to -4, WORSE.
+- The predictions for the second study's collection (reports/TITLE_ANCHOR_AGENTS_RULES.md) stay as written; its evidence check was still running.
+If Title Anchors also wins there, PairRepair may not be sold as the strongest method without a language model anywhere on small collections; what is left is repair of finished systems, Wikipedia scale, and the two agent studies.
+
+## D80 (2026-12-31) Deeper novelty search: the core idea of PairRepair is also in TitleBridge, so the paper is not built on it alone
+**TitleBridge, arXiv 2612.45681, 28 Dec 2026** (code first committed 26 Dec 22:00 -0500; no licence, nothing copied). It follows exact title mentions out of the first three passages, adds pages from outside the pool, exchanges up to two of ten results, and orders them by the question words the linked passage does not cover. No training, no LLM. Our method was fixed on 27 Dec (D48, D49), before the paper was posted: independent work, but theirs is public first. Not ours any more: "a title link finds a passage outside the pool", "small exchange", "no LLM, no training", "score by what the partner lacks".
+Not found in its code and result files (the paper page could not be opened, read it before writing): answers by a reader model, all of Wikipedia, repair of another system's output, two agent studies.
+Direction: main contribution = the controlled study of two released agent studies (same prompt, equal passages, where the missing evidence is) plus repair at Wikipedia scale; PairRepair is the tool, not the headline. TitleBridge must be a baseline in the paper. The head-to-head was prepared but NOT run: the workspace safety check refused the command. No result exists.
+No new method attempt was started, so the count of attempts does not change.
+
+## D81 (2026-12-31) TitleBridge comparison run after the user asked for it: PairRepair is comparable, not better
+The refused command of D80 was asked for by the user by name and then ran. 3 BETTER, 3 no difference, 2 WORSE (2Wiki, both sizes). Our copy equals the authors' package on every question. Consequences: no claim of a better method; TitleBridge and Title Anchors both go into the paper as baselines, with the 2Wiki loss. PairRepair stays frozen and is not changed to win on these questions. PairRepair after TitleBridge adds evidence in all eight settings, but combining the two is not a new method and stays a side result. The headline is the study of the two agent studies.
+
+## D82 (2026-12-31) Title Anchors in the second study's collection: evidence read, answers released
+Rebuild plausible: 48,102 title anchors for 91,350 passages (53%; 47% on 2Wiki, where the count matches the paper), and it lifts plain RAG from 37.1 to 63.3. There is no published number for this collection to check it against. Predictions A1 +4 to +7, A2 0 to +3, A3 +1.5 to +3.5 stay as written, although the evidence now points to the upper end or above for A3. The method order depends on the data: Title Anchors far ahead on 2Wiki and ahead on MuSiQue, PairRepair ahead here. Both go into the paper.
+
+## D83 (2026-12-31) Last tests fixed: TitleBridge in the two larger collections, blind hand check; then no new experiment
+- scripts/title_bridge.py (evidence only), rules in reports/TITLEBRIDGE_RULES.md part 2, written before the code. Our TitleBridge equals the authors' package on 1,000 made-up cases, on 3,000 questions of part 1 (memory version) and on 300 questions of the first study's collection (disk version).
+- **Seen after the rules, while testing the program:** the wiki part on the first study's 46,319 passages, same 1,000 questions: start 66.3, PairRepair 83.4, TitleBridge 83.5, difference -0.1 [-2.3, 2.1]; PairRepair after TitleBridge +4.0 [2.6, 5.4]. The rules and predictions stay; B3 now looks less certain than predicted.
+- scripts/hand_check.py, rules in reports/HAND_CHECK_RULES.md: 100 answers of Phase 3, plain and agent's prompt on the same evidence. Reason: the headline (+13.8 EM from the prompt) could be answer form only. Nobody has marked the sheet yet.
+- Changed advice: the 2Wiki answers against Title Anchors are run after all (PairRepair is expected to lose there). Answers only where we lead would be selective. MuSiQue answers may be left out if the paper says so.
