@@ -1,28 +1,29 @@
 # PairRepair and the title-anchored walk of arXiv 2612.36692 (qwen2.5:7b)
 
-Top 10 passages in every arm, same encoder, same questions.
+Top 10 passages in every arm, same encoder, same questions. Where the prompt would be too long, the last passages are dropped.
 
 ## 2WikiMultiHopQA, 1000 questions
 
-**REBUILT METHOD: VALID**   Recall@5 dense 72.2, walk 87.7, gain +15.5 [14.0, 17.0] (needs at least +10.0)
+**REBUILT METHOD: VALID**   Recall@5 dense 72.2, walk 92.2, gain +20.1 [18.5, 21.6] (needs at least +10.0); names that are a title: 2835, paper 2878 (needs to be within 5%)
 
 | evidence | complete evidence | against hybrid search |
 |---|---|---|
 | hybrid search | 46.7 |  |
-| hybrid search + PairRepair | 68.4 | +21.7 [19.2, 24.3] |
-| Title Anchors walk | 79.4 | +32.7 [29.6, 35.8] |
-| Title Anchors walk + PairRepair | 88.9 | +42.2 [39.0, 45.4] |
+| hybrid search + PairRepair | 68.2 | +21.5 [19.0, 24.0] |
+| Title Anchors walk | 94.1 | +47.4 [44.2, 50.6] |
+| Title Anchors walk + PairRepair | 95.3 | +48.6 [45.4, 51.8] |
 
-PairRepair on the walk: +9.5 [7.7, 11.4]; hybrid + PairRepair minus walk: -11.0 [-14.1, -7.9]
+PairRepair on the walk: +1.2 [0.5, 2.0]; hybrid + PairRepair minus walk: -25.9 [-28.9, -22.9]
+lists shortened to fit: 152; repairs that did not fit: 9 (of 2000)
 
-| evidence | EM | F1 | EM against hybrid search (847 questions) |
+| evidence | EM | F1 | EM against hybrid search (1000 questions) |
 |---|---|---|---|
-| hybrid search | 28.8 | 34.0 |  |
-| hybrid search + PairRepair | 34.8 | 41.6 | +6.0 [4.1, 8.0] |
-| Title Anchors walk | 33.3 | 40.2 | +4.5 [1.7, 7.3] |
-| Title Anchors walk + PairRepair | 34.6 | 41.6 | +5.8 [3.0, 8.7] |
+| hybrid search | 27.8 | 33.7 |  |
+| hybrid search + PairRepair | 34.3 | 41.8 | +6.5 [4.7, 8.3] |
+| Title Anchors walk | 34.8 | 42.8 | +7.0 [4.4, 9.6] |
+| Title Anchors walk + PairRepair | 35.3 | 43.3 | +7.5 [4.9, 10.1] |
 
-**T1. PAIRREPAIR IMPROVES THE WALK: FAIL**   EM +1.3 [0.2, 2.5] (needs at least +2.0, interval above 0)
-**T2. HYBRID SEARCH + PAIRREPAIR AGAINST THE WALK: NO DIFFERENCE SHOWN**   EM +1.5 [-1.2, 4.3]
+**T1. PAIRREPAIR IMPROVES THE WALK: FAIL**   EM +0.5 [-0.1, 1.2] (needs at least +2.0, interval above 0)
+**T2. HYBRID SEARCH + PAIRREPAIR AGAINST THE WALK: NO DIFFERENCE SHOWN**   EM -0.5 [-2.9, 1.9]
 
 Rules: reports/TITLE_ANCHOR_RULES.md
