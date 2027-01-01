@@ -8,3 +8,8 @@
 **Calculation.** Corrected accuracy of a prompt = EM x share of "right" answers marked correct + (1 - EM) x share of "wrong" answers marked correct. Unsure counts as wrong; the value with unsure as correct is shown too. 95% interval by bootstrap inside the four groups, with the 1,500 questions resampled as well.
 **Reported:** corrected accuracy of both prompts and their difference. NO REAL GAIN SHOWN if the interval of the corrected difference includes 0; REAL GAIN if it is above 0; REAL LOSS if below 0. "Includes 0" is not proof that there is no gain: with 100 answers the interval is about 9 points wide on each side.
 **Prediction.** Of the "wrong" answers 35 to 50% are correct with the plain prompt and 10 to 25% with the agent's; corrected difference -5 to +8.
+
+## Addition for two markers (2027-01-01, after both files arrived, before any mark was read)
+Two people marked separate copies. Each file is scored alone by the rules above. The verdict of the paper uses both: an answer counts as correct only if both marked it correct. Also shown: correct if at least one did. Agreement: share of equal marks and Cohen's kappa over the three marks. If the two single verdicts differ, the paper says so.
+
+**Cancelled the same day, unused:** the two files were made by ChatGPT and Gemini, not by people (told by the user). They are not scored and not part of any result. The sheet marked by the user himself is scored by the original rules for one marker.

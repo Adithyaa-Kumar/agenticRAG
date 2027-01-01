@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One command for every result of the paper (all runs up to 2026-12-31, without the Title Anchors comparison).
+"""One command for every result of the paper (all runs up to 2027-01-01).
 python scripts\\reproduce_all.py           rebuilds all tables from the saved answers and compares them with the reported numbers (no Ollama)
 python scripts\\reproduce_all.py --fresh   asks the models again for Phase 3, Phase 5 and the wider test, about 30 hours, resumable, into results/fresh_run; nothing old is touched"""
 from __future__ import annotations
@@ -19,8 +19,13 @@ STEPS = [("Phase 3: reproduction and evidence-prompt swap", ["reproduce_ablation
 LATER = [("Answer order, 2Wiki", ["answer_order.py", "--part", "2wiki"]), ("Answer order, HotpotQA", ["answer_order.py", "--part", "hotpot"]), ("Answer order, 2Wiki, llama3.1:8b", ["answer_order.py", "--part", "2wiki", "--short", "--model", "llama3.1:8b"]),
          ("Wikipedia scale, evidence", ["pair_repair_wiki.py"]), ("Wikipedia scale, answers", ["wiki_answers.py"]), ("Wikipedia scale, llama3.1:8b", ["wiki_answers.py", "--part", "B", "--model", "llama3.1:8b"]),
          ("Nine agent configurations", ["nine_agents.py"]), ("Second study, evidence", ["equal_passages.py", "--check"]), ("Second study, full agent", ["equal_passages.py"]), ("Second study, best system", ["equal_passages.py", "--system", "baseline_b"]),
+         ("First study, llama3.1:8b", ["answer_order.py", "--part", "hotpot", "--answer-first", "--model", "llama3.1:8b"]),
+         ("Title Anchors, evidence", ["title_anchor_compare.py", "--check"]), ("Title Anchors, 2Wiki", ["title_anchor_compare.py", "--data", "2wikimultihopqa"]),
+         ("Title Anchors in the second study, evidence", ["title_anchor_agents.py", "--check"]), ("Title Anchors in the second study, answers", ["title_anchor_agents.py"]),
+         ("TitleBridge in the second study", ["title_bridge.py", "--part", "study"]), ("TitleBridge over all of Wikipedia", ["title_bridge.py", "--part", "wiki"]),
+         ("Hand check", ["hand_check.py", "--score", "results/tables/hand_check_marked.xlsx"]),
          ("Saved answer logs", ["audit_logs.py"])]                       # rebuilt from saved answers only
-NO_SAVED = ("pair_repair_wiki.py", "nine_agents.py", "audit_logs.py")    # these never ask a model
+NO_SAVED = ("pair_repair_wiki.py", "nine_agents.py", "title_bridge.py", "hand_check.py", "audit_logs.py")  # these never ask a model
 P3, EV, P5, WQ, WL = "REPRO_2606_21553.md", "PAIR_REPAIR_EVIDENCE.md", "PAIR_REPAIR.md", "WIDE_TEST_qwen2.5_7b.md", "WIDE_TEST_llama3.1_8b.md"
 W2, MQ, HY, PR, KN = "2WikiMultiHopQA", "MuSiQue", "hybrid search, top 10", "PairRepair (MAIN)", "joint selection inside the top 30 (KNIT-like)"
 O2, OH, OL, WS, WA, WB, NA, SE, SM, SB = ("ANSWER_ORDER_2wiki_qwen2.5_7b.md", "ANSWER_ORDER_hotpot_qwen2.5_7b.md", "ANSWER_ORDER_2wiki_llama3.1_8b.md", "WIKI_SCALE.md", "WIKI_ANSWERS_qwen2.5_7b.md", "WIKI_ANSWERS_llama3.1_8b_B.md", "NINE_AGENTS.md",
@@ -46,6 +51,12 @@ LATER_CELLS = [(O2, ("hybrid search", READ1), {2: 46.6, 3: 25.8, 5: 18.0}), (O2,
 ANSWERS = "## Answers"                                                   # the second study's reports hold two tables with the same row names; these rows are in the second
 LATER_CELLS += [(SM + ANSWERS, (k,), {1: e, 2: f}) for k, e, f in ((N5, 30.3, 39.3), (NN, 33.2, 42.2), (FA, 37.9, 48.2), (NP, 44.8, 54.8), (FA + " + PairRepair", 46.0, 56.8))]
 LATER_CELLS += [(SB + ANSWERS, (k,), {1: e, 2: f}) for k, e, f in ((N5, 30.3, 39.3), (NN, 32.6, 42.0), (FX, 39.2, 49.8), (NP, 43.4, 55.0), (FX + " + PairRepair", 45.2, 56.3))]
+OM, TE, TW, TA, TG, TS, TB, HC = ("ANSWER_ORDER_hotpot_llama3.1_8b.md", "TITLE_ANCHOR_evidence.md", "TITLE_ANCHOR_qwen2.5_7b_2wikimultihopqa.md", "TITLE_ANCHOR_AGENTS_evidence.md", "TITLE_ANCHOR_AGENTS_qwen2.5_7b.md", "TITLEBRIDGE_study.md", "TITLEBRIDGE_wiki.md", "HAND_CHECK.md")
+LATER_CELLS += [(OM, ("paper's plain RAG", READ1), {2: 74.1, 3: 51.0, 4: 60.9}), (OM, ("paper's best agent", READ1), {2: 67.5, 3: 50.6, 4: 60.3}), (OM, ("plain RAG after PairRepair", READ1), {2: 88.4, 3: 55.7, 4: 65.3}),
+                (TW, ("hybrid search",), {1: 46.7}), (TW, ("hybrid search + PairRepair",), {1: 68.2}), (TW, ("Title Anchors walk",), {1: 94.1}), (TW, ("Title Anchors walk + PairRepair",), {1: 95.3}),
+                (TA, ("full agent",), {1: 37.1, 2: 68.2, 3: 45.6, 4: 70.7, 5: 63.3, 6: 76.0, 7: 17.7, 8: 4.9, 9: 12.7}), (TA, ("two fixed searches (their best system)",), {1: 37.2, 2: 68.3, 3: 57.3, 4: 75.5, 5: 64.4, 6: 78.0, 7: 7.1, 8: 3.9, 9: 13.6}), (TA, ("plain RAG, 5 passages",), {1: 29.4, 2: 61.4, 5: 54.7, 6: 70.5, 7: 25.3, 8: 6.7, 9: 15.8}),
+                *((TG + ANSWERS, (k,), {1: e, 2: f}) for k, e, f in (("plain RAG", 33.2, 42.2), ("plain RAG + PairRepair", 44.8, 54.8), ("full agent", 37.9, 48.2), ("full agent + PairRepair", 46.0, 56.8), ("Title Anchors", 42.9, 53.3), ("Title Anchors + PairRepair", 47.5, 58.2))),
+                (TS, ("size of the full agent",), {1: 37.1, 2: 68.2, 3: 45.6, 4: 45.3, 5: 72.9, 6: 64.1, 7: 74.9, 8: 8.8, 9: 10.8}), (TS, ("5 passages",), {1: 29.4, 2: 61.4, 4: 37.2, 5: 67.1, 6: 50.9, 7: 66.8, 8: 16.2, 9: 15.9}), (TB, ("all of Wikipedia",), {1: 38.3, 2: 57.4, 3: 57.3, 4: 63.3, 5: 0.1, 6: 6.0})]
 VERDICTS = [(P3, "1. REPRODUCTION: PASS"), (P3, "THE PROMPT? SUPPORTED"), (P3, "PLAIN-FIRST METHOD: DROPPED"), (P5, "MAIN VERSION: SURVIVES"), (P5, "TRAINED RANKER: SURVIVES"),
             (WQ, f"{W2}: PASS"), (WQ, f"{MQ}: FAIL"), (WL, f"{W2}: PASS"), (WL, f"{MQ}: FAIL")]
 LATER_VERDICTS = [(O2, "two-chain questions: PASS**   gain with reasoning first minus gain with answer first +15.3 [5.3, 25.3]"), (O2, "all question types: FAIL**   +1.1 [-1.6, 3.8]"), (OL, "two-chain questions: FAIL**   gain with reasoning first minus gain with answer first +8.0 [0.0, 16.0]"),
@@ -53,7 +64,12 @@ LATER_VERDICTS = [(O2, "two-chain questions: PASS**   gain with reasoning first 
                   *((WS, f"{k}: PASS") for k in (SA, SG, SW)), *((WA, f"{k}: PASS") for k in (SA, SG, SW)), (WA, "AT SCALE: PASS**   part B, best pair minus best single passage +9.9 [7.4, 12.3]"), (WB, f"{SW}: PASS**   EM +5.7 [4.1, 7.4]"),
                   (NA, "FROM ITS EVIDENCE: SUPPORTED"), (NA, "CONFIRMATION, other held-out questions: 998"),
                   (SM, "REAL GAIN**   EM +4.7 [2.6, 6.9]"), (SM, "PASS**   EM +11.6 [9.4, 13.8]"), (SM, "BETTER**   EM +6.9 [4.4, 9.5]"), (SM, "PairRepair on their system: +8.1 [6.2, 10.1]"), (SM, "+1.2 [-0.8, 3.2]"),
-                  (SB, "REAL GAIN**   EM +6.6 [4.4, 8.8]"), (SB, "PASS**   EM +10.8 [8.7, 13.0]"), (SB, "BETTER**   EM +4.2 [1.9, 6.5]"), (SB, "PairRepair on their system: +6.0 [4.4, 7.6]"), (SB, "+1.8 [-0.1, 3.7]")]
+                  (SB, "REAL GAIN**   EM +6.6 [4.4, 8.8]"), (SB, "PASS**   EM +10.8 [8.7, 13.0]"), (SB, "BETTER**   EM +4.2 [1.9, 6.5]"), (SB, "PairRepair on their system: +6.0 [4.4, 7.6]"), (SB, "+1.8 [-0.1, 3.7]"),
+                  (OM, "SUPPORTED**   agent minus plain RAG -0.4 [-2.7, 1.9]"), (OM, "PASS**   +4.7 [3.3, 6.2]"),
+                  (TE, "-7.4 [-10.6, -4.2]"), (TE, "+1.7 [0.6, 2.8]"), (TW, "-25.9 [-28.9, -22.9]"), *((TW, x) for x in ("| hybrid search | 27.8 | 33.7 |", "| hybrid search + PairRepair | 34.3 | 41.8 | +6.5 [4.7, 8.3] |", "| Title Anchors walk | 34.8 | 42.8 | +7.0 [4.4, 9.6] |", "| Title Anchors walk + PairRepair | 35.3 | 43.3 | +7.5 [4.9, 10.1] |")),
+                  (TW, "FAIL**   EM +0.5 [-0.1, 1.2]"), (TW, "NO DIFFERENCE SHOWN**   EM -0.5 [-2.9, 1.9]"), (TG, "BETTER**   EM +5.0 [2.3, 7.7]"), (TG, "NO DIFFERENCE SHOWN**   EM +1.9 [-0.6, 4.4]"), (TG, "PASS**   EM +4.6 [3.0, 6.2]"),
+                  (TS, "size of the full agent: BETTER**   +8.8 [6.2, 11.4]"), (TS, "5 passages: BETTER**   +16.2 [13.3, 19.1]"), (TS, "THE FULL AGENT: BETTER**   +18.5 [15.2, 21.8]"), (TB, "NO DIFFERENCE SHOWN**   +0.1 [-2.4, 2.6]"),
+                  (HC, "| unsure counts as wrong | 43.7 -> 76.2 | 57.5 -> 67.0 | 58% of 45 | 22% of 45 | -9.3 [-19.0, 0.4] |"), (HC, "NO REAL GAIN SHOWN")]
 
 
 def row(text: str, first: tuple[str, ...]) -> list[str] | None:

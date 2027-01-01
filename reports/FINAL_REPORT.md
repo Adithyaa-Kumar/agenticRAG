@@ -1,5 +1,7 @@
 # Final report (Phase 6), 2026-12-28
 
+**State of 2026-12-28. Newer results and the final claims: reports/PAPER_PLAN.md.**
+
 **One command:** `python scripts\reproduce_all.py`. It rebuilds every table below from the saved answers, without Ollama, and compares 78 numbers and verdicts with this report. `--fresh` asks the models again (about 30 hours, tolerance 2 points).
 
 **EM** = share of answers that match the gold answer exactly. All intervals are 95% intervals over questions unless stated.

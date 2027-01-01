@@ -251,3 +251,26 @@ Rebuild plausible: 48,102 title anchors for 91,350 passages (53%; 47% on 2Wiki, 
 - **Seen after the rules, while testing the program:** the wiki part on the first study's 46,319 passages, same 1,000 questions: start 66.3, PairRepair 83.4, TitleBridge 83.5, difference -0.1 [-2.3, 2.1]; PairRepair after TitleBridge +4.0 [2.6, 5.4]. The rules and predictions stay; B3 now looks less certain than predicted.
 - scripts/hand_check.py, rules in reports/HAND_CHECK_RULES.md: 100 answers of Phase 3, plain and agent's prompt on the same evidence. Reason: the headline (+13.8 EM from the prompt) could be answer form only. Nobody has marked the sheet yet.
 - Changed advice: the 2Wiki answers against Title Anchors are run after all (PairRepair is expected to lose there). Answers only where we lead would be selective. MuSiQue answers may be left out if the paper says so.
+
+## D84 (2027-01-01) Title Anchors in the second study, answers: A1 BETTER, A2 no difference, A3 PASS
+Allowed: "PairRepair improves four different starts in the second study's collection (plain RAG, the full agent, their best system, Title Anchors)". Not allowed: "PairRepair beats Title Anchors" (+1.9 [-0.6, 4.4]), nor "adds to Title Anchors" without naming HotpotQA. The six EM values were not all compared with each other; "highest" is a point value. Second-model question: this collection has been answered by qwen2.5:7b only. Order of the remaining runs unchanged.
+
+## D85 (2027-01-01) Second model on HotpotQA: both claims hold
+M1 SUPPORTED: -0.4 [-2.7, 1.9]. M2 PASS: +4.7 [3.3, 6.2]. Allowed: "in the first study, with two reader models, the best agent's evidence gives no gain of 2 points or more over plain RAG's with the same prompt". Not allowed: "the evidence is equal", "no agent helps", or "the prompt explains the gain with two models": llama3.1:8b was never run with the plain prompt. Same 998 questions as the qwen2.5:7b confirmation, so a second model, not new questions. Remaining: rows 67, 68, 62, 70.
+
+## D86 (2027-01-01) TitleBridge in the second study's collection: B1, B2, B4 BETTER
+Guard ok (37.1, 45.6, 68.2 reproduced). Both differences are above the predicted range, so the copy was the first suspect: it equals the authors' package on 1,000 made-up cases that include articles with several pieces, and it lifts the start from 45.3 to 64.1. Remaining unfairness to state: 100-word pieces, agent's size or 5 passages instead of 10, used questions for both methods. TitleBridge looks for links from its first three passages only, PairRepair from all held ones; whether this explains the difference is not tested. No claim before row 68.
+
+## D87 (2027-01-01) Hand check: two marked sheets received, NOT scored yet
+Both sheets are complete and their text is unchanged. Both were last written by the Python library openpyxl, not by a spreadsheet program, 33 seconds apart, and 98 of 100 marks are equal. How the marks were made has to be clarified before they can be called a human check. No corrected accuracy was calculated, so a repeated marking stays blind to the result.
+
+## D88 (2027-01-01) Hand check scored: NO REAL GAIN SHOWN
+The two sheets of D87 were made by ChatGPT and Gemini (told by the user) and are not used. A third sheet, saved in Excel by the user, who says he marked it himself, is scored: -9.3 [-19.0, 0.4] instead of +13.8 EM. Looked at afterwards: with the three most generous marks (rows 15, 27, 54, all plain prompt) as wrong, -5.5 [-15.5, 4.3], same verdict.
+The extra run with llama3.1:8b and the plain prompt is no longer recommended: the claim is about the first study, which used qwen2.5:7b, and EM would show the same form effect again.
+Added the same day: the user confirms that he marked the scored sheet himself, without AI. A second independent marker stays optional.
+
+## D89 (2027-01-01) TitleBridge over all of Wikipedia: level
+B3 NO DIFFERENCE SHOWN, +0.1 [-2.4, 2.6]; my prediction (+3 to +12) was wrong. By the meaning fixed in the rules, pair scoring is not shown to be a real advantage over the closest method at full scale. PairRepair reaches the same value with about a third of the changes (0.71 against 2.23 passages per question); this was not a planned verdict, say so. The paper presents PairRepair as a simple tool on a level with TitleBridge, better in the second study's collection, worse on 2Wiki. Only row 62 is left to run.
+
+## D90 (2027-01-01) Title Anchors on 2Wiki, answers: T1 FAIL, T2 no difference; experiments closed
+T1 as predicted. T2 was predicted as a loss (-3 to -7) and came out level (-0.5 [-2.9, 1.9]). This is not a success of PairRepair: 25.9 points more complete evidence give Title Anchors no shown gain in answers, so the reader limits the score there. Both the evidence loss and the level answers go into the paper. No further experiment is started.
