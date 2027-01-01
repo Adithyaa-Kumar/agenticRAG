@@ -1,24 +1,21 @@
-# environment lives one level up (C:\agenticRAG\.venv); ignore stray copies anyway
-.venv/
+# environments and caches
+.venv*/
 __pycache__/
 .pytest_cache/
 *.pyc
 
-# heavy / reproducible assets: tracked only through manifests/
-data/raw/*
-!data/raw/.gitkeep
-models/*
-!models/.gitkeep
-refs/*
-!refs/.gitkeep
-_dl_*/
-.*.complete
-
-# run outputs
-logs/*
-!logs/.gitkeep
+# downloaded or rebuilt by the scripts
+data/
+models/
+refs/
 results/cache/
-results/raw/
-_legacy_extras/
+results/fresh_run/
+*.part
 
+# trial runs (--n 5)
+reports/*_trial.md
+
+# private working notes and logs
+notes/
+logs/
 *.zip

@@ -4,8 +4,7 @@
   "python.testing.pytestEnabled": true,
   "python.testing.unittestEnabled": false,
   "python.testing.pytestArgs": ["tests"],
-  "python.analysis.extraPaths": ["src"],
-  "terminal.integrated.env.windows": { "PYTHONPATH": "${workspaceFolder}\\src" },
+  "python.analysis.extraPaths": ["scripts"],
   "files.exclude": { "**/__pycache__": true, "**/.pytest_cache": true },
-  "search.exclude": { "data/raw": true, "models": true, "refs": true, "results/cache": true }
+  "search.exclude": { "data": true, "models": true, "refs": true, "results": true }
 }

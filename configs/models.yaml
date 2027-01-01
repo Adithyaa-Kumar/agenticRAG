@@ -1,9 +1,0 @@
-# Single source of truth for model tags. Scripts accept an alias (primary, dev, ...) or a literal tag.
-backend: ollama
-host: http://127.0.0.1:11434
-options: {temperature: 0.0, top_k: 1, seed: 0, num_ctx: 4096}
-models:
-  primary: qwen2.5:7b        # specialists + arbiter (Phase 0-3)
-  dev: qwen2.5:3b            # fast iteration, unit-level pipeline debugging
-  replication: llama3.1:8b   # Phase 4 second backbone (partial GPU offload expected on 6 GB)
-  judge_dev: llama3.2:3b     # cross-family judge while developing

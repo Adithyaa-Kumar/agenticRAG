@@ -2,7 +2,7 @@
 """Reproduce arXiv:2606.21553 (Shaikh 2026, "Dissecting Agentic RAG: A Component Ablation for Multi-Hop QA with a Local 7B Model", code and traces MIT licensed) and swap its evidence and prompts.
 Level 1 (no model): download the released traces, check their hashes, re-score all 10 systems with an independent scorer, compare with the published table.
 Level 2 (Ollama): 3 disjoint samples x 4 cells = {plain, agent} evidence x {plain, agent} answer prompt. "agent" is the paper's best system (hybrid). Two cells are the paper's own prompts byte for byte (reproduction);
-two are new (swap). Retrieval is NOT rerun: the saved prompts already hold the paper's passages. Rules were fixed in STATE.md before the run.
+two are new (swap). Retrieval is NOT rerun: the saved prompts already hold the paper's passages. Rules were fixed in STATE.md (see the git history) before the run.
 python scripts\\reproduce_ablation_paper.py --check          python scripts\\reproduce_ablation_paper.py          (resumable; --n 5 for a quick trial)"""
 from __future__ import annotations
 

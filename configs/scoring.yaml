@@ -1,5 +1,0 @@
-# Scoring rule for entity-answer questions (inference_query); implementation and rules: src/rsets/scoring.py (scorer v2).
-# Yes/No question types are scored later (secondary analysis); null queries are excluded from Phase 0.
-entity:
-  metric: contained token F1 (initialisms, prefixes, parentheticals and conjuncts handled; see scoring.py)
-  threshold: 0.5
