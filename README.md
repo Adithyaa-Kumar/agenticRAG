@@ -161,7 +161,7 @@ TitleBridge and Title Anchors were written again from their papers. No code of t
 
 ## Use of AI
 
-Claude (Anthropic) was used to write most of the code and tests, to plan and check the analyses, and to search the literature. The authors ran the experiments and are responsible for the content.
+Claude (Anthropic) was used to write the code and tests, and to search the literature. The authors planned the research, ran the experiments, analyze the result and improve, and are responsible for the content.
 
 ## Citation
 
